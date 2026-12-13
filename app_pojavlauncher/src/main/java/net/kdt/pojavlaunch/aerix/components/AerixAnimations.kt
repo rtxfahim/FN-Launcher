@@ -144,6 +144,14 @@ fun isAnimationId(id: String): Boolean = id.startsWith("anim_")
  */
 @Composable
 fun AnimatedScene(animation: AerixAnimation, motion: Boolean, modifier: Modifier = Modifier) {
+    if (!motion) {
+        // A truly static frame: do not keep an infinite transition invalidating this Canvas.
+        Canvas(modifier) {
+            drawScene(animation, 0f)
+        }
+        return
+    }
+
     val transition = rememberInfiniteTransition(label = "scene")
     val time by transition.animateFloat(
         initialValue = 0f,
@@ -156,20 +164,18 @@ fun AnimatedScene(animation: AerixAnimation, motion: Boolean, modifier: Modifier
     )
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
-            drawScene(animation, if (motion) time else 0f)
+            drawScene(animation, time)
         }
-        if (motion) {
-            WallpaperParticleLayer(
-                effect = animation.particles,
-                accent = animation.accent,
-                modifier = Modifier.fillMaxSize()
-            )
-            WallpaperLightLayer(
-                accent = animation.accent,
-                effect = animation.particles,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+        WallpaperParticleLayer(
+            effect = animation.particles,
+            accent = animation.accent,
+            modifier = Modifier.fillMaxSize()
+        )
+        WallpaperLightLayer(
+            accent = animation.accent,
+            effect = animation.particles,
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }
 
