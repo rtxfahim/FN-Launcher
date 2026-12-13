@@ -127,7 +127,8 @@ public class LauncherPreferences {
         // over on the first launch of the split build so aim sensitivity does not silently reset.
         PREF_GAME_MOUSE_SENSITIVITY = clampPercent(DEFAULT_PREF.getInt("gameMouseSensitivity",
                 DEFAULT_PREF.getInt("mousespeed", 100))) / 100f;
-        PREF_IGNORE_NOTCH = DEFAULT_PREF.getBoolean("ignoreNotch", true);
+        // Safe-area mode is the default on fresh installs; players can opt into drawing under the cutout.
+        PREF_IGNORE_NOTCH = DEFAULT_PREF.getBoolean("ignoreNotch", false);
         PREF_ZOOM_FOV_SCALE = DEFAULT_PREF.getInt("zoomFovScale", 45) / 100f;
 		PREF_LONGPRESS_TRIGGER = DEFAULT_PREF.getInt("timeLongPressTrigger", 300);
 		PREF_DEFAULTCTRL_PATH = DEFAULT_PREF.getString("defaultCtrl", Tools.CTRLDEF_FILE);
