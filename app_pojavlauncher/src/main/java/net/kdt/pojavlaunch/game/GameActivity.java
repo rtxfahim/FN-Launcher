@@ -42,7 +42,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.DisplayCutoutCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -138,6 +138,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private boolean mExternalKeyboardOrMouseConnected;
     private boolean mControlsHiddenByHardware;
     private boolean mControlsVisibleBeforeHardware = true;
+    private boolean mCutoutInsetsLogged;
     private long mHardwareControlsVisibilityGeneration;
     private final InputManager.InputDeviceListener mInputDeviceListener =
             new InputManager.InputDeviceListener() {
@@ -304,6 +305,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         // Make keyboard pan the activity so the user sees what they're typing
         ViewCompat.setOnApplyWindowInsetsListener(getWindow().getDecorView(), (view, insets) -> {
+            // This is the single source of truth for display-cutout insets; keep every game layer in sync.
+            applyGameCutoutSafeArea(insets);
             boolean imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
             int imeBottom = imeVisible ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
             if (mGameMenuOverlay != null) {
@@ -360,6 +363,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             animCursor.translationY(-translationY).start();
             return insets;
         });
+        ViewCompat.requestApplyInsets(getWindow().getDecorView());
 
         ingameControlsEditorArrayAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_customcontrol));
@@ -388,41 +392,66 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     /**
-     * Applies the display-cutout safe area to the game root, rather than to the outer decor content.
-     * The renderer surface, touch controls, floating menu and client overlays are all descendants
-     * of this DrawerLayout, so padding this one parent keeps every game layer out of the notch.
-     * The root itself stays full-size and black, making the reserved cutout area visibly black.
+     * Prepares a black, clipped game root. The root remains full-screen while its children are
+     * measured inside the safe area, so the render surface, touch controls and overlays all move
+     * together instead of allowing the native surface to paint behind the camera cutout.
      */
-    private void applyGameCutoutSafeArea() {
+    private void prepareGameCutoutSafeArea() {
         if (drawerLayout == null) return;
         drawerLayout.setClipToPadding(true);
+        drawerLayout.setClipChildren(true);
         drawerLayout.setBackgroundColor(Color.BLACK);
-        ViewCompat.setOnApplyWindowInsetsListener(drawerLayout, (view, insets) -> {
-            int left = 0;
-            int top = 0;
-            int right = 0;
-            int bottom = 0;
+        applyGameCutoutSafeArea(ViewCompat.getRootWindowInsets(getWindow().getDecorView()));
+    }
 
-            if (!LauncherPreferences.PREF_IGNORE_NOTCH && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                DisplayCutoutCompat cutout = insets.getDisplayCutout();
-                if (cutout != null) {
-                    left = cutout.getSafeInsetLeft();
-                    top = cutout.getSafeInsetTop();
-                    right = cutout.getSafeInsetRight();
-                    bottom = cutout.getSafeInsetBottom();
-                }
-            }
+    /**
+     * Apply cutout insets received by the window decor. Reading them here is deliberate: Android
+     * dispatches the authoritative display-cutout geometry to the decor even when a SurfaceView
+     * or an intermediate ViewGroup changes how child insets are propagated.
+     */
+    private void applyGameCutoutSafeArea(@androidx.annotation.Nullable WindowInsetsCompat insets) {
+        if (drawerLayout == null) return;
 
-            view.setPadding(left, top, right, bottom);
-            return insets;
-        });
-        ViewCompat.requestApplyInsets(drawerLayout);
+        int left = 0;
+        int top = 0;
+        int right = 0;
+        int bottom = 0;
+        int insetTypes = 0;
+
+        if (!LauncherPreferences.PREF_IGNORE_NOTCH && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            insetTypes |= WindowInsetsCompat.Type.displayCutout();
+        }
+        if (!setFullscreen() || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode())) {
+            insetTypes |= WindowInsetsCompat.Type.systemBars();
+        }
+
+        if (insets != null && insetTypes != 0) {
+            Insets safe = insets.getInsets(insetTypes);
+            left = safe.left;
+            top = safe.top;
+            right = safe.right;
+            bottom = safe.bottom;
+        }
+
+        if (drawerLayout.getPaddingLeft() != left
+                || drawerLayout.getPaddingTop() != top
+                || drawerLayout.getPaddingRight() != right
+                || drawerLayout.getPaddingBottom() != bottom) {
+            drawerLayout.setPadding(left, top, right, bottom);
+        }
+
+        if (!mCutoutInsetsLogged) {
+            mCutoutInsetsLogged = true;
+            Logger.appendToLog("Game safe area: ignoreNotch=" + LauncherPreferences.PREF_IGNORE_NOTCH
+                    + ", insets=" + left + "," + top + "," + right + "," + bottom
+                    + ", api=" + Build.VERSION.SDK_INT);
+        }
     }
 
     protected void initLayout(int resId) {
         setContentView(resId);
         bindValues();
-        applyGameCutoutSafeArea();
+        prepareGameCutoutSafeArea();
         mControlLayout.setMenuListener(this);
         // A recording that ghosts the controls has to give them back on the player's own request.
         mControlLayout.setOnPlayerControlsToggle(() -> {
@@ -840,6 +869,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         // does not implicitly start a layout. So, request a layout and expect the screen dimensions to be valid after the]
         // post.
         if(mControlLayout == null) return;
+        ViewCompat.requestApplyInsets(getWindow().getDecorView());
         mControlLayout.requestLayout();
         mControlLayout.post(()->{
             // Child of mControlLayout, so refreshing size here is correct
