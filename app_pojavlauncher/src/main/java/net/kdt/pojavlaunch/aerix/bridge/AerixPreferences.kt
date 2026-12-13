@@ -20,6 +20,7 @@
 
 package net.kdt.pojavlaunch.aerix.bridge
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
@@ -158,6 +159,10 @@ object AerixPreferences {
      * repaints whatever is on screen instead of asking the user to restart.
      */
     var themeMotion by mutableStateOf(true)
+
+    /** Automatically reduces launcher-only visual effects on constrained devices. */
+    var lowEndDevice by mutableStateOf(false)
+        private set
     /** Set once the first-run tour has been shown, so it never appears again on its own. */
     var guidePlayed by mutableStateOf(false)
         private set
@@ -213,8 +218,20 @@ object AerixPreferences {
         private set
 
     fun init(context: Context) {
-        val p = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        val appContext = context.applicationContext
+        val p = appContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         prefs = p
+
+        val activityManager = appContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val memoryInfo = ActivityManager.MemoryInfo()
+        runCatching { activityManager?.getMemoryInfo(memoryInfo) }
+        val totalRamBytes = memoryInfo.totalMem
+        val cpuCores = Runtime.getRuntime().availableProcessors()
+        // This is a visual-quality hint, not a Minecraft renderer override. Keep the full launcher
+        // features available, but stop continuous effects that compete with low-end GPUs/CPUs.
+        lowEndDevice = activityManager?.isLowRamDevice == true
+                || (totalRamBytes > 0L && totalRamBytes <= 4L * 1024L * 1024L * 1024L)
+                || cpuCores <= 4
         colorTheme = runCatching {
             AerixColorTheme.valueOf(p.getString(KEY_COLOR_THEME, AerixColorTheme.AERIX.name)!!)
         }.getOrDefault(AerixColorTheme.AERIX)
