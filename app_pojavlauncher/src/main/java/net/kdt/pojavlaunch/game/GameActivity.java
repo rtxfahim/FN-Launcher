@@ -418,7 +418,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         int bottom = 0;
         int insetTypes = 0;
 
-        if (!LauncherPreferences.PREF_IGNORE_NOTCH && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        // Android 11+ uses manual safe-area padding because the window is allowed into cutout edges.
+        // Earlier releases retain the platform LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER behaviour.
+        if (!LauncherPreferences.PREF_IGNORE_NOTCH && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             insetTypes |= WindowInsetsCompat.Type.displayCutout();
         }
         if (!setFullscreen() || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode())) {
