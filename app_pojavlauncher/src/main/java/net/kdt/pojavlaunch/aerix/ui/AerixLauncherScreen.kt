@@ -136,10 +136,12 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
             else -> AerixNav.navigate(target)
         }
     }
-    val duration = AerixPreferences.transitionMillis()
-    val transitionType = AerixPreferences.swapAnimateType
+    val lowEnd = AerixPreferences.lowEndDevice
+    val duration = if (lowEnd) 0 else AerixPreferences.transitionMillis()
+    val transitionType = if (lowEnd) AerixTransitionType.CLOSE else AerixPreferences.swapAnimateType
     val extent = AerixPreferences.extentScale()
-    val festivals = rememberTodayFestivals()
+    val detectedFestivals = rememberTodayFestivals()
+    val festivals = if (lowEnd) emptyList() else detectedFestivals
     // The first-run tour: components register where they are, the overlay highlights them.
     // Wait until the first-time Notification ON/OFF popup has been answered so they never overlap.
     val guideRegistry = remember { GuideRegistry() }
