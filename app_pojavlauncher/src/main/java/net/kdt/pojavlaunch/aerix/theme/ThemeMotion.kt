@@ -67,7 +67,7 @@ object ThemeMotion {
                 ) > 0f
             }.getOrDefault(true)
         }
-        return preference && systemAllows
+        return preference && systemAllows && !AerixPreferences.lowEndDevice
     }
 
     /**
