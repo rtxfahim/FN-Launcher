@@ -102,6 +102,29 @@ private const val ZOOM_MAX = 1.22f
  */
 @Composable
 fun AnimatedWallpaper(bitmap: ImageBitmap, motion: Boolean, modifier: Modifier = Modifier) {
+    if (!motion) {
+        // Paint a single, centered frame rather than keeping an infinite animation clock alive.
+        Canvas(modifier) {
+            val imageW = bitmap.width
+            val imageH = bitmap.height
+            if (imageW <= 0 || imageH <= 0 || size.width <= 0f || size.height <= 0f) return@Canvas
+            val cover = max(size.width / imageW, size.height / imageH) * ZOOM_MIN
+            val drawW = imageW * cover
+            val drawH = imageH * cover
+            drawImage(
+                image = bitmap,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(imageW, imageH),
+                dstOffset = IntOffset(
+                    -((drawW - size.width).coerceAtLeast(0f) * 0.5f).toInt(),
+                    -((drawH - size.height).coerceAtLeast(0f) * 0.5f).toInt()
+                ),
+                dstSize = IntSize(drawW.toInt().coerceAtLeast(1), drawH.toInt().coerceAtLeast(1))
+            )
+        }
+        return
+    }
+
     val transition = rememberInfiniteTransition(label = "wallpaperMotion")
     val time by transition.animateFloat(
         initialValue = 0f,
