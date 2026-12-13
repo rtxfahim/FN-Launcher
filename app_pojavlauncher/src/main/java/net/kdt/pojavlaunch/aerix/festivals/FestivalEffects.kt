@@ -92,7 +92,7 @@ fun FestivalEffectsHost(
     val enableEffects = AerixPreferences.festivalEffects
     val effectTypes = remember(festivals) { FestivalEffectType.of(festivals) }
     val animationsRemoved = rememberAnimationsRemoved()
-    val showEffects = enableEffects && effectTypes.isNotEmpty() && !animationsRemoved
+    val showEffects = enableEffects && !AerixPreferences.lowEndDevice && effectTypes.isNotEmpty() && !animationsRemoved
 
     // The engine lives as long as the layer is shown; the host keeps a reference for tap bursts.
     var activeEngine by remember { mutableStateOf<FestivalEffectsEngine?>(null) }
