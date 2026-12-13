@@ -280,7 +280,12 @@ public class LauncherPreferences {
     private static int findBestResolution(Context context, boolean isDevicePowerful) {
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
         int minSide = Math.min(metrics.widthPixels, metrics.heightPixels);
-        int targetSide = isDevicePowerful ? 1080 : 720;
+        int deviceRam = Tools.getTotalDeviceMemory(context);
+        int cpuCores = Runtime.getRuntime().availableProcessors();
+        // Very constrained phones get a lighter 540p default. Rendering fewer pixels reduces GPU
+        // work substantially; the existing resolution slider still lets the player raise it.
+        boolean veryLowEnd = deviceRam <= 3072 || cpuCores <= 4;
+        int targetSide = isDevicePowerful ? 1080 : (veryLowEnd ? 540 : 720);
         if (minSide <= targetSide) return 100; // No need to scale down
 
         float ratio = (100f * targetSide / minSide);
