@@ -23,6 +23,7 @@ package net.kdt.pojavlaunch.aerix.components
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.os.Build
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.kdt.pojavlaunch.aerix.bridge.AerixPreferences
@@ -52,7 +54,7 @@ import net.kdt.pojavlaunch.aerix.theme.ThemeMotion
 private var wallpaperCacheKey: String? = null
 private var wallpaperCacheBitmap: ImageBitmap? = null
 
-private fun decodeWallpaper(context: Context, id: String, softness: Int = 1): ImageBitmap? {
+private fun decodeWallpaper(context: Context, id: String, softness: Int = 1, maxDecodeDimension: Int = Int.MAX_VALUE): ImageBitmap? {
     val bytes: ByteArray? = when (id) {
         AerixThemeManager.WALLPAPER_NONE -> null
         AerixThemeManager.WALLPAPER_CUSTOM -> {
@@ -71,7 +73,8 @@ private fun decodeWallpaper(context: Context, id: String, softness: Int = 1): Im
     // softness > 1 decodes the picture at a fraction of the screen resolution. Drawn back up with
     // bilinear filtering that reads as a blur, which is the only way to offer the blur meter on
     // devices below Android 12, where a real blur effect does not exist.
-    val target = (maxOf(metrics.widthPixels, metrics.heightPixels) / softness).coerceAtLeast(1)
+    val target = (maxOf(metrics.widthPixels, metrics.heightPixels) / softness)
+        .coerceAtMost(maxDecodeDimension).coerceAtLeast(1)
     var sample = 1
     while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= target) sample *= 2
     val options = BitmapFactory.Options().apply { inSampleSize = sample }
@@ -87,17 +90,19 @@ fun AerixBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
     val context = LocalContext.current
     val id = AerixPreferences.selectedWallpaper
     val revision = AerixThemeManager.wallpaperRevision
-    val blurDp = AerixPreferences.backgroundBlur
+    val lowEnd = AerixPreferences.lowEndDevice
+    val blurDp = if (lowEnd) 0 else AerixPreferences.backgroundBlur
+    val maxDecodeDimension = if (lowEnd) 960 else Int.MAX_VALUE
     // Android 12+ blurs with a render effect; below that the bitmap is decoded smaller, so the
     // meter still does something on every device this launcher supports.
     val renderBlur = blurDp > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val softness = if (blurDp > 0 && !renderBlur) (1 + blurDp / 4).coerceIn(1, 6) else 1
-    val cacheKey = "$id|$revision|$softness"
+    val cacheKey = "$id|$revision|$softness|$maxDecodeDimension"
     var image by remember(cacheKey) { mutableStateOf(wallpaperCacheBitmap.takeIf { wallpaperCacheKey == cacheKey }) }
     LaunchedEffect(cacheKey) {
         if (animationById(id) != null) return@LaunchedEffect
         if (wallpaperCacheKey != cacheKey || wallpaperCacheBitmap == null) {
-            val decoded = withContext(Dispatchers.IO) { runCatching { decodeWallpaper(context, id, softness) }.getOrNull() }
+            val decoded = withContext(Dispatchers.IO) { runCatching { decodeWallpaper(context, id, softness, maxDecodeDimension) }.getOrNull() }
             wallpaperCacheKey = cacheKey
             wallpaperCacheBitmap = decoded
             image = decoded
@@ -106,14 +111,24 @@ fun AerixBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
     // One switch for the whole launcher: the accent motion and everything on this page obey it.
     // Also pause background video/animation decoders while the fullscreen intro splash plays so
     // the intro owns full hardware video decode bandwidth without contention.
-    val motion = ThemeMotion.rememberEnabled() && !net.kdt.pojavlaunch.aerix.ui.AerixIntroState.active
+    val motion = !lowEnd && ThemeMotion.rememberEnabled() && !net.kdt.pojavlaunch.aerix.ui.AerixIntroState.active
     val animation = animationById(id)
     Box(modifier.fillMaxSize().background(AerixSurface.canvas)) {
         // Footage that ships with the launcher: played straight from the APK, no bitmap involved.
         if (AerixThemeManager.isBundledClipId(id)) {
             val clip = bundledClipById(id.removePrefix(AerixThemeManager.WALLPAPER_CLIP_ASSET_PREFIX))
             if (clip != null) {
-                RawVideoWallpaper(resId = clip.rawRes, motion = motion, modifier = Modifier.fillMaxSize())
+                if (lowEnd) {
+                    // Prefer the shipped poster over allocating a video decoder on constrained devices.
+                    Image(
+                        painter = painterResource(clip.poster),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    RawVideoWallpaper(resId = clip.rawRes, motion = motion, modifier = Modifier.fillMaxSize())
+                }
                 Box(Modifier.fillMaxSize().background(AerixThemeManager.screenScrim()))
                 content()
                 return@Box
@@ -131,11 +146,19 @@ fun AerixBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
         }
         // An animated wallpaper is drawn, not decoded: it needs no bitmap and no asset.
         if (animation != null) {
-            AnimatedScene(
-                animation = animation,
-                motion = motion,
-                modifier = Modifier.fillMaxSize().let { if (renderBlur) it.blur(blurDp.dp * 0.5f) else it }
-            )
+            if (lowEnd) {
+                // Keep the selected animated wallpaper's artwork, but paint one still frame:
+                // no infinite transition, particle Canvas or light-sweep redraws.
+                Canvas(Modifier.fillMaxSize()) {
+                    paintScenePreview(animation, moment = 0.18f)
+                }
+            } else {
+                AnimatedScene(
+                    animation = animation,
+                    motion = motion,
+                    modifier = Modifier.fillMaxSize().let { if (renderBlur) it.blur(blurDp.dp * 0.5f) else it }
+                )
+            }
             Box(Modifier.fillMaxSize().background(AerixThemeManager.screenScrim()))
             content()
             return@Box
