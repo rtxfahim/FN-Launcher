@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebViewClient;
 
 import androidx.annotation.NonNull;
@@ -98,14 +99,25 @@ public abstract class WebViewCompletionFragment extends Fragment {
     /** Client to track when to sent the data to the launcher */
     class WebViewTrackClient extends WebViewClient {
 
-        @Override
-        public boolean shouldOverrideUrlLoading(WebView view, String url) {
-            if(url.startsWith(mTrackedUrl)) {
+        private boolean handleTrackedUrl(String url) {
+            if (url != null && url.startsWith(mTrackedUrl)) {
                 internalSignalCompletion(url);
                 return true;
             }
+            return false;
+        }
 
-            return super.shouldOverrideUrlLoading(view, url);
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            String url = request == null || request.getUrl() == null
+                    ? null : request.getUrl().toString();
+            return handleTrackedUrl(url) || super.shouldOverrideUrlLoading(view, request);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public boolean shouldOverrideUrlLoading(WebView view, String url) {
+            return handleTrackedUrl(url) || super.shouldOverrideUrlLoading(view, url);
         }
 
         @Override

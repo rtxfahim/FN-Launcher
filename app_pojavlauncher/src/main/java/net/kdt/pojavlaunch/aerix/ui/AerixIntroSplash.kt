@@ -1,17 +1,12 @@
 package net.kdt.pojavlaunch.aerix.ui
 
 import android.app.Activity
-import android.app.ActivityManager
-import android.content.Context
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.SurfaceTexture
 import android.graphics.drawable.ColorDrawable
 import android.media.AudioAttributes
-import android.media.MediaCodecInfo
-import android.media.MediaCodecList
 import android.media.MediaPlayer
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.Surface
@@ -33,13 +28,9 @@ object AerixIntroState {
 }
 
 /**
- * Full-bleed hardware-accelerated intro splash player (`R.raw.aerix_intro`, with automatic
- * 720p30 Constrained-Baseline fallback `R.raw.aerix_intro_compat` for low-end devices).
- *
- * Uses a `TextureView` overlay above `mainContent` rather than a behind-window `SurfaceView` so
- * low-end GPUs and OEM compositors never exhibit `SurfaceView` hole-punch black screens, and
- * probes `MediaCodecList` + RAM to pick the 720p30 compat stream automatically on devices that lack
- * hardware 1080p60 H.264 decoding (or falls back dynamically if the primary stream stalls/errors).
+ * Full-bleed intro splash player using the FN LAUNCHER video bundled in `R.raw.fn_loading_intro`.
+ * The video is read directly from the installed APK; no network or external file is needed.
+ * A branded FN cover remains visible until the first video frame is actually rendered.
  */
 class AerixIntroController(
     private val activity: Activity,
@@ -57,8 +48,8 @@ class AerixIntroController(
     private var videoSurface: Surface? = null
     private var videoWidth = 1920
     private var videoHeight = 1080
-    private var activeResId: Int = if (shouldPreferCompatIntro(activity)) R.raw.aerix_intro_compat else R.raw.aerix_intro
-    private var fallbackAttempted = (activeResId == R.raw.aerix_intro_compat)
+    private var activeResId: Int = R.raw.fn_loading_intro
+    private var playbackRetryAttempted = false
     private var firstFrameRendered = false
     private var finishing = false
     private var cleanedUp = false
@@ -67,15 +58,11 @@ class AerixIntroController(
     private val frameStallRunnable = Runnable {
         if (cleanedUp || finishing || firstFrameRendered) return@Runnable
         val st = textureView.surfaceTexture
-        if (!fallbackAttempted && st != null && activeResId != R.raw.aerix_intro_compat) {
-            fallbackToCompat(st)
+        if (!playbackRetryAttempted && st != null) {
+            playbackRetryAttempted = true
+            startPlayback(st, R.raw.fn_loading_intro)
         } else {
             finishIntro(animate = true)
-        }
-    }
-    private val revealCoverFallback = Runnable {
-        if (!firstFrameRendered && mediaPlayer?.isPlaying == true) {
-            revealVideoSurface()
         }
     }
 
@@ -99,7 +86,6 @@ class AerixIntroController(
             if (!firstFrameRendered) {
                 firstFrameRendered = true
                 handler.removeCallbacks(frameStallRunnable)
-                handler.removeCallbacks(revealCoverFallback)
                 revealVideoSurface()
             }
         }
@@ -116,8 +102,9 @@ class AerixIntroController(
         }
 
         textureView = TextureView(activity)
+        // No logo or poster before playback: the intro shows only the bundled video.
         coverView = View(activity).apply {
-            setBackgroundColor(Color.BLACK)
+            visibility = View.GONE
         }
         touchBlocker = View(activity).apply {
             isClickable = true
@@ -169,21 +156,10 @@ class AerixIntroController(
         handler.postDelayed(watchdogRunnable, STARTUP_WATCHDOG_MS)
     }
 
-    private fun fallbackToCompat(surfaceTexture: SurfaceTexture) {
-        if (cleanedUp || finishing || fallbackAttempted) {
-            finishIntro(animate = false)
-            return
-        }
-        fallbackAttempted = true
-        activeResId = R.raw.aerix_intro_compat
-        startPlayback(surfaceTexture, activeResId)
-    }
-
     private fun startPlayback(surfaceTexture: SurfaceTexture, @RawRes resId: Int) {
         releasePlayer()
         firstFrameRendered = false
         handler.removeCallbacks(frameStallRunnable)
-        handler.removeCallbacks(revealCoverFallback)
 
         val player = MediaPlayer()
         mediaPlayer = player
@@ -215,8 +191,7 @@ class AerixIntroController(
                 if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
                     firstFrameRendered = true
                     handler.removeCallbacks(frameStallRunnable)
-                    handler.removeCallbacks(revealCoverFallback)
-                    revealVideoSurface()
+                        revealVideoSurface()
                 }
                 false
             }
@@ -231,18 +206,18 @@ class AerixIntroController(
                 handler.removeCallbacks(watchdogRunnable)
                 handler.postDelayed(watchdogRunnable, durationMs + 1_200L)
                 mp.start()
-                handler.postDelayed(revealCoverFallback, 260L)
-                handler.postDelayed(frameStallRunnable, FRAME_STALL_FALLBACK_MS)
+                    handler.postDelayed(frameStallRunnable, FRAME_STALL_FALLBACK_MS)
             }
             player.setOnCompletionListener {
                 finishIntro(animate = true)
             }
             player.setOnErrorListener { _, _, _ ->
                 val st = textureView.surfaceTexture
-                if (!fallbackAttempted && st != null && resId != R.raw.aerix_intro_compat) {
-                    fallbackToCompat(st)
+                if (!playbackRetryAttempted && st != null) {
+                    playbackRetryAttempted = true
+                    startPlayback(st, R.raw.fn_loading_intro)
                 } else {
-                    finishIntro(animate = false)
+                    finishIntro(animate = true)
                 }
                 true
             }
@@ -250,10 +225,11 @@ class AerixIntroController(
             player.prepareAsync()
         }.onFailure {
             val st = textureView.surfaceTexture
-            if (!fallbackAttempted && st != null && resId != R.raw.aerix_intro_compat) {
-                fallbackToCompat(st)
+            if (!playbackRetryAttempted && st != null) {
+                playbackRetryAttempted = true
+                startPlayback(st, R.raw.fn_loading_intro)
             } else {
-                finishIntro(animate = false)
+                finishIntro(animate = true)
             }
         }
     }
@@ -301,7 +277,6 @@ class AerixIntroController(
         finishing = true
         handler.removeCallbacks(watchdogRunnable)
         handler.removeCallbacks(frameStallRunnable)
-        handler.removeCallbacks(revealCoverFallback)
         (touchBlocker.parent as? ViewGroup)?.removeView(touchBlocker)
 
         mainContent.alpha = 1f
@@ -353,7 +328,6 @@ class AerixIntroController(
         finishing = true
         handler.removeCallbacks(watchdogRunnable)
         handler.removeCallbacks(frameStallRunnable)
-        handler.removeCallbacks(revealCoverFallback)
         textureView.surfaceTextureListener = null
         releasePlayer()
         (touchBlocker.parent as? ViewGroup)?.removeView(touchBlocker)
@@ -366,44 +340,10 @@ class AerixIntroController(
 
     companion object {
         private const val DEFAULT_DURATION_MS = 5_000
-        private const val STARTUP_WATCHDOG_MS = 4_000L
-        private const val FRAME_STALL_FALLBACK_MS = 1_200L
+        private const val STARTUP_WATCHDOG_MS = 20_000L
+        private const val FRAME_STALL_FALLBACK_MS = 8_000L
         private const val FADE_OUT_MS = 260L
 
-        internal fun shouldPreferCompatIntro(context: Context): Boolean {
-            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-            if (am != null) {
-                if (am.isLowRamDevice) return true
-                val memInfo = ActivityManager.MemoryInfo()
-                am.getMemoryInfo(memInfo)
-                if (memInfo.totalMem in 1L..4_294_967_296L) {
-                    return true
-                }
-            }
-            return !supportsHardware1080p60Avc()
-        }
 
-        private fun supportsHardware1080p60Avc(): Boolean {
-            return runCatching {
-                val list = MediaCodecList(MediaCodecList.REGULAR_CODECS)
-                for (info in list.codecInfos) {
-                    if (info.isEncoder || isSoftwareDecoder(info)) continue
-                    val caps = runCatching { info.getCapabilitiesForType("video/avc") }.getOrNull() ?: continue
-                    val vCaps = caps.videoCapabilities ?: continue
-                    if (vCaps.areSizeAndRateSupported(1920, 1080, 60.0)) {
-                        return@runCatching true
-                    }
-                }
-                false
-            }.getOrDefault(false)
-        }
-
-        private fun isSoftwareDecoder(info: MediaCodecInfo): Boolean {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                return info.isSoftwareOnly
-            }
-            val lower = info.name.lowercase()
-            return lower.startsWith("omx.google.") || lower.startsWith("c2.android.") || lower.contains(".sw.")
-        }
     }
 }

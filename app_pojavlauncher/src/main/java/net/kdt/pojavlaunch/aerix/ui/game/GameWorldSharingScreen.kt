@@ -92,7 +92,7 @@ private class WorldShareLogReader {
 @Composable
 fun GameWorldSharingScreen(
     target: GameDownloadTarget, accent: Color, onBack: () -> Unit,
-    onResumeGame: () -> Unit, onOpenChats: () -> Unit
+    onResumeGame: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -131,7 +131,7 @@ fun GameWorldSharingScreen(
         AlertDialog(
             onDismissRequest = { stopConfirmation = false },
             title = { Text("Stop public sharing?") },
-            text = { Text("Aerix will return to your game and send /e4all stop through Minecraft chat. Check the chat response to confirm the relay stopped. This only works while gameplay is active in your hosted world.") },
+            text = { Text("FN Launcher will return to your game and send /e4all stop through Minecraft chat. Check the chat response to confirm the relay stopped. This only works while gameplay is active in your hosted world.") },
             confirmButton = { TextButton(onClick = {
                 stopConfirmation = false
                 if (!Platform.isGrabbing()) {
@@ -155,7 +155,7 @@ fun GameWorldSharingScreen(
         AlertDialog(
             onDismissRequest = { confirmation = false },
             title = { Text("Enable world sharing?") },
-            text = { Text("Aerix will download e4all 2.3.0${if (target.loader == "fabric") " and Fabric API if needed" else ""}. After restarting, opening a world to LAN can publish a temporary address through e4mc's third-party relay. Anyone with the address can try to join.\n\nKeep Online Mode on for account authentication; offline mode lets people impersonate usernames.${if (target.sharedData) "\n\nThis instance uses shared data: its mods folder may also be used by other instances." else ""}") },
+            text = { Text("FN Launcher will download e4all 2.3.0${if (target.loader == "fabric") " and Fabric API if needed" else ""}. After restarting, opening a world to LAN can publish a temporary address through e4mc's third-party relay. Anyone with the address can try to join.\n\nKeep Online Mode on for account authentication; offline mode lets people impersonate usernames.${if (target.sharedData) "\n\nThis instance uses shared data: its mods folder may also be used by other instances." else ""}") },
             confirmButton = { TextButton(onClick = {
                 confirmation = false
                 busy = true
@@ -189,19 +189,13 @@ fun GameWorldSharingScreen(
             }
         }
         if (message.isNotEmpty()) Text(message, color = AerixSurface.textSecondary)
-        Text("1. Open your single-player world and choose Open to LAN.\n2. Open this A overlay and copy the address below.\n3. Open Chats here, select a friend and paste the address.\n4. Your friend copies it and pastes it into Multiplayer → Direct Connection.", color = AerixSurface.textPrimary)
+        Text("1. Open your single-player world and choose Open to LAN.\n2. Copy the address shown below.\n3. Share it with your friend.\n4. Your friend pastes it into Multiplayer → Direct Connection.", color = AerixSurface.textPrimary)
         Text("e4all may automatically publish when you open a world to LAN. Anyone with the address can try to join. Do not share it publicly unless you intend to.", color = AerixSurface.textSecondary)
         if (address != null) {
             val value = address!!
             Text("Public address: $value", color = accent, fontWeight = FontWeight.Bold)
             Text("Detected from the game log. Verify it matches e4all's chat message before sharing; log detection can be stale or incorrect.", color = AerixSurface.textSecondary)
             OutlinedButton(modifier = Modifier.bringFocusedItemIntoView(), onClick = { stopConfirmation = true }) { Text("Stop sharing") }
-            Button(modifier = Modifier.bringFocusedItemIntoView(), onClick = {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText("Minecraft world address", value))
-                Toast.makeText(context, "Address copied. Select a friend and paste it into chat.", Toast.LENGTH_LONG).show()
-                onOpenChats()
-            }) { Text("Copy address & open chats") }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(modifier = Modifier.bringFocusedItemIntoView(), onClick = {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

@@ -64,6 +64,11 @@ public interface ModpackApi {
 
     LoaderInstaller installLocalModpack(String modpackName, File modpackFile, String icon) throws IOException;
 
+    /** Optional overload for keeping an internal archive id separate from the visible instance name. */
+    default LoaderInstaller installLocalModpack(String modpackId, String displayName, File modpackFile, String icon) throws IOException {
+        return installLocalModpack(displayName, modpackFile, icon);
+    }
+
     /**
      * Install the mod(pack).
      * May require the download of additional files.

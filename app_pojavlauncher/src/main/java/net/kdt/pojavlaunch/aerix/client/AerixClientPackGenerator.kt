@@ -36,7 +36,7 @@ import kotlin.math.roundToInt
 object AerixClientPackGenerator {
 
     const val PACK_FILE_NAME = "Aerix-Client-Pack.zip"
-    private const val PACK_SCHEMA_REV = "v6_aerix_dark_landscape_2026"
+    private const val PACK_SCHEMA_REV = "v7_fn_dark_landscape_2026"
     internal const val CLIENT_BACKGROUND_ASSET = "aerix/client_dark_background.webp"
 
     fun packFormatForVersion(mcVersion: String): Int = ClientVersions.format(mcVersion)
@@ -116,7 +116,7 @@ object AerixClientPackGenerator {
                 {
                   "pack": {
                     "pack_format": $packFmt$modernRange,
-                    "description": "\u00a7c\u2726 Aerix Client $mcVersion \u00a78\u00b7 Crimson Performance"
+                    "description": "\u00a7c\u2726 FN Client $mcVersion \u00a78\u00b7 Crimson Performance"
                   }
                 }
             """.trimIndent()
@@ -153,11 +153,11 @@ object AerixClientPackGenerator {
                     zos,
                     "assets/minecraft/texts/splashes.txt",
                     listOf(
-                        "✦ Aerix Client!",
+                        "✦ FN Client!",
                         "Crimson & Obsidian!",
                         "Maximum Mobile FPS!",
                         "Waving 3D Animated Capes!",
-                        "Powered by Aerix Launcher!"
+                        "Powered by FahimNodes!"
                     ).joinToString("\n"),
                     writtenPaths
                 )

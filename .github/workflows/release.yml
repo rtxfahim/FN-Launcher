@@ -1,64 +1,14 @@
-name: Release CI
+name: FN LAUNCHER Release CI
 
-# Public release build. It is only allowed to run after the owner asks for a
-# release and types the confirmation below. Everything else gets tested on the
-# debug APK built by aerix-debug.yml.
+# FN LAUNCHER 1.0.1 release build.
+# The release package is file.fnlaunchr.top; debug builds remain a separate package.
+# A release needs an explicit confirmation marker in the commit that touches this workflow.
 #
-# A marked push has to touch this file to be seen at all, so each release cuts a
-# one line note here recording what it shipped.
+# RELEASE_MARK=1.0.1
 #
-# RELEASE_MARK=2.5.0
-#
-# Last cut: v2.5.0 - adds the revamped Music's & zero-lag in-game Music player (with artwork swap
-# fix and slim left-aligned pagination), automatic ARM64 Flashback Fabric mod compatibility,
-# TextureView + 720p30 Baseline intro splash fallback for low-end devices, and LTW modded renderer
-# hardening; double-signed permanently so 2.4.7, 2.4.6, 2.4.5, 2.4.1, and older builds update in place.
-#
-# Previous cut: v2.4.7 - fixes native JRE launch/abort crashes, SM-M015G GLFW libandroid.so surface
-# lifecycle SIGSEGV, nw_egl_cond lost wakeup & deferred :game WebView init, and keeps Discord
-# Rich Presence alive for 5 minutes after leaving the launcher; double-signed permanently so
-# 2.4.6, 2.4.5, 2.4.1, and older release builds update in place.
-#
-# Previous cut: v2.4.6 - adds the 1080p60 cold-start intro splash, landscape Modpack Browser & Import
-# Controls redesigns, and screen recorder button/responsiveness fixes, double-signed permanently so
-# 2.4.5, 2.4.1, and older release builds update in place.
-#
-# Previous cut: v2.4.5 on 20 Nov 2026 - fixes FastDownload's mid-chunk cursor/double-counting bug at
-# 100% ("The update download is incomplete. Please retry."), retries probe/single-stream drops, and
-# republishes the double-signed release so 2.4.1 updates in place.
-#
-# Previous cut: v2.4.4 on 20 Nov 2026 - restored permanent double-signing so 2.4.1 can update in
-# place; see docs/signing-policy.md for why, what it costs, and why the fingerprint gate is inverted.
-#
-# Previous cut: v2.4.3 on 20 Nov 2026 - 2.4.2's release disappeared from Releases after it was
-# published, which left releases/latest on v2.4.1 and the in-app updater correctly reporting "no
-# update": there was nothing newer to offer. This cut is that release again, plus the one thing it
-# was missing - a testing build now says out loud that it is a testing build and will never update
-# itself, because its package name is net.al.aerixlauncher.debug and Android will not install the
-# release APK (net.al.aerixlauncher) over it, whatever the signature says.
-#
-# Previous cut: v2.4.2 on 19 Nov 2026 - the FPS overlay switch now moves when it is flipped and sits
-# under Resume instead of below the fold; the floating logo can be put away while playing without
-# putting the menu away with it; a client's menu key can be pressed from the pause menu; a physical
-# mouse gets its own pointer and its left click arrives as the left button; and a launch that dies
-# leaves a breadcrumb with the reason. Also fixes two things that stopped updates installing in
-# place: the in-app updater rejected every -noruntime archive, and it demanded identical signer
-# sets, which is stricter than Android and would have refused the double-signed 2.4.1 itself.
-#
-# The publish job uploads the build artifacts after the build job succeeds.
-#
-# CUTTING A RELEASE: the dispatch path needs an Actions-write token, and the tooling that cuts
-# releases here only has contents write (a dispatch returns HTTP 403 "Resource not accessible by
-# integration"). A workflow file cannot raise a commit message, so the marker is carried by the
-# RELEASE_MARK line below instead: bump it. Touching this file starts the job, the bumped value is
-# the confirmation, and the version.properties read below is still the final word on what ships.
-# Each edition goes up three times, named after version.properties:
-#   Aerix-Launcher-<version>-arm64-v8a.apk       64-bit phones
-#   Aerix-Launcher-<version>-armeabi-v7a.apk     32-bit phones
-#   Aerix-Launcher-<version>.apk                 universal, the fallback
-# plus the -noruntime editions of the same three. The in-app updater looks for
-# exactly those names, picks the one matching the device, and falls back to the
-# universal build if a split is missing.
+# The release is signed only with the current private key stored in GitHub Actions secrets.
+# No retired/public signing key is used for this new package identity.
+# Universal APK names are FN-LAUNCHER-<version>.apk and FN-LAUNCHER-<version>-noruntime.apk.
 
 on:
   workflow_dispatch:
@@ -75,7 +25,7 @@ on:
     # fact that this file was touched - not the branch name. Listing session branches here was a trap:
     # the arena/* names change every session, so a marked push on a new one was silently ignored, and
     # the release only "worked" when somebody remembered to add the latest name.
-    branches: [ "v3_openjdk", "arena/**", "main" ]
+    branches: [ "v3_openjdk", "arena/**", "main", "fahimnodes-branding" ]
     paths: [ ".github/workflows/release.yml" ]
 
 permissions:
@@ -156,36 +106,6 @@ jobs:
           # have it, long after the key itself was fine. Default it, and let a secret override.
           echo "AERIX_KEYSTORE_ALIAS=${AERIX_KEYSTORE_ALIAS_IN:-aerix}" >> "$GITHUB_ENV"
 
-      - name: Unpack the retired signing key for double-signing
-        # From 2.4.4 every release carries both the current key and the retired key, permanently.
-        # See docs/signing-policy.md for why AOSP requires an identical certificate set to update
-        # over the multi-signed 2.4.1.
-        env:
-          AERIX_LEGACY_P12_B64: ${{ secrets.AERIX_LEGACY_P12 }}
-          AERIX_LEGACY_PASSWORD_IN: ${{ secrets.AERIX_LEGACY_PASSWORD }}
-        run: |
-          set -eu
-          # Committed in this repository, so the secret is not needed and must not be preferred: the
-          # key is public either way, and reading it from the tree means the file that was audited is
-          # the file that signs. The secret still wins if it is set, for a rotation later.
-          if [ -n "${AERIX_LEGACY_P12_B64:-}" ]; then
-            printf '%s' "$AERIX_LEGACY_P12_B64" | base64 -d > "$RUNNER_TEMP/aerix_legacy.p12"
-            echo "Using the retired key from the secret."
-          else
-            base64 -d tests/aerix_legacy.p12.b64 > "$RUNNER_TEMP/aerix_legacy.p12"
-            echo "Using the retired key committed at tests/aerix_legacy.p12.b64."
-          fi
-          # The committed p12 was sealed with this password; AERIX_LEGACY_PASSWORD overrides it.
-          echo "AERIX_LEGACY_KEYSTORE_PASSWORD=${AERIX_LEGACY_PASSWORD_IN:-aerix-release}" >> "$GITHUB_ENV"
-          echo "true" > "$RUNNER_TEMP/legacy_key_present"
-          # Prove the file we are about to sign with is the certificate 2.4.1 shipped, before it signs.
-          RETIRED=$(grep -v "^#" tests/leaked_cert_fingerprint.txt | grep -Eo "^[0-9a-f]{64}$" | head -1)
-          test -n "$RETIRED" || { echo "::error::no retired fingerprint on record"; exit 1; }
-          keytool -list -keystore "$RUNNER_TEMP/aerix_legacy.p12" \
-            -storepass "${AERIX_LEGACY_PASSWORD_IN:-aerix-release}" -storetype PKCS12 \
-            | tr -d ':' | tr '[:upper:]' '[:lower:]' | grep -q "$RETIRED" \
-            || { echo "::error::the retired keystore is not the certificate the gate names"; exit 1; }
-
       - name: Set up JDK 21
         uses: actions/setup-java@v3
         with:
@@ -216,7 +136,7 @@ jobs:
           python3 tests/fps_counter_smoke.py
           python3 tests/key_tap_mouse_launch_smoke.py
           python3 tests/logo_visibility_smoke.py
-          python3 tests/release_250_smoke.py
+          python3 tests/release_100_smoke.py
           python3 tests/recorder_panel_smoke.py
           python3 tests/fastclient_performance_download_test.py
           python3 tests/recorder_wiring_smoke.py
@@ -260,73 +180,28 @@ jobs:
           gradle :app_pojavlauncher:assembleNoruntimeRelease -PabiSplits
           ls -l app_pojavlauncher/build/outputs/apk/noruntime/release/
 
-      - name: Align and sign every APK with both keys
-        # Gradle has already signed with the new key; re-signing here is what adds the second signer.
-        # This runs before SHA256SUMS exists on purpose - checksums generated before a re-sign are
-        # a lie, and the in-app updater checks them.
+      - name: Verify release signing on every APK
+        shell: bash
         run: |
           set -eu
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           APKSIGNER=$(ls "$SDK"/build-tools/*/apksigner 2>/dev/null | tail -1 || true)
-          ZIPALIGN=$(ls "$SDK"/build-tools/*/zipalign 2>/dev/null | tail -1 || true)
-          test -n "$APKSIGNER" && test -n "$ZIPALIGN"
-          test -n "${AERIX_KEYSTORE_FILE:-}" || { echo "::error::no signing key"; exit 1; }
-          LEGACY="$(cat "$RUNNER_TEMP/legacy_key_present" 2>/dev/null || echo false)"
-          # The retired key is back, deliberately and permanently. AOSP
-          # SigningDetails.checkCapability: "multiple-signer packages cannot rotate signing certs, so
-          # we must have an exact match" - the published 2.4.1 is multi-signed, so nothing
-          # single-signed can ever install over it, and the only in-place route is to match its set
-          # and keep matching it. Once a release is double-signed every later one must be too.
-          #
-          # The owner accepted this with the cost stated: the retired private key is committed at
-          # tests/aerix_legacy.p12.b64 in this public repository, so "the retired key is banned" no
-          # longer holds and anyone with repository access can build an APK that installs over a
-          # player's launcher. The fingerprint gate below is therefore inverted on purpose: it now
-          # REQUIRES the retired cert instead of banning it, so a build that quietly stops carrying
-          # it fails here rather than stranding every 2.4.1 install without an update path.
-          #
-          # An assistant must not flip this back on its own initiative. See docs/signing-policy.md.
-          LEGACY=true
-          ALIAS=aerix
-          if [ "$LEGACY" = "true" ]; then
-            # The retired p12 holds one key, but say which one out loud: an alias guessed wrong here
-            # fails with "Keystore does not contain alias", not with a silently single-signed APK.
-            keytool -list -keystore "$RUNNER_TEMP/aerix_legacy.p12" \
-              -storepass "$AERIX_LEGACY_KEYSTORE_PASSWORD" -storetype PKCS12 | sed -n '1,8p'
-            echo "Signing with the retired key as alias: $ALIAS"
-          fi
-          shopt -s nullglob
-          signed=0
-          for apk in app_pojavlauncher/build/outputs/apk/full/release/*.apk \
-                     app_pojavlauncher/build/outputs/apk/noruntime/release/*.apk; do
-            cp "$apk" "$RUNNER_TEMP/to-sign.apk"
-            "$ZIPALIGN" -f 4 "$RUNNER_TEMP/to-sign.apk" "$RUNNER_TEMP/to-sign-aligned.apk"
-            if [ "$LEGACY" = "true" ]; then
-              # Double-sign with both keys via --next-signer (v2 only; v3 rejects multiple signers
-              # without a rotation lineage, and --min-sdk-version 24 is needed when v1 is off).
-              "$APKSIGNER" sign \
-                --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false \
-                --min-sdk-version 24 \
-                --ks "$AERIX_KEYSTORE_FILE" --ks-key-alias "$AERIX_KEYSTORE_ALIAS" \
-                --ks-pass "env:AERIX_KEYSTORE_PASSWORD" --key-pass "env:AERIX_KEYSTORE_PASSWORD" \
-                --next-signer \
-                --ks "$RUNNER_TEMP/aerix_legacy.p12" --ks-key-alias "$ALIAS" \
-                --ks-pass "env:AERIX_LEGACY_KEYSTORE_PASSWORD" --key-pass "env:AERIX_LEGACY_KEYSTORE_PASSWORD" \
-                --out "$apk" "$RUNNER_TEMP/to-sign-aligned.apk"
-            else
-              "$APKSIGNER" sign \
-                --ks "$AERIX_KEYSTORE_FILE" --ks-key-alias "$AERIX_KEYSTORE_ALIAS" \
-                --ks-pass "env:AERIX_KEYSTORE_PASSWORD" --key-pass "env:AERIX_KEYSTORE_PASSWORD" \
-                --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
-                --out "$apk" "$RUNNER_TEMP/to-sign-aligned.apk"
-            fi
-            echo "signed $apk (legacy=$LEGACY)"
-            signed=$((signed+1))
+          test -n "$APKSIGNER"
+          EXPECTED=""
+          count=0
+          for apk in app_pojavlauncher/build/outputs/apk/full/release/*.apk app_pojavlauncher/build/outputs/apk/noruntime/release/*.apk; do
+            [ -f "$apk" ] || continue
+            info=$("$APKSIGNER" verify --print-certs "$apk" 2>&1 | tr '[:upper:]' '[:lower:]')
+            n=$(printf '%s\n' "$info" | grep -c "sha-256 digest:" || true)
+            test "$n" -eq 1 || { echo "::error::$apk must have exactly one signer (found $n)"; exit 1; }
+            digest=$(printf '%s\n' "$info" | sed -n 's/.*sha-256 digest: //p' | head -1)
+            test -n "$digest" || { echo "::error::Could not read signer fingerprint for $apk"; exit 1; }
+            if [ -z "$EXPECTED" ]; then EXPECTED="$digest"; fi
+            test "$digest" = "$EXPECTED" || { echo "::error::Release APKs were signed by different keys"; exit 1; }
+            echo "Verified single FN LAUNCHER release signer: $apk"
+            count=$((count+1))
           done
-          # Zero is the failure that would otherwise pass: `out/` does not exist yet (the next step is
-          # what collects and renames), and a glob over a wrong path silently signs nothing at all.
-          test "$signed" -ge 6 || { echo "::error::re-signed $signed APKs, expected at least 6"; exit 1; }
-          echo "re-signed $signed APKs"
+          test "$count" -ge 6 || { echo "::error::Expected six full/no-runtime APKs, found $count"; exit 1; }
 
       - name: Name the assets after the version
         run: |
@@ -348,11 +223,11 @@ jobs:
             done
             test "$found" -eq 3 || { echo "::error::$base: expected 3 APKs, got $found"; ls -l "$dir"; exit 1; }
           }
-          collect app_pojavlauncher/build/outputs/apk/full/release "Aerix-Launcher-$VERSION"
-          collect app_pojavlauncher/build/outputs/apk/noruntime/release "Aerix-Launcher-$VERSION-noruntime"
+          collect app_pojavlauncher/build/outputs/apk/full/release "FN-LAUNCHER-$VERSION"
+          collect app_pojavlauncher/build/outputs/apk/noruntime/release "FN-LAUNCHER-$VERSION-noruntime"
           cd out
           ls -l
-          sha256sum Aerix-Launcher-*.apk > SHA256SUMS
+          sha256sum FN-LAUNCHER-*.apk > SHA256SUMS
           cat SHA256SUMS
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
@@ -363,50 +238,34 @@ jobs:
           # build-tools carry aapt2; the runner image already has one.
           AAPT2=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | tail -1 || true)
           test -n "$AAPT2"
-          for apk in out/Aerix-Launcher-*.apk; do
+          VERSION=$(sed -n 's/^versionName=//p' version.properties | tr -d '[:space:]')
+          for apk in out/FN-LAUNCHER-*.apk; do
             echo "== $apk"
-            "$AAPT2" dump badging "$apk" | grep -E "^package:|^application-label:"
+            BADGING=$("$AAPT2" dump badging "$apk")
+            printf '%s\n' "$BADGING" | grep -E "^package:|^application-label:"
+            printf '%s\n' "$BADGING" | grep -q "package: name='file.fnlaunchr.top' versionCode="
+            printf '%s\n' "$BADGING" | grep -q "versionName='$VERSION"
+            printf '%s\n' "$BADGING" | grep -q "application-label:'FN LAUNCHER'"
           done
 
-      - name: Check who signed these APKs
-        # Every release from 2.4.4 on must carry exactly two signers: the current key and the
-        # retired key named in tests/leaked_cert_fingerprint.txt. See docs/signing-policy.md.
+      - name: Verify published APK signer identity
+        shell: bash
         run: |
           set -eu
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           APKSIGNER=$(ls "$SDK"/build-tools/*/apksigner 2>/dev/null | tail -1 || true)
           test -n "$APKSIGNER"
-          # The retired certificate is REQUIRED now, not banned. That is a deliberate inversion: the
-          # published 2.4.1 is multi-signed, and AOSP refuses to move a multi-signed install to a
-          # single-signed APK, so a release that drops the retired key installs over nothing that
-          # already exists. This gate fails on a missing retired signer rather than on a present one,
-          # which is the check that would have caught the 2.4.2 and 2.4.3 mistake at build time.
-          RETIRED=$(grep -v "^#" tests/leaked_cert_fingerprint.txt | grep -Eo "^[0-9a-f]{64}$" | head -1)
-          test -n "$RETIRED" || { echo "::error::no retired fingerprint on record to require"; exit 1; }
-          for apk in out/Aerix-Launcher-*.apk; do
-            echo "== $apk"
-            info=$("$APKSIGNER" verify --print-certs --min-sdk-version 24 "$apk" 2>&1 | tr '[:upper:]' '[:lower:]')
-            printf '%s\n' "$info" | grep -E "signer|sha-256" || true
+          for apk in out/FN-LAUNCHER-*.apk; do
+            info=$("$APKSIGNER" verify --print-certs "$apk" 2>&1 | tr '[:upper:]' '[:lower:]')
             n=$(printf '%s\n' "$info" | grep -c "sha-256 digest:" || true)
-            # Two signers, exactly: the current key and the retired one. A second signer that is
-            # neither would be an unknown party, and a third is a build nobody asked for.
-            if [ "$n" -ne 2 ]; then
-              echo "::error::$apk carries $n signer(s); every release must carry the current key and"
-              echo "   the retired key, or it cannot install over the published 2.4.1."
-              exit 1
-            fi
-            if ! printf '%s\n' "$info" | grep -q "$RETIRED"; then
-              echo "::error::$apk does not carry the retired certificate, so it will not install over"
-              echo "   the multi-signed 2.4.1 that players are running."
-              exit 1
-            fi
+            test "$n" -eq 1 || { echo "::error::$apk is not signed with exactly one key"; exit 1; }
           done
 
       - name: Upload full APK
         uses: actions/upload-artifact@v4
         with:
           name: app-release-full
-          path: out/Aerix-Launcher-*.apk
+          path: out/FN-LAUNCHER-*.apk
           if-no-files-found: error
 
       - name: Upload checksums
@@ -459,16 +318,16 @@ jobs:
           fi
           # The website's download buttons point at the unversioned names under
           # releases/latest/download, so the universal builds also go up under those names.
-          cp "dist/Aerix-Launcher-$VERSION.apk" dist/Aerix-Launcher.apk
-          cp "dist/Aerix-Launcher-$VERSION-noruntime.apk" dist/Aerix-Launcher-noruntime.apk
-          ( cd dist && sha256sum Aerix-Launcher-*.apk Aerix-Launcher.apk > SHA256SUMS && cat SHA256SUMS )
+          cp "dist/FN-LAUNCHER-$VERSION.apk" dist/FN-LAUNCHER.apk
+          cp "dist/FN-LAUNCHER-$VERSION-noruntime.apk" dist/FN-LAUNCHER-noruntime.apk
+          ( cd dist && sha256sum FN-LAUNCHER-*.apk FN-LAUNCHER.apk > SHA256SUMS && cat SHA256SUMS )
           TITLE=$(head -1 "$NOTES" | sed 's/^# //')
           gh release create "v$VERSION" \
             --title "$TITLE" \
             --notes-file "$NOTES" \
             --target "$GITHUB_SHA" \
             --latest \
-            dist/Aerix-Launcher-*.apk dist/Aerix-Launcher.apk dist/SHA256SUMS
+            dist/FN-LAUNCHER-*.apk dist/FN-LAUNCHER.apk dist/SHA256SUMS
           gh release view "v$VERSION" --json tagName,name,url,assets \
             -q '.tagName, .name, .url, (.assets[] | "\(.name) \(.size) \(.digest // "-")")'
 

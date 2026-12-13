@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,6 +74,7 @@ data class ContributionMember(
     val name: String,
     val role: String,
     val title: String,
+    val website: String,
     val roleColor: Color,
     @DrawableRes val logoRes: Int,
     /** What this person does, one line per item, for their own page. */
@@ -85,45 +87,29 @@ object AerixContribution {
 
     val members: List<ContributionMember> = listOf(
         ContributionMember(
-            id = "entitybrian",
-            name = "Entitybrian",
-            role = "Owner",
-            title = "Developer / Programmer",
+            id = "rtx-fahim",
+            name = "RTX FAHIM",
+            role = "Developer / Owner",
+            title = "Developer / Owner",
+            website = "https://me.fahimnodes.top",
             roleColor = ownerRed,
-            logoRes = R.drawable.aerix_contrib_owner,
+            logoRes = R.drawable.fn_developer_owner,
             duties = listOf(
-                "Writes the launcher: the Aerix shell, its settings and its launcher screens.",
-                "Programs the renderer backends and the plugin support that loads them.",
-                "Builds, signs and ships every release.",
-                "Answers the bug reports and fixes what they turn up."
+                "Developer and owner of FN LAUNCHER.",
+                "Leads the launcher's development and FahimNodes branding."
             )
         ),
         ContributionMember(
-            id = "zerx-mc",
-            name = "Zerx-mc",
-            role = "Co-owner",
-            title = "Runtime and renderer manager",
+            id = "derx-sifat",
+            name = "DERX SIFAT",
+            role = "Idea / Co-owner",
+            title = "Idea / Co-owner",
+            website = "https://sifat.fahimnodes.top",
             roleColor = coOwnerBlue,
-            logoRes = R.drawable.aerix_contrib_zerx,
+            logoRes = R.drawable.fn_idea_coowner,
             duties = listOf(
-                "Keeps the renderers working: Proton, Emesis and the bundled GL backends.",
-                "Manages the Java runtimes the launcher installs and picks.",
-                "Tests renderer and runtime builds on real devices before they ship.",
-                "Tracks the upstream renderer projects this launcher bundles."
-            )
-        ),
-        ContributionMember(
-            id = "fire-playz",
-            name = "Fire playz",
-            role = "Co-owner",
-            title = "Social and online manager",
-            roleColor = coOwnerBlue,
-            logoRes = R.drawable.aerix_contrib_fire,
-            duties = listOf(
-                "Runs the launcher's social presence and announcements.",
-                "Handles the community: questions, reports and feedback.",
-                "Keeps the download pages and online listings up to date.",
-                "Passes what the community asks for on to the developers."
+                "Co-owner of FN LAUNCHER.",
+                "Contributed the idea behind the project and helps guide its direction."
             )
         )
     )
@@ -141,8 +127,8 @@ object AerixContribution {
 @Composable
 fun ContributionScreen(onOpen: (ContributionMember) -> Unit) {
     AerixPage(
-        title = "Contribution",
-        subtitle = "The people who build and run Aerix Launcher"
+        title = "FN LAUNCHER Team",
+        subtitle = "Developer, owner and project co-owner"
     ) {
         Column(
             modifier = Modifier
@@ -150,39 +136,52 @@ fun ContributionScreen(onOpen: (ContributionMember) -> Unit) {
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(AerixSpacing.md)
         ) {
-            val owner = AerixContribution.members.firstOrNull()
-            if (owner != null) {
-                MemberColumn(
-                    member = owner,
-                    circleSize = 96.dp,
-                    modifier = Modifier.fillMaxWidth(),
-                    cardModifier = Modifier.widthIn(max = 220.dp),
-                    onOpen = onOpen
-                )
-            }
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(AerixSpacing.smPlus),
                 verticalAlignment = Alignment.Top
             ) {
-                // Both co-owners share the row evenly, and their cards hold two title lines either
-                // way, so the two halves line up exactly.
-                AerixContribution.members.drop(1).forEach { member ->
+                AerixContribution.members.forEach { member ->
                     MemberColumn(
                         member = member,
-                        circleSize = 76.dp,
+                        circleSize = 84.dp,
                         modifier = Modifier.weight(1f),
                         cardModifier = Modifier.fillMaxWidth(),
                         onOpen = onOpen
                     )
                 }
             }
+            GlassPanel(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(AerixSpacing.md),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.fn_first_client),
+                        contentDescription = "FN LAUNCHER first client",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp))
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(AerixSpacing.xs)) {
+                        Text(
+                            text = "FIRST CLIENT",
+                            color = AerixSurface.textPrimary,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 13.sp
+                        )
+                        Text(
+                            text = "A special part of the FN LAUNCHER journey.",
+                            color = AerixSurface.textSecondary,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
-/** A circle logo with the member's card directly below it. */
 @Composable
 private fun MemberColumn(
     member: ContributionMember,
@@ -280,6 +279,7 @@ private fun MemberCard(member: ContributionMember, modifier: Modifier = Modifier
  */
 @Composable
 fun ContributionDetailScreen(member: ContributionMember, onBack: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -352,9 +352,19 @@ fun ContributionDetailScreen(member: ContributionMember, onBack: () -> Unit) {
                     fontWeight = FontWeight.Black
                 )
                 Text(
-                    text = "What they do in Aerix Launcher",
+                    text = "What they do in FN LAUNCHER",
                     color = AerixSurface.textSecondary,
                     fontSize = 11.sp
+                )
+                Text(
+                    text = "Visit Website ↗",
+                    color = member.roleColor,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(AerixRadii.cardSmall))
+                        .clickable { runCatching { uriHandler.openUri(member.website) } }
+                        .padding(vertical = AerixSpacing.sm)
                 )
             }
 

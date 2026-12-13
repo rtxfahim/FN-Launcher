@@ -6,7 +6,6 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.authenticator.AuthType;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.FileUtils;
-import net.kdt.pojavlaunch.utils.JSONUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -51,9 +50,9 @@ public class Accounts {
 	private static Account loadAccount(File source) {
 		Account acc;
 		try {
-			acc = JSONUtils.readFromFile(source, Account.class);
+			acc = Account.loadFromFile(source);
 		}catch (Exception e) {
-			Log.w("Accounts", "Failed to load account", e);
+			Log.w("Accounts", "Failed to load account; saved credentials could not be read.");
 			return null;
 		}
         if(acc == null) return null;

@@ -2,6 +2,8 @@ package net.kdt.pojavlaunch.aerix.music
 
 import android.content.Context
 import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.provider.OpenableColumns
 import net.kdt.pojavlaunch.Tools
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,6 +17,7 @@ object AerixMusicStorage {
     private const val PLAYLISTS_FILE = "playlists.json"
     private const val DOWNLOADED_FILE = "downloaded.json"
     private const val PLAYBACK_FILE = "playback_state.json"
+    private const val LOCAL_METADATA_FILE = "local_tracks.json"
 
     fun musicsDir(context: Context): File {
         val app = context.applicationContext
@@ -34,6 +37,7 @@ object AerixMusicStorage {
     private fun playlistsFile(context: Context): File = File(metaDir(context), PLAYLISTS_FILE)
     private fun downloadedFile(context: Context): File = File(metaDir(context), DOWNLOADED_FILE)
     private fun playbackFile(context: Context): File = File(metaDir(context), PLAYBACK_FILE)
+    private fun localMetadataFile(context: Context): File = File(metaDir(context), LOCAL_METADATA_FILE)
 
     private fun writeAtomic(target: File, text: String) {
         synchronized(lock) {
@@ -107,6 +111,57 @@ object AerixMusicStorage {
         }
     }
 
+    /**
+     * Copies an audio document selected with Android's system picker into the launcher's private
+     * music library. The source URI is never retained, so playback remains available after restart.
+     */
+    fun importLocalAudio(context: Context, uri: Uri): Boolean = runCatching {
+        val resolver = context.applicationContext.contentResolver
+        var displayName = "Music file"
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (index >= 0) displayName = cursor.getString(index) ?: displayName
+            }
+        }
+        val mime = resolver.getType(uri)?.lowercase().orEmpty()
+        var ext = displayName.substringAfterLast('.', "").lowercase()
+        if (ext !in AUDIO_EXTENSIONS) {
+            ext = when (mime) {
+                "audio/mpeg", "audio/mp3" -> "mp3"
+                "audio/mp4", "audio/x-m4a" -> "m4a"
+                "audio/aac" -> "aac"
+                "audio/ogg", "application/ogg" -> "ogg"
+                "audio/flac", "audio/x-flac" -> "flac"
+                "audio/wav", "audio/x-wav" -> "wav"
+                "audio/opus" -> "opus"
+                else -> return@runCatching false
+            }
+        }
+        val dir = musicsDir(context)
+        val safeBase = sanitizeFileName(displayName.substringBeforeLast('.', displayName))
+        val target = File(dir, "${safeBase}_${UUID.randomUUID().toString().take(8)}.$ext")
+        val input = resolver.openInputStream(uri) ?: return@runCatching false
+        input.use { source -> target.outputStream().use { sink -> source.copyTo(sink) } }
+        if (!target.isFile || target.length() <= 0L) {
+            target.delete()
+            return@runCatching false
+        }
+        true
+    }.getOrDefault(false)
+
+    /** Saves a display title/artist override without modifying the audio file itself. */
+    fun renameLocalTrack(context: Context, trackId: String, title: String, artist: String): Boolean = runCatching {
+        val cleanTitle = title.trim().take(100)
+        val cleanArtist = artist.trim().take(80)
+        if (cleanTitle.isBlank()) return@runCatching false
+        val file = localMetadataFile(context)
+        val json = readJsonObjectSafe(file) ?: JSONObject()
+        json.put(trackId, JSONObject().put("title", cleanTitle).put("artist", cleanArtist))
+        writeAtomic(file, json.toString())
+        true
+    }.getOrDefault(false)
+
     // ── Exported Music's (external files placed in musics/) ──────────────────────────────────────
 
     fun scanExportedTracks(context: Context): List<MusicTrack> {
@@ -148,6 +203,10 @@ object AerixMusicStorage {
                     retriever.release()
                 }
             }
+
+            val override = readJsonObjectSafe(localMetadataFile(context))?.optJSONObject(trackId)
+            override?.optString("title")?.trim()?.takeIf { it.isNotBlank() }?.let { title = it }
+            override?.optString("artist")?.trim()?.takeIf { it.isNotBlank() }?.let { artist = it }
 
             MusicTrack(
                 id = trackId,

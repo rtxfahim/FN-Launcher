@@ -216,7 +216,7 @@ public class LauncherActivity extends BaseActivity {
         if (!data.startsWith(net.kdt.pojavlaunch.aerix.social.SocialBackend.OAUTH_REDIRECT)) return;
         net.kdt.pojavlaunch.aerix.social.SocialBackend.attach(getApplicationContext());
         boolean pending = net.kdt.pojavlaunch.aerix.social.SocialBackend.completeBrowserSession(data, success ->
-                Toast.makeText(getApplicationContext(), success ? "Signed in to Aerix" : "Google sign-in did not complete",
+                Toast.makeText(getApplicationContext(), success ? "Signed in to FN LAUNCHER" : "Google sign-in did not complete",
                         Toast.LENGTH_LONG).show());
         if (!pending) Toast.makeText(this, "Sign-in did not complete; please try again", Toast.LENGTH_LONG).show();
     }
@@ -226,6 +226,12 @@ public class LauncherActivity extends BaseActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleSocialSignIn(intent);
+        if (isLauncherIconLaunch(intent) || intent.getBooleanExtra(EXTRA_PLAY_INTRO, false)) {
+            showFnIntroSplash();
+            intent.removeExtra(EXTRA_PLAY_INTRO);
+            intent.removeCategory(Intent.CATEGORY_LAUNCHER);
+            setIntent(intent);
+        }
     }
 
     @Override
@@ -263,12 +269,7 @@ public class LauncherActivity extends BaseActivity {
         boolean playIntro = shouldPlayIntroOnLaunch(savedInstanceState, getIntent());
         if (getIntent() != null) getIntent().removeExtra(EXTRA_PLAY_INTRO);
         if (playIntro) {
-            android.view.ViewGroup contentRoot = findViewById(android.R.id.content);
-            View mainContent = contentRoot != null ? contentRoot.getChildAt(0) : null;
-            if (mainContent != null) {
-                mIntroController = new net.kdt.pojavlaunch.aerix.ui.AerixIntroController(
-                        this, mainContent, () -> { mIntroController = null; return kotlin.Unit.INSTANCE; });
-            }
+            showFnIntroSplash();
         }
         MoJsonDownloader.prepareSubstitutionMap(getAssets());
 
@@ -415,14 +416,31 @@ public class LauncherActivity extends BaseActivity {
         InstanceInstaller.postInstallCheck(this);
     }
 
+    private void showFnIntroSplash() {
+        if (mIntroController != null) {
+            mIntroController.onDestroy();
+            mIntroController = null;
+        }
+        android.view.ViewGroup contentRoot = findViewById(android.R.id.content);
+        View mainContent = contentRoot != null && contentRoot.getChildCount() > 0
+                ? contentRoot.getChildAt(0) : contentRoot;
+        if (mainContent != null) {
+            mIntroController = new net.kdt.pojavlaunch.aerix.ui.AerixIntroController(
+                    this, mainContent, () -> { mIntroController = null; return kotlin.Unit.INSTANCE; });
+        }
+    }
+
+    private static boolean isLauncherIconLaunch(Intent intent) {
+        return intent != null
+                && Intent.ACTION_MAIN.equals(intent.getAction())
+                && intent.hasCategory(Intent.CATEGORY_LAUNCHER);
+    }
+
     private static boolean shouldPlayIntroOnLaunch(Bundle savedInstanceState, Intent intent) {
-        if (savedInstanceState != null || intent == null) return false;
-        if (!intent.getBooleanExtra(EXTRA_PLAY_INTRO, false)) return false;
-        if (intent.getData() != null) return false;
-        return !intent.getBooleanExtra(Tools.EXTRA_RELAUNCH_GAME, false)
-                && intent.getStringExtra(Tools.EXTRA_SWITCH_ACCOUNT) == null
-                && intent.getStringExtra(Tools.EXTRA_SWITCH_INSTANCE) == null
-                && intent.getStringExtra(Tools.EXTRA_LAUNCH_SERVER) == null;
+        // The bundled intro plays on every app-icon launch and on first fresh Activity creation.
+        return savedInstanceState == null
+                || isLauncherIconLaunch(intent)
+                || (intent != null && intent.getBooleanExtra(EXTRA_PLAY_INTRO, false));
     }
 
     @Override

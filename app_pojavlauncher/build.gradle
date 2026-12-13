@@ -29,7 +29,7 @@ def versionParts = AERIX_VERSION_NAME.split('\\.').collect { it.toInteger() }
 if (versionParts[1] >= 100 || versionParts[2] >= 100) throw new GradleException('Minor/patch must be below 100')
 def AERIX_VERSION_CODE = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
 // Debug testing APKs advance monotonically on every build so installing a new debug APK over an
-// existing net.al.aerixlauncher.debug install never fails with
+// existing file.fnlaunchr.top.debug install never fails with
 // INSTALL_FAILED_VERSION_DOWNGRADE ("App not installed as package appears to be invalid").
 def AERIX_DEBUG_VERSION_CODE = ((long) (System.currentTimeMillis() / 1000L) - 1700000000L).toInteger()
 
@@ -164,7 +164,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "net.al.aerixlauncher"
+        applicationId "file.fnlaunchr.top"
         minSdkVersion 23
         targetSdkVersion 36
         versionCode AERIX_VERSION_CODE
@@ -224,11 +224,11 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue "string", "app_name", "Aerix Launcher (Debug)"
-            resValue "string", "app_short_name", "Aerix Launcher (Debug)"
-            resValue "string", "aerix_app_label", "Aerix Launcher (Debug)"
-            resValue 'string', 'application_package', 'net.al.aerixlauncher.debug'
-            resValue 'string', 'storageProviderAuthorities', 'net.al.aerixlauncher.scoped.gamefolder.debug'
+            resValue "string", "app_name", "FN LAUNCHER"
+            resValue "string", "app_short_name", "FN LAUNCHER"
+            resValue "string", "aerix_app_label", "FN LAUNCHER"
+            resValue 'string', 'application_package', 'file.fnlaunchr.top.debug'
+            resValue 'string', 'storageProviderAuthorities', 'file.fnlaunchr.top.scoped.gamefolder.debug'
         }
         // Aerix Nightly is the testing channel. It keeps the debug applicationId, signing key and
         // versionCode, so it installs over an existing debug build and behaves exactly like it.
@@ -237,9 +237,9 @@ android {
             initWith debug
             signingConfig signingConfigs.customDebug
             matchingFallbacks += List.of("debug")
-            resValue "string", "app_name", "Aerix Nightly"
-            resValue "string", "app_short_name", "Aerix Nightly"
-            resValue "string", "aerix_app_label", "Aerix Nightly"
+            resValue "string", "app_name", "FN LAUNCHER (Nightly)"
+            resValue "string", "app_short_name", "FN LAUNCHER (Nightly)"
+            resValue "string", "aerix_app_label", "FN LAUNCHER (Nightly)"
         }
         proguard {
             initWith debug
@@ -257,11 +257,11 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.aerixRelease
-            resValue "string", "app_name", "Aerix Launcher"
-            resValue "string", "app_short_name", "Aerix Launcher"
-            resValue "string", "aerix_app_label", "Aerix Launcher"
-            resValue 'string', 'application_package', 'net.al.aerixlauncher'
-            resValue 'string', 'storageProviderAuthorities', 'net.al.aerixlauncher.scoped.gamefolder'
+            resValue "string", "app_name", "FN LAUNCHER"
+            resValue "string", "app_short_name", "FN LAUNCHER"
+            resValue "string", "aerix_app_label", "FN LAUNCHER"
+            resValue 'string', 'application_package', 'file.fnlaunchr.top'
+            resValue 'string', 'storageProviderAuthorities', 'file.fnlaunchr.top.scoped.gamefolder'
         }
         gplay {
             initWith release
@@ -272,11 +272,11 @@ android {
             initWith release
             signingConfig signingConfigs.customDebug // WIP, changeme
             applicationIdSuffix '.pub'
-            resValue "string", "app_name", "Aerix Launcher (Nightly)"
-            resValue "string", "app_short_name", "Aerix Launcher (Nightly)"
-            resValue "string", "aerix_app_label", "Aerix Launcher (Nightly)"
-            resValue 'string', 'application_package', 'net.al.aerixlauncher.pub'
-            resValue 'string', 'storageProviderAuthorities', 'net.al.aerixlauncher.pub.scoped.gamefolder'
+            resValue "string", "app_name", "FN LAUNCHER (Nightly)"
+            resValue "string", "app_short_name", "FN LAUNCHER (Nightly)"
+            resValue "string", "aerix_app_label", "FN LAUNCHER (Nightly)"
+            resValue 'string', 'application_package', 'file.fnlaunchr.top.pub'
+            resValue 'string', 'storageProviderAuthorities', 'file.fnlaunchr.top.pub.scoped.gamefolder'
             matchingFallbacks += List.of("release")
         }
     }
@@ -453,10 +453,10 @@ afterEvaluate {
         registrar.setVariant(variant)
 
         registrar.projectJarDependency project(":forge_installer"), "components/forge_installer"
-        // The Client's in-game half (capes, live options, ZOOM, Server Boost) ships as an asset and is
-        // copied into every managed instance by AerixClientModBridge before the game starts.
-        registrar.projectJarDependency project(":aerix_client_mod"), "components/aerix_client_mod"
-        registrar.projectJarDependency project(":aerix_flashback_compat"), "components/aerix_flashback_compat"
+        // The FN Client's in-game half (capes, live options, ZOOM, Server Boost) ships as an asset and is
+        // copied into every managed instance by the FN client bridge before the game starts.
+        registrar.projectJarDependency project(":fn_client_mod"), "components/aerix_client_mod"
+        registrar.projectJarDependency project(":fn_flashback_compat"), "components/aerix_flashback_compat"
 		if (variant.getName().toLowerCase().contains("full")) {
             registrar.jreRuntimeDependency 8, "components/jre"
         }

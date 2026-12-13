@@ -101,7 +101,7 @@ check("Global Renderer" not in renderer_tab.replace("globalVulkanDriver", "").re
           "Global Renderer list is gone", ""),
       "the removed Global Renderer card must not come back")
 
-for workflow in ("aerix-debug.yml", "release.yml"):
+for workflow in ("fn-launcher-nightly.yml", "release.yml"):
     text = (ROOT / ".github/workflows" / workflow).read_text()
     check("layout_transparency_smoke.py" in text, f"{workflow} must run this check")
 

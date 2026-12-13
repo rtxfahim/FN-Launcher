@@ -80,7 +80,7 @@ fun FastClientScreen(activity: FragmentActivity, onBack: () -> Unit) {
                 }
             } else {
                 Column(Modifier.fillMaxWidth()) {
-                    PageHeader(title = "FastClient", subtitle = "By Mxinspire1 · Fabric", trailing = { ClientOwnerBackButton(onBack) })
+                    PageHeader(title = "Fast Client", subtitle = "By Mxinspire1 · Fabric", trailing = { ClientOwnerBackButton(onBack) })
                     FastClientThanks(activity, Modifier.fillMaxWidth())
                 }
             }
@@ -268,7 +268,7 @@ fun FastClientScreen(activity: FragmentActivity, onBack: () -> Unit) {
 
 @Composable
 private fun FastClientTitle() {
-    Text("FastClient", color = AerixSurface.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Black)
+    Text("Fast Client", color = AerixSurface.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Black)
     Text("By Mxinspire1 · Fabric", color = AerixSurface.textSecondary, fontSize = 12.sp)
 }
 

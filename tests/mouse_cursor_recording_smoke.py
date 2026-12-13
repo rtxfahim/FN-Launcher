@@ -183,18 +183,15 @@ check("the pills move with a sliding highlight", 'label = "uiStylePill"' in home
 # "The old UI" is a layout, not a colour scheme: the dashboard the players screenshotted put the
 # utility tiles and the active-world card on the left and the docked 3D skin card on the right. If
 # the switch only changed padding, picking "old UI" would show them a different launcher.
-classic_block = home[home.index("if (AerixPreferences.uiStyle == AerixLauncherUiStyle.PREMIUM)"):]
-classic_block = classic_block[:classic_block.index("} else {")]
-check("the old skin is its own composition", "ClassicHomeDashboard(" in classic_block)
-check("the old skin keeps the switch, so it is never a dead end",
-      "AerixUiStyleSwitch" in classic_block)
-check("the dashboard and the docked skin card are both drawn",
-      "WideHomeDashboard(" in home and "CompactHomeDashboard(" in home
-      and "ActionMenuCard(" in home[home.index("private fun ClassicHomeDashboard"):])
-check("the split matches the layout the screenshot showed",
-      "maxWidth >= 500.dp" in home and "ContentWeight" in home and "ActionMenuWeight" in home)
-check("the old sections are still the ones the page names",
-      "aerix_home_your_space" in home and "aerix_home_active_world" in home)
+check("the new FN dashboard is the only home entry point",
+      "FahimNodesHomeDashboard(" in home and "ClassicHomeDashboard(" not in home[home.index("fun HomeScreen"):home.index("private fun ClassicHomeDashboard")])
+check("the new dashboard renders the interactive 3D character and profile slots",
+      "FnHomeHero(" in home and "AerixSkinPreview3D(" in home
+      and "interactionEnabled = true" in home and 'repeat(3)' in home
+      and "Add a Profile" in home)
+check("the new dashboard keeps the top-right actions and scroll navigation",
+      "actions.discord" in home and "actions.accounts" in home
+      and '"QUICK ACCESS"' in home and "verticalScroll(rememberScrollState())" in home)
 
 print("10. mouse settings live where they were asked for")
 section = read(os.path.join(JAVA, "aerix", "ui", "screens"), "AerixMouseSettingsSection.kt")
@@ -269,7 +266,7 @@ check("the pack install goes through the launcher's own path",
       "PojavAssetBridge.install(context, project, offer.file)" in pack_dialog)
 check("the answer always says which version it did", "Minecraft ${offer.minecraft}" in pack_dialog)
 # The filter is pure Java, so CI runs it with javac rather than trusting this grep.
-workflow = read(os.path.join(ROOT, ".github", "workflows"), "aerix-debug.yml")
+workflow = read(os.path.join(ROOT, ".github", "workflows"), "fn-launcher-nightly.yml")
 check("the filter's own test runs in CI", "PackVersionFilterSmokeTest" in workflow)
 filter_java = read(os.path.join(JAVA, "aerix", "client"), "PackVersionFilter.java")
 check("a file with no download is never offered", 'url == null || url.trim().isEmpty()' in filter_java)

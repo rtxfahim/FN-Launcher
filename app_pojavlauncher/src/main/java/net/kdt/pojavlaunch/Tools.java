@@ -96,14 +96,14 @@ public final class Tools {
     public static final String MAVEN_CENTRAL = "https://maven-central-eu.storage-download.googleapis.com/maven2/";
     public  static final float BYTE_TO_MB = 1024 * 1024;
     public static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
-    public static String APP_NAME = "Aerix Launcher";
+    public static String APP_NAME = "FN LAUNCHER";
 
     public static final Gson GLOBAL_GSON = new GsonBuilder()
             .registerTypeAdapter(MavenName.class, new MavenNameAdapter())
             .setPrettyPrinting()
             .create();
 
-    public static final String URL_HOME = "https://pojav.ru";
+    public static final String URL_HOME = "https://hub.fahimnodes.top";
     public static String NATIVE_LIB_DIR;
     public static String DIR_DATA; //Initialized later to get context
     public static File DIR_CACHE;
@@ -336,12 +336,25 @@ public final class Tools {
     @RequiresApi(Build.VERSION_CODES.P)
     private static void setCutoutMode(Window window, boolean ignoreNotch) {
         WindowManager.LayoutParams layoutParams = window.getAttributes();
-        if (ignoreNotch) {
+        // Android 11+ uses our WindowInsets listener to paint the cutout safe area black
+        // and pad the content away from it when notch-ignore is disabled. The window must still
+        // extend to the short edges so that the inset background can actually cover the cutout.
+        // Older Android versions keep the platform's NEVER behaviour because they use the legacy
+        // fullscreen path above and do not install the custom inset background.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // From Android 11 onward, let the window reach every cutout edge and apply the
+            // safe-area padding ourselves. This is required on Android 15+ too: targetSdk 35+
+            // treats NEVER/SHORT_EDGES as ALWAYS for non-floating windows.
+            layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        } else if (ignoreNotch) {
             layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         } else {
             layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
         }
         window.setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
+        // getAttributes() returns the mutable params object, but the cutout policy is not sent to
+        // WindowManager until setAttributes() is called.
+        window.setAttributes(layoutParams);
     }
 
     @SuppressWarnings("deprecation")
@@ -398,6 +411,14 @@ public final class Tools {
 
         boolean fFullscreen = noSystemBars;
         insetView.setOnApplyWindowInsetsListener((v, windowInsets) -> {
+            if (activity instanceof net.kdt.pojavlaunch.game.GameActivity) {
+                // The game has several sibling layers (SurfaceView, touch controls and overlays).
+                // Do not consume cutout insets here or pad only android.R.id.content: GameActivity
+                // applies the safe area to its actual DrawerLayout root so every layer moves together.
+                insetView.setPadding(0, 0, 0, 0);
+                v.setBackground(null);
+                return windowInsets;
+            }
             int insetMask = 0;
             if(!fFullscreen) insetMask |= WindowInsets.Type.systemBars();
             if(!ignoreNotch) insetMask |= WindowInsets.Type.displayCutout();

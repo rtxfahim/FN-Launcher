@@ -3,7 +3,6 @@ package net.kdt.pojavlaunch.authenticator.impl;
 import static net.kdt.pojavlaunch.PojavApplication.sExecutorService;
 
 import android.util.ArrayMap;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 
@@ -87,7 +86,6 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
                 msXsts  = xsts[0];
                 continuation.call();
             }catch (Exception e){
-                Log.e("MicroAuth", "Exception thrown during authentication", e);
                 Tools.runOnUiThread(()->loginListener.onLoginError(e));
             } finally {
                 ProgressLayout.clearProgress(ProgressLayout.AUTHENTICATE);
@@ -127,7 +125,6 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
 
     private String acquireAccessToken(boolean isRefresh, String code) throws IOException, PresentableException {
         URL url = new URL(authTokenUrl);
-        Log.i("MicrosoftLogin", "isRefresh=" + isRefresh + ", authCode= "+code);
 
         String formData = CommonLoginUtils.convertToFormData(
                 "client_id", "00000000402b5328",
@@ -138,7 +135,14 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
         );
 
         OAuthTokenResponse response = CommonLoginUtils.exchangeAuthCode(url, formData);
-        msRefreshToken = response.refreshToken;
+        if (response.refreshToken != null && !response.refreshToken.isEmpty()) {
+            msRefreshToken = response.refreshToken;
+        } else if (isRefresh) {
+            // Some successful refresh responses omit rotation; keep the still-valid prior token.
+            msRefreshToken = code;
+        } else {
+            throw new IOException("Microsoft did not return an account refresh token");
+        }
         return response.accessToken;
     }
 
@@ -165,7 +169,6 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
         if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
             JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
             conn.disconnect();
-            Log.i("MicrosoftLogin","Xbl Token = "+jo.getString("Token"));
             return jo.getString("Token");
             //acquireXsts(jo.getString("Token"));
         }else{
@@ -186,10 +189,8 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
         data.put("TokenType", "JWT");
 
         String req = data.toString();
-        Log.i("MicroAuth", req);
         HttpURLConnection conn = (HttpURLConnection)url.openConnection();
         setCommonProperties(conn, req);
-        Log.i("MicroAuth", conn.getRequestMethod());
         conn.connect();
 
         try(OutputStream wr = conn.getOutputStream()) {
@@ -201,7 +202,6 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
             String uhs = jo.getJSONObject("DisplayClaims").getJSONArray("xui").getJSONObject(0).getString("uhs");
             String token = jo.getString("Token");
             conn.disconnect();
-            Log.i("MicrosoftLogin","Xbl Xsts = " + token + "; Uhs = " + uhs);
             return new String[]{uhs, token};
             //acquireMinecraftToken(uhs,jo.getString("Token"));
         }else if(conn.getResponseCode() == 401) {
@@ -210,9 +210,9 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
             long xerr = jo.optLong("XErr", -1);
             Integer locale_id = XSTS_ERRORS.get(xerr);
             if(locale_id != null) {
-                throw new PresentableException(new RuntimeException(responseContents), locale_id);
+                throw new PresentableException(new RuntimeException("Xbox security token request was rejected"), locale_id);
             }
-            throw new PresentableException(new RuntimeException(responseContents), R.string.xerr_unknown, xerr);
+            throw new PresentableException(new RuntimeException("Xbox security token request was rejected"), R.string.xerr_unknown, xerr);
         }else{
             throw CommonLoginUtils.getResponseThrowable(conn);
         }
@@ -234,10 +234,10 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
         }
 
         if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
-            expiresAt = System.currentTimeMillis() + 86400000;
             JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
+            long lifetimeSeconds = Math.max(0L, jo.optLong("expires_in", 86400L) - 300L);
+            expiresAt = System.currentTimeMillis() + lifetimeSeconds * 1000L;
             conn.disconnect();
-            Log.i("MicrosoftLogin","MC token: "+jo.getString("access_token"));
             mcToken = jo.getString("access_token");
             //checkMcProfile(jo.getString("access_token"));
             return jo.getString("access_token");
@@ -272,7 +272,6 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
         if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
             String s= Tools.read(conn.getInputStream());
             conn.disconnect();
-            Log.i("MicrosoftLogin","profile:" + s);
             JSONObject jsonObject = new JSONObject(s);
             String name = (String) jsonObject.get("name");
             String uuid = (String) jsonObject.get("id");
@@ -280,12 +279,9 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
                     "(\\p{XDigit}{8})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}+)", "$1-$2-$3-$4-$5"
             );
             doesOwnGame = true;
-            Log.i("MicrosoftLogin","UserName = " + name);
-            Log.i("MicrosoftLogin","Uuid = " + uuidDashes);
             mcName=name;
             mcUuid=uuidDashes;
         }else{
-            Log.i("MicrosoftLogin","It seems that this Microsoft Account does not own the game.");
             doesOwnGame = false;
             throw new PresentableException(new RuntimeException(conn.getResponseMessage()), R.string.mc_not_owned);
             //throwResponseError(conn);
@@ -308,7 +304,7 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
             conn.setRequestProperty("Content-Length", Integer.toString(formData.getBytes(StandardCharsets.UTF_8).length));
             conn.setRequestMethod("POST");
         }catch (ProtocolException e) {
-            Log.e("MicrosoftAuth", e.toString());
+            throw new IllegalStateException("Unable to configure Microsoft authentication request", e);
         }
         conn.setUseCaches(false);
         conn.setDoInput(true);

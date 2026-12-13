@@ -93,7 +93,7 @@ check("onRecorderPanelVisibilityChanged(" in controller,
       "controller must notify GameActivity when panel opens/closes")
 
 # 7. Stay wired into CI.
-for workflow in ("aerix-debug.yml", "release.yml"):
+for workflow in ("fn-launcher-nightly.yml", "release.yml"):
     text = (ROOT / ".github/workflows" / workflow).read_text()
     check("recorder_panel_smoke.py" in text, f"{workflow} must run recorder_panel_smoke.py")
 

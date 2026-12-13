@@ -56,6 +56,8 @@ public class ControlLayout extends FrameLayout {
 	private boolean mModifiable = false;
 	private boolean mIsModified;
 	private boolean mControlVisible = false;
+	/** Physical keyboard/mouse temporarily hides the GUI and virtual-mouse toggle controls too. */
+	private boolean mHardwareInputActive = false;
 
 	private float mButtonsOpacity = 1.0f;
 	/**
@@ -289,10 +291,33 @@ public class ControlLayout extends FrameLayout {
 		if (mModifiable) return; // Not using on custom controls activity
 
 		mControlVisible = isVisible;
-		for(ControlInterface button : getButtonChildren()){
-            // Avoid going through the JNI each time.
-            button.setVisible(((button.getProperties().displayInGame && Platform.isGrabbing()) || (button.getProperties().displayInMenu && !Platform.isGrabbing())) && isVisible);
+		for (ControlInterface button : getButtonChildren()) {
+			ControlData properties = button.getProperties();
+			boolean hardwareOnlyToggle =
+					properties.containsKeycode(ControlData.SPECIALBTN_TOGGLECTRL)
+					|| properties.containsKeycode(ControlData.SPECIALBTN_VIRTUALMOUSE);
+
+			if (hardwareOnlyToggle) {
+				// These controls remain available when a touch player hides regular controls.
+				// A physical keyboard/mouse is different: hide both until the player touches again.
+				button.getControlView().setVisibility(mHardwareInputActive ? GONE : VISIBLE);
+				continue;
+			}
+
+			boolean visible = ((properties.displayInGame && Platform.isGrabbing())
+					|| (properties.displayInMenu && !Platform.isGrabbing())) && isVisible;
+			button.setVisible(visible);
 		}
+	}
+
+	/**
+	 * Temporarily hides GUI and virtual-mouse toggle buttons during physical keyboard/mouse use.
+	 * This does not change the player's normal touch-control visibility state.
+	 */
+	public void setHardwareInputActive(boolean active) {
+		if (mHardwareInputActive == active) return;
+		mHardwareInputActive = active;
+		setControlVisible(mControlVisible);
 	}
 
 	/**

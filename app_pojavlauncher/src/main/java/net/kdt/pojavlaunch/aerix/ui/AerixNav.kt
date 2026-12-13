@@ -73,7 +73,11 @@ object AerixNav {
         if (initialized) return
         initialized = true
         // Migrate the short-lived FastClient sidebar destination to the unified Clients page.
-        val last = if (AerixPreferences.lastSection == "FAST_CLIENT") "AERIX_CLIENT" else AerixPreferences.lastSection
+        val last = when (AerixPreferences.lastSection) {
+            "FAST_CLIENT" -> "AERIX_CLIENT"
+            "SOCIALS" -> "HOME"
+            else -> AerixPreferences.lastSection
+        }
         val saved = runCatching { LauncherSection.valueOf(last) }.getOrDefault(LauncherSection.HOME)
         section = if (saved in pageSections) LauncherSection.HOME else saved
     }

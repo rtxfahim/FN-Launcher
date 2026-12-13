@@ -1,6 +1,5 @@
 package net.kdt.pojavlaunch.authenticator.impl;
 
-import android.util.Log;
 
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.authenticator.model.OAuthTokenResponse;
@@ -39,7 +38,6 @@ public class CommonLoginUtils {
                 conn.disconnect();
             }
         }else{
-            Log.i("CommonLogin", "Auth fail: "+Tools.read(conn.getErrorStream()));
             throw getResponseThrowable(conn);
         }
     }
@@ -60,7 +58,6 @@ public class CommonLoginUtils {
     }
 
     public static PresentableException getResponseThrowable(HttpURLConnection conn) throws IOException {
-        Log.i("MicrosoftLogin", "Error code: " + conn.getResponseCode() + ": " + conn.getResponseMessage());
         if(conn.getResponseCode() == 429) {
             return new PresentableException(R.string.microsoft_login_retry_later);
         }

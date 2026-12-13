@@ -1,5 +1,5 @@
 /*
- * Aerix Launcher UI layer for PojavLauncher.
+ * FN LAUNCHER UI layer built on the PojavLauncher codebase.
  * Ported from mirai-launcher- (Zalith Launcher 2 fork):
  *   MiraiLauncher/src/main/java/com/movtery/zalithlauncher/ui/screens/content/settings/AboutInfoScreen.kt
  * Carries the Pojav main-menu links (website, Discord) and GPL-3.0 attribution for both projects.
@@ -50,7 +50,6 @@ import net.kdt.pojavlaunch.aerix.bridge.DeviceReport
 import net.kdt.pojavlaunch.aerix.bridge.PojavDeviceBridge
 import net.kdt.pojavlaunch.aerix.bridge.PojavNavigator
 import net.kdt.pojavlaunch.aerix.components.MetaPill
-import net.kdt.pojavlaunch.aerix.guide.AerixGuideState
 import net.kdt.pojavlaunch.aerix.theme.AerixThemeManager
 import net.kdt.pojavlaunch.aerix.components.AerixGhostButton
 import net.kdt.pojavlaunch.aerix.components.GlassPanel
@@ -58,8 +57,7 @@ import net.kdt.pojavlaunch.aerix.components.SectionLabel
 import net.kdt.pojavlaunch.aerix.theme.AerixSpacing
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 
-private const val TARGET_SOURCE_URL = "https://github.com/entitybrian69-bit/Aerix-launcher"
-private const val UI_SOURCE_URL = "https://github.com/entitybrian69-bit/mirai-launcher-"
+private const val UI_SOURCE_URL = "https://github.com/ZalithLauncher/ZalithLauncher2"
 private const val LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -77,29 +75,13 @@ fun AboutScreen(activity: FragmentActivity) {
         ) {
             GlassPanel(modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AerixSpacing.lg)) {
-                    Image(painter = painterResource(R.drawable.aerix_logo), contentDescription = null, modifier = Modifier.size(72.dp))
+                    Image(painter = painterResource(R.drawable.fn_app_logo), contentDescription = null, modifier = Modifier.size(72.dp))
                     Column {
                         Text(text = stringResource(R.string.aerix_app_label), color = AerixSurface.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Black)
                         Text(text = stringResource(R.string.aerix_about_version, BuildConfig.VERSION_NAME), color = AerixSurface.textSecondary, fontSize = 12.sp)
                         Text(text = BuildConfig.APPLICATION_ID, color = AerixSurface.textMuted, fontSize = 11.sp)
                     }
                 }
-            }
-            // The tour only runs once by itself, so it has to be reachable afterwards.
-            GlassPanel(modifier = Modifier.fillMaxWidth()) {
-                SectionLabel(title = stringResource(R.string.aerix_guide_replay))
-                Text(
-                    text = stringResource(R.string.aerix_guide_replay_body),
-                    color = AerixSurface.textSecondary,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                AerixGhostButton(
-                    stringResource(R.string.aerix_guide_replay),
-                    R.drawable.aerix_ic_info_outlined,
-                    { AerixGuideState.replay() }
-                )
             }
             DeviceReportPanel(activity)
             GlassPanel(modifier = Modifier.fillMaxWidth()) {
@@ -117,8 +99,7 @@ fun AboutScreen(activity: FragmentActivity) {
                     verticalArrangement = Arrangement.spacedBy(AerixSpacing.sm)
                 ) {
                     AerixGhostButton(stringResource(R.string.aerix_about_website), R.drawable.aerix_ic_public, { PojavNavigator.openWebsite(activity) })
-                    AerixGhostButton("Discord", R.drawable.aerix_ic_link, { PojavNavigator.openDiscord(activity) })
-                    AerixGhostButton(stringResource(R.string.aerix_about_source), R.drawable.aerix_ic_terminal_outlined, { PojavNavigator.openUrl(activity, TARGET_SOURCE_URL) })
+                    AerixGhostButton("Discord", R.drawable.aerix_ic_link, { PojavNavigator.openUrl(activity, "https://dc.gg/Fahimnodes") })
                     AerixGhostButton(stringResource(R.string.aerix_about_ui_source), R.drawable.aerix_ic_style_outlined, { PojavNavigator.openUrl(activity, UI_SOURCE_URL) })
                     AerixGhostButton("GPL-3.0", R.drawable.aerix_ic_copyright_outlined, { PojavNavigator.openUrl(activity, LICENSE_URL) })
                 }

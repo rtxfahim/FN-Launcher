@@ -130,16 +130,13 @@ fun QuickToolsScreen(activity: FragmentActivity, navigate: (LauncherSection) -> 
             ToolRow("Share launcher logs", "Send a diagnostic log bundle", R.drawable.aerix_ic_share_filled) {
                 PojavNavigator.shareLogs(activity)
             }
-            ToolRow("Aerix account", "Sign in to your Aerix community account", R.drawable.aerix_ic_person_outlined) {
-                navigate(LauncherSection.AERIX_ACCOUNT)
-            }
             ToolRow("Downloads & discover", "Find modpacks, versions and content", R.drawable.aerix_ic_cloud_download) {
                 navigate(LauncherSection.DISCOVER)
             }
             ToolRow("Settings", "Renderer, controls and launcher preferences", R.drawable.aerix_ic_settings_filled) {
                 navigate(LauncherSection.SETTINGS)
             }
-            ToolRow("Social profile", "Friends, messages, parties and your Aerix profile", R.drawable.aerix_ic_person_outlined) {
+            ToolRow("Social profile", "Friends, messages, parties and your FN profile", R.drawable.aerix_ic_person_outlined) {
                 SocialsNavigation.requestMyProfile()
                 navigate(LauncherSection.SOCIALS)
             }

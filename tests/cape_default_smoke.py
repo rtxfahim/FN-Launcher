@@ -18,6 +18,8 @@ skin_server = (JAVA / "aerix/bridge/AerixSkinServer.kt").read_text()
 overlay = (JAVA / "aerix/client/AerixClientOverlayView.kt").read_text()
 stage = (JAVA / "aerix/client/LiquidCrystalComponents.kt").read_text()
 profile = (JAVA / "aerix/ui/screens/SocialProfileScreen.kt").read_text()
+home = (JAVA / "aerix/ui/screens/HomeScreen.kt").read_text()
+account_bridge = (JAVA / "aerix/bridge/PojavAccountBridge.kt").read_text()
 
 problems = []
 
@@ -53,8 +55,32 @@ check('val spec = effectiveCapeSpec() ?: return@runCatching null' in cosmetics,
 # 3. The cape handed to the game must be the player's own when they equipped none.
 check('AerixClientCosmetics.resolveInGameCapeBytes(context)' in skin_server,
       "the skin server reads the launcher's cape choice")
-check('} else {\n            net.kdt.pojavlaunch.aerix.client.AerixClientCosmetics.resolveInGameCapeBytes(context)\n        }' in skin_server,
-      "the launcher's cape is used only when the account has no imported cape of its own")
+check('val isMicrosoft = authType == AuthType.MICROSOFT' in skin_server,
+      "Microsoft accounts must be handled separately from local cape files")
+check('val capeBytes = if (isMicrosoft)' in skin_server,
+      "Microsoft profile capes must stay authoritative in game")
+check('net.kdt.pojavlaunch.aerix.client.AerixClientCosmetics.resolveInGameCapeBytes(context)' in skin_server,
+      "local accounts may use the equipped launcher cape when they have no account cape file")
+check('useClientCape = false' in home and 'showOfficialCape = true' in home,
+      "Home must preview the selected account's cape, not the global FN Client cape")
+cape_resolver = account_bridge.split('fun resolveCapeBytes(', 1)[1].split('fun isSlimModel(', 1)[0]
+check('val file = customCapeFile(account.source)' in cape_resolver,
+      "the account's local custom cape should be checked before online cape lookup")
+check('if (file.isFile && file.length() > 0)' in cape_resolver,
+      "an imported custom cape must be used in the launcher preview")
+check('if (account.authType != AuthType.MICROSOFT || !includeOfficial) return null' in cape_resolver,
+      "only Microsoft accounts with official cape lookup enabled should fall back to the Mojang cape")
+accounts_ui = (JAVA / "aerix/ui/screens/AccountsScreen.kt").read_text()
+cape_import = (JAVA / "aerix/bridge/PojavAccountBridge.kt").read_text()
+check('Use local cape (FN Launcher preview)' in accounts_ui,
+      "Microsoft account cape picker must offer a local preview-only cape")
+check('customCapeFile(account.source)' in cape_import and 'Cape equipped for ${account.username}' in cape_import,
+      "custom cape import should store a local per-account preview texture")
+check('Choose one of this Microsoft account' not in cape_import,
+      "Microsoft accounts must be allowed to store a local preview cape")
+owned_cape_flow = cape_import.split('fun equipOwnedCape(', 1)[1].split('fun equipCapeFromUri(', 1)[0]
+check('aerix-cape-' in owned_cape_flow and '.delete()' in owned_cape_flow,
+      "changing a Microsoft cape must invalidate the cached preview texture")
 
 # 4. Stale frames from a previous choice must be cleared, or the mod keeps drawing them.
 check('framesDir.listFiles()?.forEach { it.delete() }' in cosmetics,
@@ -74,7 +100,7 @@ check('capeSpec?.let { capeSpec ->' in stage, "the cape geometry must be skipped
 
 # 6. The in-game mod must stop drawing a cape whose frames the launcher removed - otherwise taking
 #    a cape off only takes effect on the next launch.
-bridge = (ROOT / "aerix_client_mod/src/main/java/aerix/client/mod/ModernCapeBridge.java").read_text()
+bridge = (ROOT / "fn_client_mod/src/main/java/aerix/client/mod/ModernCapeBridge.java").read_text()
 check('if (frameStamp != Long.MIN_VALUE) {' in bridge,
       "the bridge must drop the frames it holds in memory when the folder goes away")
 check('frameImages.clear()' in bridge, "the held frames must actually be released")
@@ -114,7 +140,7 @@ check(cape_fn.index('skinViewer.cape.visible = false') < cape_fn.index('skinView
       "the clear must happen before the fetch, so a failed fetch cannot fall back to the old cape")
 
 # 9. Both fixes must stay wired into CI.
-for workflow in ("aerix-debug.yml", "release.yml"):
+for workflow in ("fn-launcher-nightly.yml", "release.yml"):
     text = (ROOT / ".github/workflows" / workflow).read_text()
     check("cape_default_smoke.py" in text, f"{workflow} must run the cape default check")
 

@@ -18,25 +18,25 @@ for so in (imgui_so, libcxx_so):
 
 # 2. Subproject & APK asset registration
 settings = (ROOT / "settings.gradle").read_text()
-assert "':aerix_flashback_compat'" in settings
+assert "':fn_flashback_compat'" in settings
 
 app_gradle = (ROOT / "app_pojavlauncher/build.gradle").read_text()
-assert 'project(":aerix_flashback_compat"), "components/aerix_flashback_compat"' in app_gradle
+assert 'project(":fn_flashback_compat"), "components/aerix_flashback_compat"' in app_gradle
 
-compat_gradle = (ROOT / "aerix_flashback_compat/build.gradle").read_text()
+compat_gradle = (ROOT / "fn_flashback_compat/build.gradle").read_text()
 for excluded in ("net/fabricmc/**", "org/spongepowered/**", "com/moulberry/**", "com/mojang/**", "org/bytedeco/**", "org/lwjgl/**"):
     assert excluded in compat_gradle, f"{excluded} must be excluded from packaged JAR"
 
 # 3. Fabric mod descriptor & mixin registry
-fmod = json.loads((ROOT / "aerix_flashback_compat/src/main/resources/fabric.mod.json").read_text())
+fmod = json.loads((ROOT / "fn_flashback_compat/src/main/resources/fabric.mod.json").read_text())
 assert fmod["id"] == "aerix_flashback_compat"
 assert "aerix.flashback.compat.AerixFlashbackPreLaunch" in fmod["entrypoints"]["preLaunch"]
 assert "aerix_flashback_compat.mixins.json" in fmod["mixins"]
 
-mixins_cfg = json.loads((ROOT / "aerix_flashback_compat/src/main/resources/aerix_flashback_compat.mixins.json").read_text())
+mixins_cfg = json.loads((ROOT / "fn_flashback_compat/src/main/resources/aerix_flashback_compat.mixins.json").read_text())
 assert mixins_cfg.get("required") is False
 assert mixins_cfg.get("injectors", {}).get("defaultRequire") == 0
-mixin_dir = ROOT / "aerix_flashback_compat/src/main/java/aerix/flashback/compat/mixin"
+mixin_dir = ROOT / "fn_flashback_compat/src/main/java/aerix/flashback/compat/mixin"
 for m in mixins_cfg["client"]:
     src = mixin_dir / f"{m}.java"
     assert src.is_file(), f"missing mixin source {src}"

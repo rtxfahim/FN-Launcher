@@ -76,12 +76,15 @@ assert 'LauncherSection.FAST_CLIENT' not in (JAVA / 'aerix/ui/AerixNavigationRai
 assert 'ClientHubScreen(activity, clientOwnerPage)' in (JAVA / 'aerix/ui/AerixLauncherScreen.kt').read_text()
 hub = (JAVA / 'aerix/ui/screens/ClientHubScreen.kt').read_text()
 assert 'ClientOwnerPage.MX_INSPIRE -> FastClientScreen(activity, onBack = back)' in hub
-assert 'ClientOwnerPage.SAHIL -> AerixClientScreen(activity, onBack = back)' in hub
-assert 'onClick = { onPageChange(ClientOwnerPage.SAHIL) }' in hub
+assert 'ClientOwnerPage.SAHIL -> AerixClientScreen(activity, onBack = back)' in hub  # retained internally, not shown in the client picker
+assert 'onClick = { onPageChange(ClientOwnerPage.SAHIL) }' not in hub
 assert 'onClick = { onPageChange(ClientOwnerPage.MX_INSPIRE) }' in hub
+assert 'label = "Fast Client"' in hub
+assert 'label = "Aerix client"' not in hub
+assert hub.count('OwnerCard(') == 2, 'only one Fast Client card should be visible'
 assert 'BackHandler(enabled = page != ClientOwnerPage.OWNERS' in hub
 assert 'Modifier.size(76.dp).clip(CircleShape)' in hub
-assert 'label = "Aerix client"' in hub and 'label = "Fast client 3.0"' in hub
+assert 'label = "Aerix client"' not in hub and 'label = "Fast client 3.0"' not in hub
 
 # The bundled static mark is the creator's current artwork, and it is the fallback only: it is one
 # image shared by six builds, so a per-instance icon is what actually shows.

@@ -17,4 +17,6 @@ assert 'isValidOfflineName(trimmed)' in create and 'return false' in create
 assert 'isValidOfflineName(offlineUsername.trim())' in screen
 assert 'enabled = validOfflineName' in screen and 'aerix_account_name_rule' in screen
 assert 'PojavAuthBridge.isValidOfflineName(name)' in offline
+assert 'listOf("FN", "RTX", "DERX").random()' in offline
+assert '"Aerix_" + Random.nextInt' not in offline
 print('Offline username validation is wired through both forms and account creation')

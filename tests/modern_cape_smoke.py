@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD = ROOT / 'aerix_client_mod/src/main/java/aerix/client/mod/ModernCapeBridge.java'
+MOD = ROOT / 'fn_client_mod/src/main/java/aerix/client/mod/ModernCapeBridge.java'
 
 
 def fixtures(named):

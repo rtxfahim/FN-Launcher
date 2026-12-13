@@ -6,7 +6,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app_pojavlauncher"
 GRADLE = (APP / "build.gradle").read_text()
-WORKFLOW = (ROOT / ".github/workflows/aerix-debug.yml").read_text()
+WORKFLOW = (ROOT / ".github/workflows/fn-launcher-nightly.yml").read_text()
 DOCS = (ROOT / "docs/BUILD_AND_RELEASE.md").read_text()
 
 

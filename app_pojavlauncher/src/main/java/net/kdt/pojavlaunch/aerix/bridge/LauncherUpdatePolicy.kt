@@ -30,7 +30,7 @@ internal object LauncherUpdatePolicy {
         val uri = URI(url)
         uri.scheme == "https" && uri.host == "github.com" && uri.port == -1 && uri.userInfo == null &&
             uri.query == null && uri.fragment == null && uri.path == URI(null, null, uri.path, null).normalize().path &&
-            uri.path.startsWith("/entitybrian69-bit/Aerix-launcher/releases/download/")
+            uri.path.startsWith("/rtxfahim/FN-Launcher/releases/download/")
     }.getOrDefault(false)
 
     /**
@@ -102,8 +102,8 @@ internal object LauncherUpdatePolicy {
     /** The asset names to look for, best first. Every release keeps a universal fallback. */
     fun candidateNames(version: String, noRuntime: Boolean, abi: String?): List<String> {
         val plain = version.removePrefix("v")
-        val base = if (noRuntime) "Aerix-Launcher-$plain-noruntime" else "Aerix-Launcher-$plain"
-        val bare = if (noRuntime) "Aerix-Launcher-noruntime" else "Aerix-Launcher"
+        val base = if (noRuntime) "FN-LAUNCHER-$plain-noruntime" else "FN-LAUNCHER-$plain"
+        val bare = if (noRuntime) "FN-LAUNCHER-noruntime" else "FN-LAUNCHER"
         return buildList {
             if (abi != null) add("$base-$abi.apk")
             add("$base.apk")
@@ -127,7 +127,7 @@ internal object LauncherUpdatePolicy {
             .firstOrNull()
             ?: error("This release has no APK for your launcher edition")
         val url = selected.get("browser_download_url").asString
-        require(trustedAsset(url) && URI(url).path == "/entitybrian69-bit/Aerix-launcher/releases/download/$tag/${selected.get("name").asString}") { "Untrusted update download location" }
+        require(trustedAsset(url) && URI(url).path == "/rtxfahim/FN-Launcher/releases/download/$tag/${selected.get("name").asString}") { "Untrusted update download location" }
         val size = selected.get("size").asLong
         require(size in 1..MAX_APK_BYTES) { "Invalid update size" }
         val digest = selected.get("digest")?.takeUnless { it.isJsonNull }?.asString

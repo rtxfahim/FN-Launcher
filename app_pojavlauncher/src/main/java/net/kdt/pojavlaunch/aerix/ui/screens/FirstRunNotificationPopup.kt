@@ -59,7 +59,7 @@ import androidx.compose.ui.res.painterResource
 /**
  * First-time app open Notification ON/OFF popup window.
  *
- * Shown once the very first time a user opens Aerix Launcher so they can immediately choose
+ * Shown once the very first time a user opens FN LAUNCHER so they can immediately choose
  * whether background message & launcher notifications should be ON or OFF.
  */
 @Composable
@@ -148,7 +148,7 @@ internal fun FirstRunNotificationPopupHost(activity: FragmentActivity) {
                             color = AerixSurface.textPrimary
                         )
                         Text(
-                            text = "Choose how Aerix Launcher notifies you",
+                            text = "Choose how FN LAUNCHER notifies you",
                             fontSize = 12.sp,
                             color = AerixSurface.textSecondary
                         )

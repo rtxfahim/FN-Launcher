@@ -81,38 +81,56 @@ object PojavLaunchBridge {
             ?: runtimes.maxByOrNull { it.majorVersion }!!
     }
 
-    @Volatile private var aerixRefreshPending = false
+    @Volatile private var accountRefreshPending = false
 
     private fun fire(activity: Activity) {
         val account = net.kdt.pojavlaunch.authenticator.accounts.Accounts.getCurrent()
-        if (account?.authType != net.kdt.pojavlaunch.authenticator.AuthType.AERIX) {
+        if (account == null) {
             fireAfterAuth(activity)
             return
         }
-        if (!SocialBackend.signedIn || account.aerixOwnerId != SocialBackend.myUserId()) {
+
+        val authType = account.authType
+        val isAerixAccount = authType == net.kdt.pojavlaunch.authenticator.AuthType.AERIX
+        if (isAerixAccount &&
+            (!SocialBackend.signedIn || account.aerixOwnerId != SocialBackend.myUserId())) {
             Toast.makeText(activity, "Sign in to the Aerix account linked to this player first", Toast.LENGTH_LONG).show()
             return
         }
-        if (account.expiresAt > System.currentTimeMillis() + 60_000) {
+
+        // Offline accounts do not need network authentication. Persistent login accounts refresh
+        // silently only when their current game token is close to expiry.
+        if (authType == null || !authType.requiresLogin() ||
+            account.expiresAt > System.currentTimeMillis() + 60_000) {
             fireAfterAuth(activity)
             return
         }
-        if (aerixRefreshPending) return
-        aerixRefreshPending = true
-        account.authType.createAuth().refreshAccount(object : net.kdt.pojavlaunch.authenticator.listener.LoginListener {
+
+        if (accountRefreshPending) return
+        accountRefreshPending = true
+        val selectedAccountFile = account.mSaveLocation?.name
+        authType.createAuth().refreshAccount(object : net.kdt.pojavlaunch.authenticator.listener.LoginListener {
             override fun onLoginDone(refreshed: net.kdt.pojavlaunch.authenticator.accounts.Account) {
-                aerixRefreshPending = false
+                accountRefreshPending = false
                 val current = net.kdt.pojavlaunch.authenticator.accounts.Accounts.getCurrent()
-                if (current?.mSaveLocation?.name == refreshed.mSaveLocation?.name &&
-                    SocialBackend.myUserId() == refreshed.aerixOwnerId) {
+                val sameAccount = current?.mSaveLocation?.name == refreshed.mSaveLocation?.name &&
+                    (selectedAccountFile == null || selectedAccountFile == refreshed.mSaveLocation?.name)
+                val aerixOwnerStillMatches = !isAerixAccount ||
+                    (SocialBackend.signedIn && SocialBackend.myUserId() == refreshed.aerixOwnerId)
+
+                if (sameAccount && aerixOwnerStillMatches) {
                     PojavAccountBridge.reload()
                     fireAfterAuth(activity)
-                } else Toast.makeText(activity, "Account changed; select it and try again", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(activity, "Account changed; select it and try again", Toast.LENGTH_LONG).show()
+                }
             }
+
             override fun onLoginError(error: Throwable) {
-                aerixRefreshPending = false
+                accountRefreshPending = false
                 Tools.showError(activity, error)
             }
+
             override fun onLoginProgress(step: Int) {}
             override fun setMaxLoginProgress(max: Int) {}
         }, account)

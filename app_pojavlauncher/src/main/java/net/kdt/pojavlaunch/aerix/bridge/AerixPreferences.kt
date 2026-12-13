@@ -61,6 +61,7 @@ object AerixPreferences {
     const val KEY_CUSTOM_COLOR = "launcherCustomColor"
     const val KEY_BACKGROUND_OPACITY = "launcherBackgroundOpacity"
     const val KEY_UI_STYLE = "launcherUiStyle"
+    private const val KEY_FN_DASHBOARD_DEFAULT_MIGRATED = "fnDashboardDefaultMigrated"
     const val KEY_FULL_SCREEN = "launcherFullScreen"
     const val KEY_ANIMATE_SPEED = "launcherAnimateSpeed"
     const val KEY_SELECTED_WALLPAPER = "selected_wallpaper_id"
@@ -95,7 +96,7 @@ object AerixPreferences {
     /** Attach modpack art, clickable info URLs, and action buttons to Discord Rich Presence cards. */
     const val KEY_DISCORD_CLICKABLE_LINKS = "aerixDiscordClickableLinks"
 
-    const val DEFAULT_CUSTOM_COLOR = 0xFF8DEFE0.toInt()
+    const val DEFAULT_CUSTOM_COLOR = 0xFFFFB56B.toInt()
     const val DEFAULT_BACKGROUND_OPACITY = 60
 
     /**
@@ -124,7 +125,7 @@ object AerixPreferences {
     var layoutTransparency by mutableIntStateOf(DEFAULT_LAYOUT_TRANSPARENCY)
         private set
     /** The dashboard skin, as state so switching it recomposes the shell instead of restarting it. */
-    var uiStyle by mutableStateOf(AerixLauncherUiStyle.CLEAN)
+    var uiStyle by mutableStateOf(AerixLauncherUiStyle.PREMIUM)
         private set
 
     var fullScreen by mutableStateOf(true)
@@ -221,9 +222,20 @@ object AerixPreferences {
         backgroundOpacity = p.getInt(KEY_BACKGROUND_OPACITY, DEFAULT_BACKGROUND_OPACITY).coerceIn(20, 100)
         layoutTransparency = p.getInt(KEY_LAYOUT_TRANSPARENCY, DEFAULT_LAYOUT_TRANSPARENCY).coerceIn(25, 100)
         fullScreen = p.getBoolean(KEY_FULL_SCREEN, true)
-        uiStyle = runCatching {
-            AerixLauncherUiStyle.valueOf(p.getString(KEY_UI_STYLE, AerixLauncherUiStyle.CLEAN.name)!!)
-        }.getOrDefault(AerixLauncherUiStyle.CLEAN)
+        val savedUiStyle = runCatching {
+            AerixLauncherUiStyle.valueOf(p.getString(KEY_UI_STYLE, AerixLauncherUiStyle.PREMIUM.name)!!)
+        }.getOrDefault(AerixLauncherUiStyle.PREMIUM)
+        // This release changes the first-run default to the dashboard shown in the FN reference.
+        // Apply that default once to installs that previously saved CLEAN as the app default;
+        // after migration the user's later manual style choice is preserved.
+        val migratedDashboardDefault = p.getBoolean(KEY_FN_DASHBOARD_DEFAULT_MIGRATED, false)
+        uiStyle = if (migratedDashboardDefault) savedUiStyle else AerixLauncherUiStyle.PREMIUM
+        if (!migratedDashboardDefault) {
+            p.edit()
+                .putString(KEY_UI_STYLE, uiStyle.name)
+                .putBoolean(KEY_FN_DASHBOARD_DEFAULT_MIGRATED, true)
+                .apply()
+        }
         animateSpeed = p.getInt(KEY_ANIMATE_SPEED, DEFAULT_ANIMATE_SPEED).coerceIn(0, 10)
         selectedWallpaper = p.getString(KEY_SELECTED_WALLPAPER, DEFAULT_WALLPAPER) ?: DEFAULT_WALLPAPER
         lastSection = p.getString(KEY_LAST_SECTION, "HOME") ?: "HOME"

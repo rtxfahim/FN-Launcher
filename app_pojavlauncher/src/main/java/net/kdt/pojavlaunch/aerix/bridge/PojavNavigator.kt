@@ -98,9 +98,9 @@ object PojavNavigator {
         Tools.openURL(activity, url)
     }
 
-    fun openWebsite(activity: FragmentActivity) = openUrl(activity, Tools.URL_HOME)
+    fun openWebsite(activity: FragmentActivity) = openUrl(activity, "https://hub.fahimnodes.top")
 
-    const val DISCORD_INVITE = "https://discord.gg/RS7q9KaCm6"
+    const val DISCORD_INVITE = "https://dc.gg/Fahimnodes"
 
     fun openDiscord(activity: FragmentActivity) = openUrl(activity, DISCORD_INVITE)
 

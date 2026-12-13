@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import java.io.File
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -158,17 +159,21 @@ class AerixMusicService : Service() {
         publishState(persist = true, updateNotification = true)
 
         prepareJob = scope.launch {
-            val resolved = AerixAudiusClient.resolvePlayableUrl(track)
-            if (resolved.isNullOrBlank()) {
+            val localFile = track.localPath?.let(::File)?.takeIf { it.isFile && it.length() > 0L }
+            if (localFile == null) {
                 mainHandler.post {
-                    state = state.copy(isBuffering = false, isPlaying = false, error = "Stream unavailable")
+                    state = state.copy(
+                        isBuffering = false,
+                        isPlaying = false,
+                        error = "This track is not stored in the FN music library. Import the file again."
+                    )
                     publishState(persist = true, updateNotification = true)
                 }
                 return@launch
             }
             mainHandler.post {
                 if (state.currentTrack?.id != track.id) return@post
-                prepareMediaPlayer(track, resolved)
+                prepareMediaPlayer(track, localFile.absolutePath)
             }
         }
     }
@@ -367,7 +372,7 @@ class AerixMusicService : Service() {
         val nm = getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Aerix Music", NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(CHANNEL_ID, "FN Music", NotificationManager.IMPORTANCE_LOW).apply {
                 description = "Background music playback"
                 setShowBadge(false)
             }
@@ -384,7 +389,7 @@ class AerixMusicService : Service() {
         )
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.aerix_ic_music_note)
-            .setContentTitle("Aerix Music")
+            .setContentTitle("FN Music")
             .setContentText(subtitle)
             .setOngoing(true)
             .setSilent(true)

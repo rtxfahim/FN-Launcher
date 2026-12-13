@@ -271,10 +271,7 @@ fun GameMenuScreen(
                 modifier = Modifier.fillMaxSize().padding(horizontal = AerixSpacing.mdPlus, vertical = AerixSpacing.sm)
             ) {
                 GameWorldSharingScreen(target = target, accent = palette.accent, onBack = { page = GameMenuPage.MAIN },
-                    onResumeGame = callbacks::onResumeGame, onOpenChats = {
-                        choosingInviteRecipient = true
-                        page = GameMenuPage.SOCIALS
-                    })
+                    onResumeGame = callbacks::onResumeGame)
             }
             GameMenuPage.MUSIC -> Box(
                 modifier = Modifier
@@ -409,15 +406,6 @@ private fun GameMenuMainPage(
                         onClick = { onCloseRequest(); callbacks.onQuickSettings() }
                     )
                     CompactMenuButton(
-                        label = stringResource(R.string.aerix_home_quick_socials),
-                        iconRes = R.drawable.aerix_ic_people,
-                        color = palette.tiles[4],
-                        compact = compact,
-                        height = rowHeight,
-                        badgeCount = net.kdt.pojavlaunch.aerix.social.SocialBackend.totalActionableBadge,
-                        onClick = onOpenSocials
-                    )
-                    CompactMenuButton(
                         label = "World Sharing",
                         iconRes = R.drawable.aerix_ic_public,
                         color = palette.tiles[3],
@@ -442,9 +430,7 @@ private fun GameMenuMainPage(
                         onClick = { onCloseRequest(); callbacks.onScreenRecorder() }
                     )
                     CompactMenuButton(
-                        label = net.kdt.pojavlaunch.aerix.music.AerixMusicController.playbackState.currentTrack?.let {
-                            "Music · ${it.title}"
-                        } ?: "Music",
+                        label = "My Music",
                         iconRes = R.drawable.aerix_ic_music_note,
                         color = palette.tiles[2],
                         compact = compact,
@@ -1007,7 +993,7 @@ private fun AuthIcon(authType: AuthType?, accent: Color) {
 private fun authLabel(authType: AuthType?): String = when (authType) {
     AuthType.MICROSOFT -> stringResource(R.string.aerix_accounts_type_microsoft)
     AuthType.ELY_BY -> stringResource(R.string.aerix_accounts_type_elyby)
-    AuthType.AERIX -> "Aerix Auth"
+    AuthType.AERIX -> "External Auth Account"
     AuthType.LOCAL -> stringResource(R.string.aerix_accounts_type_local)
     null -> stringResource(R.string.aerix_ingame_menu_no_account)
 }

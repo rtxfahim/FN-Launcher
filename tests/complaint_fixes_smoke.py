@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / 'app_pojavlauncher/src/main/java/net/kdt/pojavlaunch'
-MOD = ROOT / 'aerix_client_mod/src/main/java/aerix/client/mod'
+MOD = ROOT / 'fn_client_mod/src/main/java/aerix/client/mod'
 RES = ROOT / 'app_pojavlauncher/src/main/res'
 
 
@@ -16,16 +16,23 @@ def read(path):
     return path.read_text(encoding='utf-8')
 
 
-# 1. The black strip beside the game: the game window must go edge-to-edge like the launcher's own.
+# 1. The Ignore notch setting must control whether the game uses the display cutout area.
 preferences = read(JAVA / 'prefs/LauncherPreferences.java')
-assert 'public static boolean PREF_IGNORE_NOTCH = true;' in preferences, \
-    'the cutout default must be edge-to-edge, not a reserved black strip'
-assert 'DEFAULT_PREF.getBoolean("ignoreNotch", true)' in preferences, \
-    'players who never touched the setting must not inherit the old black-strip default'
+assert 'public static boolean PREF_IGNORE_NOTCH = true;' in preferences
+assert 'DEFAULT_PREF.getBoolean("ignoreNotch", true)' in preferences
 game = read(JAVA / 'game/GameActivity.java')
-assert 'protected boolean shouldIgnoreNotch()' in game, 'the game window has to say it ignores the cutout'
+assert 'protected boolean shouldIgnoreNotch()' in game
 notch = game.split('protected boolean shouldIgnoreNotch()')[1].split('    }')[0]
-assert 'return true;' in notch, 'a reserved cutout is what produced the black band next to the game'
+assert 'return super.shouldIgnoreNotch();' in notch, \
+    'GameActivity must not force Ignore notch on when the user has switched it off'
+base = read(JAVA / 'BaseActivity.java')
+assert 'return PREF_IGNORE_NOTCH;' in base, 'the activity must follow the saved preference'
+window = read(JAVA / 'Tools.java')
+assert 'LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES' in window
+assert 'LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER' in window, \
+    'Ignore notch OFF must keep the game outside the display cutout'
+assert 'if(!ignoreNotch) insetMask |= WindowInsets.Type.displayCutout();' in window, \
+    'the game content must be padded by cutout insets when Ignore notch is OFF'
 
 # 2. Aim and the launcher cursor must be two settings, not one with a gate on it.
 #
@@ -85,7 +92,7 @@ assert 'assets.open("$ASSET_DIR/$ASSET_JAR")' in bridge
 assert 'INSTALLED_NAME = "aerix_client.jar"' in bridge
 assert 'aerix_status.properties' in bridge, 'the game side has to be able to report back'
 gradle = read(ROOT / 'app_pojavlauncher/build.gradle')
-assert 'registrar.projectJarDependency project(":aerix_client_mod"), "components/aerix_client_mod"' in gradle, \
+assert 'registrar.projectJarDependency project(":fn_client_mod"), "components/aerix_client_mod"' in gradle, \
     'the mod jar must be packaged as an asset, exactly like the forge_installer component'
 
 # 6. Live options: the launcher writes requests, the game applies them and restores the player's own.

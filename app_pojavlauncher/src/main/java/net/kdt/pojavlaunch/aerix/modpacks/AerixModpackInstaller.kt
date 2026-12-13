@@ -58,6 +58,15 @@ internal data class MojoInstanceManifest(
         get() = versionId.removePrefix("fabric-loader-").substringBefore('-')
 }
 
+/** Metadata read from a user-selected Modrinth, CurseForge, or FN instance-export ZIP. */
+internal data class LocalModpackArchiveInfo(
+    val name: String,
+    val gameVersions: List<String>,
+    val loader: String,
+    val iconUrl: String,
+    val format: String
+)
+
 object AerixModpackInstaller {
 
     /**
@@ -91,6 +100,145 @@ object AerixModpackInstaller {
         private set
 
     fun clearError() { lastError = null }
+
+    /** Inspect a locally selected archive before installation, so the player can confirm its MC version. */
+    internal suspend fun inspectLocalArchive(archive: File): LocalModpackArchiveInfo =
+        withContext(Dispatchers.IO) {
+            if (!archive.isFile || archive.length() <= 0L) {
+                throw IOException("The selected modpack archive is empty or unavailable.")
+            }
+            val layout = detectLayout(archive)
+            when (layout) {
+                Layout.MOJO_INSTANCE -> {
+                    val manifest = readManifest(archive)
+                        ?: throw IOException("The FN instance export is missing mojo_instance.json.")
+                    val mc = manifest.mcVersion
+                    if (mc.isBlank()) throw IOException("The ZIP does not declare a Minecraft version.")
+                    LocalModpackArchiveInfo(
+                        name = manifest.name.ifBlank { archive.nameWithoutExtension },
+                        gameVersions = listOf(mc),
+                        loader = "Fabric",
+                        iconUrl = manifest.iconUrl,
+                        format = "FN instance export"
+                    )
+                }
+                Layout.MODRINTH -> {
+                    ZipFile(archive).use { zip ->
+                        val entry = zip.getEntry("modrinth.index.json")
+                            ?: throw IOException("This Modrinth pack is missing modrinth.index.json.")
+                        val json = zip.getInputStream(entry).use {
+                            JSONObject(it.readBytes().toString(Charsets.UTF_8))
+                        }
+                        val dependencies = json.optJSONObject("dependencies") ?: JSONObject()
+                        val mc = dependencies.optString("minecraft").trim()
+                        if (mc.isBlank()) throw IOException("The Modrinth pack does not declare a Minecraft version.")
+                        val loader = when {
+                            dependencies.has("fabric-loader") -> "Fabric"
+                            dependencies.has("forge") -> "Forge"
+                            dependencies.has("neoforge") -> "NeoForge"
+                            dependencies.has("quilt-loader") -> "Quilt"
+                            else -> "Vanilla"
+                        }
+                        LocalModpackArchiveInfo(
+                            name = json.optString("name").ifBlank { archive.nameWithoutExtension },
+                            gameVersions = listOf(mc),
+                            loader = loader,
+                            iconUrl = "",
+                            format = "Modrinth (.mrpack)"
+                        )
+                    }
+                }
+                Layout.CURSEFORGE -> {
+                    ZipFile(archive).use { zip ->
+                        val entry = zip.getEntry("manifest.json")
+                            ?: throw IOException("This CurseForge pack is missing manifest.json.")
+                        val json = zip.getInputStream(entry).use {
+                            JSONObject(it.readBytes().toString(Charsets.UTF_8))
+                        }
+                        val minecraft = json.optJSONObject("minecraft") ?: JSONObject()
+                        val mc = minecraft.optString("version").trim()
+                        if (mc.isBlank()) throw IOException("The CurseForge pack does not declare a Minecraft version.")
+                        val loaders = minecraft.optJSONArray("modLoaders")
+                        val loaderId = loaders?.optJSONObject(0)?.optString("id").orEmpty()
+                        val loader = when {
+                            loaderId.startsWith("fabric", true) -> "Fabric"
+                            loaderId.startsWith("forge", true) -> "Forge"
+                            loaderId.startsWith("neoforge", true) -> "NeoForge"
+                            loaderId.startsWith("quilt", true) -> "Quilt"
+                            else -> "Modded"
+                        }
+                        LocalModpackArchiveInfo(
+                            name = json.optString("name").ifBlank { archive.nameWithoutExtension },
+                            gameVersions = listOf(mc),
+                            loader = loader,
+                            iconUrl = "",
+                            format = "CurseForge ZIP"
+                        )
+                    }
+                }
+                Layout.UNKNOWN -> throw IOException(
+                    "Unsupported ZIP. Choose a Modrinth .mrpack, CurseForge modpack ZIP, or FN instance-export ZIP."
+                )
+            }
+        }
+
+    /**
+     * Installs a local archive through the same Modrinth/CurseForge/FN import path as catalogue packs.
+     * The selected version must match the archive manifest; an incompatible version is never guessed.
+     */
+    suspend fun installLocalArchive(
+        context: android.content.Context,
+        archive: File,
+        packName: String,
+        selectedGameVersion: String
+    ) {
+        if (isInstalling) return
+        isInstalling = true
+        installingName = packName
+        lastError = null
+        installedInstance = null
+        progressFraction = 0f
+        statusHeadline = "Checking modpack…"
+        try {
+            val info = inspectLocalArchive(archive)
+            if (selectedGameVersion !in info.gameVersions) {
+                throw IOException(
+                    "This ZIP supports Minecraft ${info.gameVersions.joinToString()}, not $selectedGameVersion."
+                )
+            }
+            val safeName = packName.trim().ifBlank { info.name }.take(48)
+            val packId = "local_" + System.currentTimeMillis().toString()
+            val pack = AerixModpack(
+                id = packId,
+                name = safeName,
+                summary = "Imported from this device",
+                file = archive.absolutePath,
+                mcVersion = selectedGameVersion,
+                loader = info.loader,
+                iconUrl = info.iconUrl
+            )
+            val version = AerixModpackVersion(
+                mcVersion = selectedGameVersion,
+                loader = info.loader,
+                file = archive.absolutePath
+            )
+            statusHeadline = "Installing $safeName…"
+            progressFraction = 0.15f
+            installArchive(context, pack, version, archive)
+            statusHeadline = "Modpack imported"
+            progressFraction = 1f
+            installedInstance = Instances.loadSelectedInstance()
+        } catch (throwable: Throwable) {
+            lastError = throwable.message ?: "The modpack could not be imported."
+        } finally {
+            archive.delete()
+            isInstalling = false
+            installingName = null
+            installingVersion = null
+            statusHeadline = ""
+            refresh()
+        }
+    }
 
     /**
      * Downloads the chosen build of [pack] and turns it into a playable instance.
@@ -168,8 +316,8 @@ object AerixModpackInstaller {
             Layout.UNKNOWN -> {
                 archive.delete()
                 throw IOException(
-                    "This file is not a modpack Aerix can read. It should be a Team Aerix pack " +
-                        "(.zip exported from an instance) or a .mrpack."
+                    "This file is not a modpack Aerix can read. It should be a supported modpack archive " +
+                        "(.mrpack, CurseForge ZIP, or FN instance-export ZIP)."
                 )
             }
         }
@@ -185,7 +333,7 @@ object AerixModpackInstaller {
             progressFraction = 0.75f
             // The key is a generated string resource, the same one the search screen hands over.
             val api = CommonApi(context.getString(net.kdt.pojavlaunch.R.string.curseforge_api_key))
-            val instance = api.installLocalModpack(pack.id, archive, pack.iconUrl)
+            val instance = api.installLocalModpack(pack.id, pack.name, archive, pack.iconUrl)
             if (instance == null) {
                 archive.delete()
                 throw IOException("The pack could not be installed on this device.")
@@ -369,7 +517,7 @@ object AerixModpackInstaller {
             val objectJson = JSONObject(json)
             val versionId = objectJson.optString("versionId")
             MojoInstanceManifest(
-                name = objectJson.optString("name").ifBlank { "Team Aerix pack" },
+                name = objectJson.optString("name").ifBlank { "Imported Modpack" },
                 versionId = versionId,
                 iconUrl = objectJson.optString("modpackIconUrl")
             )

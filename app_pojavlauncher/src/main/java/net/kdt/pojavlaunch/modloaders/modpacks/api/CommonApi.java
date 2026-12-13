@@ -121,13 +121,18 @@ public class CommonApi implements ModpackApi {
     }
 
     public LoaderInstaller installLocalModpack(String modpackName, File modpackFile, String icon) throws IOException {
+        return installLocalModpack(modpackName, modpackName, modpackFile, icon);
+    }
+
+    /** Install a local archive with a safe internal id and a player-facing instance name. */
+    public LoaderInstaller installLocalModpack(String modpackId, String displayName, File modpackFile, String icon) throws IOException {
         short s = checkModpack(modpackFile);
         switch (s) {
             case PACK_MODRINTH:
-                return mModrinthApi.installLocalModpack(modpackName, modpackFile, icon);
+                return mModrinthApi.installLocalModpack(modpackId, displayName, modpackFile, icon);
             case PACK_CURSEFORGE:
                 if (mCurseforgeApi == null) return null;
-                else return mCurseforgeApi.installLocalModpack(modpackName, modpackFile, icon);
+                else return mCurseforgeApi.installLocalModpack(modpackId, displayName, modpackFile, icon);
             case PACK_UNDEFINED:
                 modpackFile.delete();
                 return null;

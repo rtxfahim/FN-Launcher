@@ -32,28 +32,20 @@ import net.kdt.pojavlaunch.aerix.ui.LauncherSection
 
 @Composable
 fun AerixAccountSetupScreen(activity: FragmentActivity, onBack: () -> Unit) {
-    LaunchedEffect(Unit) {
-        PojavAccountBridge.ensureLoaded()
-        SocialBackend.attach(activity)
-    }
-    if (SocialBackend.signedIn) {
-        ProfileCosmeticsPage(activity, setupFlow = true, onBack = onBack)
-        return
-    }
-    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), contentAlignment = Alignment.Center) {
-        Surface(shape = RoundedCornerShape(20.dp), color = AerixSurface.panelRaised,
-            border = BorderStroke(1.dp, AerixSurface.border), modifier = Modifier.fillMaxWidth().widthIn(max = 520.dp)) {
+    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = AerixSurface.panelRaised,
+            border = BorderStroke(1.dp, AerixSurface.border),
+            modifier = Modifier.fillMaxWidth().widthIn(max = 520.dp)
+        ) {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("Aerix account", color = AerixSurface.textPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp)
-                Text("Sign in or create an account with Google. Then choose your Minecraft name, skin and cape.", color = AerixSurface.textSecondary, fontSize = 13.sp)
-                Button(onClick = {
-                    if (!SocialBackend.beginGoogleSignIn(activity, true))
-                        Toast.makeText(activity, "Could not open Google sign-in", Toast.LENGTH_LONG).show()
-                }, modifier = Modifier.fillMaxWidth()) { Text("Continue with Google") }
-                OutlinedButton(onClick = { AerixNav.navigate(LauncherSection.SOCIALS) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Use email instead")
-                }
-                Text("Your Aerix account works on servers configured for Aerix authentication. Microsoft-only servers require a Microsoft account; skins depend on the server and game version.", color = AerixSurface.textSecondary, fontSize = 11.sp)
+                Text("Account setup", color = AerixSurface.textPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp)
+                Text(
+                    "The separate social sign-in option is no longer part of FN LAUNCHER. Add a Microsoft Minecraft account or use a supported external authentication server instead.",
+                    color = AerixSurface.textSecondary,
+                    fontSize = 13.sp
+                )
                 OutlinedButton(onClick = onBack) { Text("Back") }
             }
         }

@@ -28,7 +28,7 @@ legacy = (app / 'java/net/kdt/pojavlaunch/prefs/screens/LauncherPreferenceVideoF
 game = (app / 'java/net/kdt/pojavlaunch/game/GameActivity.java').read_text()
 fps = (app / 'java/net/kdt/pojavlaunch/game/FpsView.java').read_text()
 strings = (app / 'res/values/strings.xml').read_text()
-workflow = (root / '.github/workflows/aerix-debug.yml').read_text()
+workflow = (root / '.github/workflows/fn-launcher-nightly.yml').read_text()
 
 # The key is declared once, in the Kotlin object, and every other file points at it.
 assert f'const val PREF_KEY = "{KEY}"' in adapter, 'the preference key must live in DisplayRefreshMode'
@@ -129,7 +129,7 @@ assert 'preferredDisplayModeId' not in game and 'preferredDisplayModeId' not in 
 for referenced in ('tests/RefreshModeChoiceOfflineTest.kt', 'tests/DisplayRefreshModeAndroidTest.kt',
                    'tests/refresh_display_stubs', 'tests/max_refresh_rate_smoke.py'):
     assert referenced in workflow or referenced in str(Path(__file__).name), \
-        f'{referenced} must be wired into aerix-debug.yml'
+        f'{referenced} must be wired into fn-launcher-nightly.yml'
 assert 'DisplayRefreshMode.kt' in workflow, 'CI must compile the adapter against the stubs'
 assert (root / 'tests/refresh_display_stubs').is_dir() and \
     list((root / 'tests/refresh_display_stubs').glob('*.kt')), 'the android stubs must exist'

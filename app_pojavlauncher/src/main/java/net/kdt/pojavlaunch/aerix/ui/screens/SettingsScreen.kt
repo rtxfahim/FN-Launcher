@@ -281,7 +281,7 @@ private fun FontStylesTab(activity: FragmentActivity) {
                     Column(Modifier.weight(1f)) {
                         Text(choice.label, fontFamily = previewFamily, fontSize = 16.sp,
                             color = AerixSurface.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("Aerix Launcher · Aa 123", fontFamily = previewFamily, fontSize = 12.sp,
+                        Text("FN LAUNCHER · Aa 123", fontFamily = previewFamily, fontSize = 12.sp,
                             color = AerixSurface.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     RadioButton(selected = active, onClick = { AerixFonts.select(activity, choice) },
@@ -298,9 +298,6 @@ private fun FontStylesTab(activity: FragmentActivity) {
 
 @Composable
 private fun RendererTabContent(activity: FragmentActivity) {
-    var showUpdateDialog by remember { mutableStateOf(false) }
-    if (showUpdateDialog) LauncherUpdateDialog(activity) { showUpdateDialog = false }
-
     val revision = PojavSettingsBridge.revision
     val currentRenderer = remember(revision) { LauncherPreferences.PREF_RENDERER ?: Renderers.GL4ES_RENDERER }
     // The Global Renderer list is gone from this tab: a renderer is chosen per instance, where the
@@ -371,49 +368,6 @@ private fun RendererTabContent(activity: FragmentActivity) {
         contentPadding = PaddingValues(bottom = AerixSpacing.xxl),
         verticalArrangement = Arrangement.spacedBy(AerixSpacing.md)
     ) {
-        // 1. Compact Footer Updater Card (Mirai RendererSettingsScreen lines 428-469)
-        item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(AerixRadii.control),
-                color = AerixSurface.panel,
-                border = BorderStroke(AerixSpacing.hairline, AerixSurface.border)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = AerixSpacing.mdPlus, vertical = AerixSpacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "Aerix Launcher v${BuildConfig.VERSION_NAME} \u2022 Built by entitybrian",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AerixSurface.textPrimary
-                    )
-
-                    Button(
-                        onClick = {
-                            showUpdateDialog = true
-                        },
-                        shape = RoundedCornerShape(AerixRadii.card),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = AerixThemeManager.currentAccent(),
-                            contentColor = AerixSurface.onAccent
-                        ),
-                        contentPadding = PaddingValues(horizontal = AerixSpacing.mdPlus, vertical = AerixSpacing.smCompact)
-                    ) {
-                        Text(
-                            text = "Check for Updates",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    }
-                }
-            }
-        }
-
         // 2. Layout transparency — the slot the global renderer picker used to occupy. It lives on
         // this tab because it is a device-wide look, not a per-instance renderer choice, and it is
         // the first card so the effect of dragging it is visible on the cards right below.
@@ -1670,9 +1624,6 @@ private fun GamepadTabContent(activity: FragmentActivity) {
 
 @Composable
 private fun AboutInfoTabContent(activity: FragmentActivity) {
-    var showUpdateDialog by remember { mutableStateOf(false) }
-    if (showUpdateDialog) LauncherUpdateDialog(activity) { showUpdateDialog = false }
-
     val accent = AerixThemeManager.currentAccent()
 
     LazyColumn(
@@ -1682,7 +1633,7 @@ private fun AboutInfoTabContent(activity: FragmentActivity) {
         contentPadding = PaddingValues(bottom = AerixSpacing.xxl),
         verticalArrangement = Arrangement.spacedBy(AerixSpacing.md)
     ) {
-        // Card 1: Aerix Launcher + entitybrian + Discord (Screenshot 5 top card)
+        // FN LAUNCHER project information and FahimNodes team.
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -1699,31 +1650,31 @@ private fun AboutInfoTabContent(activity: FragmentActivity) {
                     AboutRowCard(
                         iconRes = R.drawable.ic_aerix_mark,
                         iconTint = Color.Unspecified,
-                        title = "Aerix Launcher",
+                        title = "FN LAUNCHER",
                         subtitle = "Launcher Version: ${BuildConfig.VERSION_NAME}",
                         actions = {
-                            AboutPillButton("Check for Updates", accent) {
-                                showUpdateDialog = true
-                            }
                             AboutPillButton("Project Link", accent) {
-                                PojavNavigator.openUrl(activity, "https://github.com/entitybrian69-bit/Aerix-launcher")
+                                PojavNavigator.openUrl(activity, "https://github.com/rtxfahim/FN-Launcher")
                             }
                             AboutPillButton("Discord", accent) {
-                                PojavNavigator.openDiscord(activity)
+                                PojavNavigator.openUrl(activity, "https://dc.gg/Fahimnodes")
                             }
                         }
                     )
 
                     AboutRowCard(
-                        iconRes = R.drawable.aerix_img_avatar_entitybrian,
+                        iconRes = R.drawable.fn_developer_owner,
                         iconTint = Color.Unspecified,
-                        title = "entitybrian",
-                        subtitle = "Owner and maintainer of Aerix Launcher.",
-                        actions = {
-                            AboutPillButton("GitHub profile", accent) {
-                                PojavNavigator.openUrl(activity, "https://github.com/entitybrian69-bit")
-                            }
-                        }
+                        title = "RTX FAHIM",
+                        subtitle = "Developer / Owner",
+                        actions = {}
+                    )
+                    AboutRowCard(
+                        iconRes = R.drawable.fn_idea_coowner,
+                        iconTint = Color.Unspecified,
+                        title = "DERX SIFAT",
+                        subtitle = "Idea / Co-owner",
+                        actions = {}
                     )
                 }
             }

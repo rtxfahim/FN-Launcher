@@ -51,7 +51,7 @@ internal object LauncherUpdater {
         phase = LauncherUpdatePhase.CHECKING; error = ""
         job = scope.launch {
             try {
-                val response = open("https://api.github.com/repos/entitybrian69-bit/Aerix-launcher/releases/latest")
+                val response = open("https://api.github.com/repos/rtxfahim/FN-Launcher/releases/latest")
                 val result = try {
                     if (response.responseCode == 404) null else {
                         require(response.responseCode == 200) { "GitHub returned HTTP ${response.responseCode}. Please try again later." }
@@ -82,8 +82,8 @@ internal object LauncherUpdater {
                     phase = if (result != null && result.version > installed) LauncherUpdatePhase.AVAILABLE else LauncherUpdatePhase.CURRENT
                     // "Up to date" and "this build is not the release channel" look identical from
                     // the outside, and the second one is not an update problem at all: a Nightly (or
-                    // any debug-flavoured build) ships under net.al.aerixlauncher.debug, while every
-                    // published APK is net.al.aerixlauncher, and Android will not install one over
+                    // any debug-flavoured build) ships under file.fnlaunchr.top.debug, while every
+                    // published APK is file.fnlaunchr.top, and Android will not install one over
                     // the other whatever the signature says. Saying so is the difference between a
                     // player installing the release and a player concluding updates are broken.
                     // A multi-signed install is why 2.4.4 exists, but it is no longer a warning:
@@ -93,7 +93,7 @@ internal object LauncherUpdater {
                     if (phase == LauncherUpdatePhase.CURRENT && isTestChannel()) {
                         releaseChannelNotice = "This is a testing build, so it will not update itself. " +
                             "Updates are for the release launcher - install that one from " +
-                            "github.com/entitybrian69-bit/Aerix-launcher/releases/latest"
+                            "github.com/rtxfahim/FN-Launcher/releases/latest"
                     } else {
                         releaseChannelNotice = ""
                     }
@@ -123,7 +123,7 @@ internal object LauncherUpdater {
                     url = update.asset.url,
                     target = target,
                     expectedSize = update.asset.size,
-                    userAgent = "AerixLauncher/${BuildConfig.VERSION_NAME}",
+                    userAgent = "FNLauncher/${BuildConfig.VERSION_NAME}",
                     connections = connections,
                     onProgress = { bytes -> received = bytes }
                 )
@@ -158,7 +158,7 @@ internal object LauncherUpdater {
         speedTestResult = ""
         speedTestReceived = 0
         speedTestJob = scope.launch {
-            val userAgent = "AerixLauncher/${BuildConfig.VERSION_NAME}"
+            val userAgent = "FNLauncher/${BuildConfig.VERSION_NAME}"
             val active = DownloadConnections()
             try {
                 val single = FastDownload.measureRate(
@@ -246,7 +246,7 @@ internal object LauncherUpdater {
                     url = update.asset.url,
                     target = target,
                     expectedSize = update.asset.size,
-                    userAgent = "AerixLauncher/${BuildConfig.VERSION_NAME}",
+                    userAgent = "FNLauncher/${BuildConfig.VERSION_NAME}",
                     connections = connections,
                     onProgress = { bytes -> fullTestReceived = bytes }
                 )
@@ -296,7 +296,7 @@ internal object LauncherUpdater {
         return (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000; readTimeout = 30_000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "AerixLauncher/${BuildConfig.VERSION_NAME}")
+            setRequestProperty("User-Agent", "FNLauncher/${BuildConfig.VERSION_NAME}")
             instanceFollowRedirects = true
             connection = this
         }
@@ -356,7 +356,7 @@ internal object LauncherUpdater {
                         val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
                         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
                             setDataAndType(uri, "application/vnd.android.package-archive")
-                            clipData = ClipData.newRawUri("Aerix update", uri)
+                            clipData = ClipData.newRawUri("FN LAUNCHER update", uri)
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         })
                     }
@@ -374,7 +374,7 @@ internal object LauncherUpdater {
      *
      * The package name is the answer, not a flavour flag: nightly and debug both add
      * `.debug` to the applicationId, and that suffix is exactly what makes them a different app
-     * to Android. Every published release is `net.al.aerixlauncher`, so a testing build can never
+     * to Android. Every published release is `file.fnlaunchr.top`, so a testing build can never
      * be replaced by one, signature or no signature.
      */
     fun isTestChannel(): Boolean = BuildConfig.APPLICATION_ID.endsWith(".debug")
@@ -396,6 +396,6 @@ internal object LauncherUpdater {
         if (!awaitingPermission) return
         awaitingPermission = false
         if (Build.VERSION.SDK_INT < 26 || context.packageManager.canRequestPackageInstalls()) install(context)
-        else error = "Allow Aerix to install app updates, then tap Install again."
+        else error = "Allow FN LAUNCHER to install app updates, then tap Install again."
     }
 }

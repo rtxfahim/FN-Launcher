@@ -17,6 +17,19 @@ game_menu = (main / "aerix/ui/game/GameMenuScreen.kt").read_text()
 client_components = (main / "aerix/client/LiquidCrystalComponents.kt").read_text()
 client_overlay = (main / "aerix/client/AerixClientOverlayView.kt").read_text()
 performance = (main / "aerix/client/ClientPerformanceSettings.kt").read_text()
+game_activity = (main / "game/GameActivity.java").read_text()
+control_layout = (main / "customcontrols/ControlLayout.java").read_text()
+
+# A real keyboard/mouse connection hides virtual touch controls. A finger touch shows them again,
+# while physical keyboard input or mouse motion hides them without changing saved layouts.
+assert "InputManager.InputDeviceListener" in game_activity
+assert "registerInputDeviceListener" in game_activity and "unregisterInputDeviceListener" in game_activity
+assert "hasPhysicalKeyboardOrMouse()" in game_activity and "device.isVirtual()" in game_activity
+assert "setControlVisible(false)" in game_activity and "setControlVisible(true)" in game_activity
+assert "showTouchControlsForScreenTouch()" in game_activity
+assert "dispatchGenericMotionEvent(MotionEvent ev)" in game_activity
+assert "ACTION_HOVER_MOVE" in game_activity
+assert "mControlVisible = isVisible" in control_layout
 
 # Do not reload the JSON mapping three times on the first controller input; prime it during game setup.
 assert "public static synchronized void ensureLoaded()" in map_store

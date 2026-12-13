@@ -146,7 +146,11 @@ public class CurseforgeApi implements ModpackApi{
     }
 
     public LoaderInstaller installLocalModpack(String modpackName, File modpackFile, String icon) throws IOException {
-        return ModpackInstaller.installModpack(modpackName, modpackName, modpackFile, icon, this::installCurseforgeZip);
+        return installLocalModpack(modpackName, modpackName, modpackFile, icon);
+    }
+
+    public LoaderInstaller installLocalModpack(String modpackId, String displayName, File modpackFile, String icon) throws IOException {
+        return ModpackInstaller.installModpack(modpackId, displayName, modpackFile, icon, this::installCurseforgeZip);
     }
 
     private int getPaginatedDetails(ArrayList<JsonObject> objectList, int index, String modId) {

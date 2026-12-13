@@ -53,6 +53,8 @@ public class DrawerPullButton extends View {
     private AlertDialog mSizeDialog;
     /** The player asked for the logo to stay out of the way during play. */
     private boolean mHiddenWhilePlaying;
+    /** Temporarily hides this separate overlay while a physical keyboard or mouse is active. */
+    private boolean mHardwareInputActive;
     /** The game menu is open right now, so the logo has to be reachable from it. */
     private boolean mMenuShowing;
     /**
@@ -264,6 +266,16 @@ public class DrawerPullButton extends View {
     }
 
     /**
+     * Hide the floating menu button while physical keyboard/mouse input is being used.
+     * A screen touch clears this temporary state; it never changes the saved user preference.
+     */
+    public void setHardwareInputActive(boolean active) {
+        if (mHardwareInputActive == active) return;
+        mHardwareInputActive = active;
+        applyVisibility();
+    }
+
+    /**
      * Show the logo when it is wanted, hide it when it is not.
      *
      * The caller still owns the "does this layout have its own MENU button" decision - a logo for a
@@ -275,7 +287,10 @@ public class DrawerPullButton extends View {
         if (mEditorMode) {
             wanted = true;
         } else if (mLayoutHasMenuButton) {
-            // A second way to open a menu that already has a button is clutter, as before.
+            // A second way to open a menu that already has a button is clutter.
+            wanted = false;
+        } else if (mHardwareInputActive && !mMenuShowing) {
+            // This logo is outside ControlLayout's regular touch-button list, so hide it here too.
             wanted = false;
         } else {
             wanted = !mHiddenWhilePlaying || mMenuShowing;

@@ -59,6 +59,12 @@ jobs:
           gradle :app_pojavlauncher:bundleFullGplay
           mv app_pojavlauncher/build/outputs/bundle/fullGplay/app_pojavlauncher-full-gplay.aab out/app-gplay.aab
 
+      - name: Run Microsoft account security smoke
+        run: python3 tests/microsoft_account_storage_smoke.py
+
+      - name: Run Microsoft cape preview smoke
+        run: python3 tests/microsoft_cape_preview_smoke.py
+
       - name: Build Debug .apk (Full)
         run: |
           # Build the launcher. A failure repeats the compiler's own lines as annotations, because
@@ -107,7 +113,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.SERVICE_JSON }}
-          packageName: net.al.aerixlauncher
+          packageName: file.fnlaunchr.top
           releaseFiles: out/app-gplay.aab
           track: internal
           inAppUpdatePriority: 5

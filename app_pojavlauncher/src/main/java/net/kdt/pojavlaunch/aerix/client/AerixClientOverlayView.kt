@@ -1017,24 +1017,24 @@ private fun FamousClientRectangleMenu(
 
                     Text(
                         text = when (subPage) {
-                            ClientMenuSubPage.GRID -> "AERIX CLIENT"
-                            ClientMenuSubPage.CAPES -> "AERIX CLIENT  ·  CAPES"
-                            ClientMenuSubPage.CROSSHAIRS -> "AERIX CLIENT  ·  CROSSHAIR"
-                            ClientMenuSubPage.PERFORMANCE -> "AERIX CLIENT  ·  PERFORMANCE"
-                            ClientMenuSubPage.UTILITY -> "AERIX CLIENT  ·  UTILITIES"
-                            ClientMenuSubPage.INFORMATION -> "AERIX CLIENT  ·  HUD INFORMATION"
-                            ClientMenuSubPage.WAYPOINTS -> "AERIX CLIENT  ·  WAYPOINTS"
-                            ClientMenuSubPage.VISUALS -> "AERIX CLIENT  ·  VISUALS"
-                            ClientMenuSubPage.GAME_OPTIONS -> "AERIX CLIENT  ·  GAME OPTIONS"
-                            ClientMenuSubPage.CHAT_SHORTCUTS -> "AERIX CLIENT  ·  CHAT SHORTCUTS"
-                            ClientMenuSubPage.AIM -> "AERIX CLIENT  ·  AIM"
-                            ClientMenuSubPage.PACKS -> "AERIX CLIENT  ·  RESOURCE PACKS"
-                            ClientMenuSubPage.KEY_PROFILES -> "AERIX CLIENT  ·  KEYBIND PROFILES"
-                            ClientMenuSubPage.TRANSFER -> "AERIX CLIENT  ·  IMPORT / EXPORT"
-                            ClientMenuSubPage.GALLERY -> "AERIX CLIENT  ·  SCREENSHOTS"
-                            ClientMenuSubPage.WORLD_SHARING -> "AERIX CLIENT  ·  WORLD SHARING"
-                            ClientMenuSubPage.SOCIALS -> "AERIX CLIENT  ·  CHATS"
-                            ClientMenuSubPage.MUSIC -> "AERIX CLIENT  ·  MUSIC"
+                            ClientMenuSubPage.GRID -> "FAHIMNODES CLIENT"
+                            ClientMenuSubPage.CAPES -> "FAHIMNODES CLIENT  ·  CAPES"
+                            ClientMenuSubPage.CROSSHAIRS -> "FAHIMNODES CLIENT  ·  CROSSHAIR"
+                            ClientMenuSubPage.PERFORMANCE -> "FAHIMNODES CLIENT  ·  PERFORMANCE"
+                            ClientMenuSubPage.UTILITY -> "FAHIMNODES CLIENT  ·  UTILITIES"
+                            ClientMenuSubPage.INFORMATION -> "FAHIMNODES CLIENT  ·  HUD INFORMATION"
+                            ClientMenuSubPage.WAYPOINTS -> "FAHIMNODES CLIENT  ·  WAYPOINTS"
+                            ClientMenuSubPage.VISUALS -> "FAHIMNODES CLIENT  ·  VISUALS"
+                            ClientMenuSubPage.GAME_OPTIONS -> "FAHIMNODES CLIENT  ·  GAME OPTIONS"
+                            ClientMenuSubPage.CHAT_SHORTCUTS -> "FAHIMNODES CLIENT  ·  CHAT SHORTCUTS"
+                            ClientMenuSubPage.AIM -> "FAHIMNODES CLIENT  ·  AIM"
+                            ClientMenuSubPage.PACKS -> "FAHIMNODES CLIENT  ·  RESOURCE PACKS"
+                            ClientMenuSubPage.KEY_PROFILES -> "FAHIMNODES CLIENT  ·  KEYBIND PROFILES"
+                            ClientMenuSubPage.TRANSFER -> "FAHIMNODES CLIENT  ·  IMPORT / EXPORT"
+                            ClientMenuSubPage.GALLERY -> "FAHIMNODES CLIENT  ·  SCREENSHOTS"
+                            ClientMenuSubPage.WORLD_SHARING -> "FAHIMNODES CLIENT  ·  WORLD SHARING"
+                            ClientMenuSubPage.SOCIALS -> "FAHIMNODES CLIENT  ·  CHATS"
+                            ClientMenuSubPage.MUSIC -> "FAHIMNODES CLIENT  ·  MUSIC"
                         },
                         color = Color.White,
                         fontSize = 15.sp,
@@ -1154,7 +1154,6 @@ private fun FamousClientRectangleMenu(
                         accent = LiquidCrystalPalette.CrimsonPrimary,
                         onBack = { onChangeSubPage(ClientMenuSubPage.GRID) },
                         onResumeGame = onClose,
-                        onOpenChats = { choosingInviteRecipient = true; onChangeSubPage(ClientMenuSubPage.SOCIALS) }
                     )
                     ClientMenuSubPage.SOCIALS -> net.kdt.pojavlaunch.aerix.ui.game.GameSocialsScreen(
                         accent = LiquidCrystalPalette.CrimsonPrimary,
@@ -1205,19 +1204,17 @@ private fun ClientSquaresGridPage(
     onSyncOptionsTxt: () -> Unit
 ) {
     val modules = listOf(
-        ClientSquareModule("music", "Music", FeatureIconKind.MUSIC,
+        ClientSquareModule("music", "My Music", FeatureIconKind.MUSIC,
             { net.kdt.pojavlaunch.aerix.music.AerixMusicController.playbackState.isPlaying },
             {
                 net.kdt.pojavlaunch.aerix.music.AerixMusicController.playbackState.currentTrack?.title
-                    ?.take(12) ?: "MUSIC ›"
+                    ?.take(12) ?: "OPEN ›"
             }, onOpenMusic),
         ClientSquareModule("screen_recorder", "Screen Recorder", FeatureIconKind.RECORD,
             { net.kdt.pojavlaunch.recording.RecordingState.isActive() },
             { if (net.kdt.pojavlaunch.recording.RecordingState.isActive()) "RECORDING" else "OPEN ›" }, onOpenRecorder),
         ClientSquareModule("world_sharing", "World Sharing", FeatureIconKind.COMPASS,
             { false }, { "OPEN ›" }, onOpenWorldSharing),
-        ClientSquareModule("socials", "Friend Chats", FeatureIconKind.AUTOGG,
-            { false }, { "OPEN ›" }, onOpenSocials),
         ClientSquareModule("gallery", "Screenshots", FeatureIconKind.HOTBAR,
             { false }, { "GALLERY ›" }, onOpenGallery),
         ClientSquareModule("transfer", "Import / Export", FeatureIconKind.HOTBAR,
@@ -1969,7 +1966,7 @@ private fun ClientKeyProfilesPage(gameDir: File?) {
 @Composable
 private fun ClientAimPage() {
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Touch multiplier applies only while looking in Aerix Client; your launcher setting is unchanged.",
+        Text("Touch multiplier applies only while looking in FahimNodes Client; your launcher setting is unchanged.",
             color = LiquidCrystalPalette.TextSecondary, fontSize = 11.sp)
         ClientInformationToggle("Enable touch aim multiplier", AerixClientStore.touchAimEnabled) { AerixClientStore.touchAimEnabled = it }
         Text("Touch aim  ${"%.2f".format(AerixClientStore.touchAimMultiplier)}×", color = Color.White, fontSize = 11.sp)
@@ -3421,7 +3418,7 @@ private fun OledAfkScreen(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "AERIX CLIENT · OLED AFK",
+                text = "FAHIMNODES CLIENT · OLED AFK",
                 color = LiquidCrystalPalette.CrimsonPrimary.copy(alpha = 0.65f),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
@@ -3487,7 +3484,7 @@ private fun CrimsonBootSplash() {
                     )
                     Column {
                         Text(
-                            text = "AERIX CLIENT",
+                            text = "FAHIMNODES CLIENT",
                             color = LiquidCrystalPalette.CrimsonGlow,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.ExtraBold

@@ -47,17 +47,15 @@ object AerixGuideState {
     var runId by mutableStateOf(0)
         private set
 
-    /** First launch: the tour has never been completed or skipped. */
+    /** The multi-step first-run tutorial is disabled for FN LAUNCHER. */
     fun startOnFirstRun() {
-        if (!AerixPreferences.guidePlayed) {
-            running = true
-            runId++
-        }
+        running = false
+        AerixPreferences.saveGuidePlayed(true)
     }
 
+    /** Kept as a no-op so no entry point can reopen the disabled tutorial. */
     fun replay() {
-        running = true
-        runId++
+        running = false
     }
 
     fun finish() {

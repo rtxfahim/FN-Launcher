@@ -131,7 +131,11 @@ public class ModrinthApi implements ModpackApi{
     }
 
     public LoaderInstaller installLocalModpack(String modpackName, File modpackFile, String icon) throws IOException {
-        return ModpackInstaller.installModpack(modpackName, modpackName, modpackFile, icon, this::installMrpack);
+        return installLocalModpack(modpackName, modpackName, modpackFile, icon);
+    }
+
+    public LoaderInstaller installLocalModpack(String modpackId, String displayName, File modpackFile, String icon) throws IOException {
+        return ModpackInstaller.installModpack(modpackId, displayName, modpackFile, icon, this::installMrpack);
     }
 
     private static LoaderInstaller createInfo(ModrinthIndex modrinthIndex, File installDestination) throws IOException {

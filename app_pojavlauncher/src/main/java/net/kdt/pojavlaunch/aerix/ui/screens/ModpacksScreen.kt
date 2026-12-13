@@ -32,7 +32,13 @@ package net.kdt.pojavlaunch.aerix.ui.screens
 
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import android.provider.OpenableColumns
 import androidx.compose.foundation.background
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -104,107 +110,339 @@ import net.kdt.pojavlaunch.aerix.ui.LauncherSection
 import net.kdt.pojavlaunch.instances.Instances
 import net.kdt.pojavlaunch.utils.DownloadUtils
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 @Composable
 internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
-    // Null shows the folder grid; a pack shows that pack's page. Keeping the choice in a plain
-    // state rather than wiring a second rail destination means Back is a single assignment.
-    var openPack by remember { mutableStateOf<AerixModpack?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var pendingArchive by remember { mutableStateOf<File?>(null) }
+    var archiveInfo by remember { mutableStateOf<net.kdt.pojavlaunch.aerix.modpacks.LocalModpackArchiveInfo?>(null) }
+    var packName by remember { mutableStateOf("") }
+    var selectedGameVersion by remember { mutableStateOf("") }
+    var isInspecting by remember { mutableStateOf(false) }
+    var importError by remember { mutableStateOf<String?>(null) }
+    var showVersionMenu by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) { AerixModpackCatalog.load() }
+    val archivePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                isInspecting = true
+                importError = null
+                archiveInfo = null
+                pendingArchive = null
+                try {
+                    val copied = withContext(Dispatchers.IO) {
+                        val displayName = runCatching {
+                            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                                ?.use { cursor ->
+                                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                                }
+                        }.getOrNull()
+                        val suffix = displayName?.substringAfterLast('.', "zip")?.take(8)
+                            ?.replace(Regex("[^A-Za-z0-9]"), "")?.ifBlank { "zip" } ?: "zip"
+                        val target = File(context.cacheDir, "fn_modpack_${System.currentTimeMillis()}.$suffix")
+                        val input = context.contentResolver.openInputStream(uri)
+                            ?: throw java.io.IOException("Android could not open the selected ZIP.")
+                        input.use { source -> target.outputStream().use { output -> source.copyTo(output) } }
+                        target
+                    }
+                    val info = AerixModpackInstaller.inspectLocalArchive(copied)
+                    pendingArchive = copied
+                    archiveInfo = info
+                    packName = info.name
+                    selectedGameVersion = info.gameVersions.firstOrNull().orEmpty()
+                } catch (failure: Throwable) {
+                    importError = failure.message ?: "Could not read this modpack archive."
+                } finally {
+                    isInspecting = false
+                }
+            }
+        }
+    }
 
-    val current = openPack
-    if (current != null) {
-        ModpackPage(pack = current, onBack = { openPack = null }, navigate = navigate)
-    } else {
-        ModpackFolders(onOpen = { openPack = it })
+    ModpackFolders(
+        isBusy = isInspecting || AerixModpackInstaller.isInstalling,
+        error = importError,
+        onUpload = {
+            importError = null
+            archivePicker.launch(arrayOf(
+                "application/zip",
+                "application/x-zip-compressed",
+                "application/octet-stream",
+                "*/*"
+            ))
+        },
+        onClearError = { importError = null }
+    )
+
+    val info = archiveInfo
+    val archive = pendingArchive
+    if (info != null && archive != null) {
+        Dialog(onDismissRequest = {
+            if (!AerixModpackInstaller.isInstalling) {
+                archive.delete()
+                pendingArchive = null
+                archiveInfo = null
+                importError = null
+            }
+        }) {
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = AerixSurface.panel
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(13.dp)
+                ) {
+                    Text(
+                        "Import Modpack",
+                        color = AerixSurface.textPrimary,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "${info.format} · ${info.loader}",
+                        color = AerixSurface.textSecondary,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = packName,
+                        onValueChange = { packName = it.take(48) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("Modpack name") }
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("Minecraft version", color = AerixSurface.textSecondary, style = MaterialTheme.typography.labelMedium)
+                        Box {
+                            Button(
+                                onClick = { showVersionMenu = true },
+                                enabled = info.gameVersions.isNotEmpty(),
+                                colors = ButtonDefaults.buttonColors(containerColor = AerixSurface.panelRaised),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                            ) {
+                                Text(
+                                    if (selectedGameVersion.isBlank()) "Version not detected" else "Minecraft $selectedGameVersion",
+                                    color = AerixSurface.textPrimary
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showVersionMenu,
+                                onDismissRequest = { showVersionMenu = false }
+                            ) {
+                                info.gameVersions.forEach { version ->
+                                    DropdownMenuItem(
+                                        text = { Text("Minecraft $version") },
+                                        onClick = {
+                                            selectedGameVersion = version
+                                            showVersionMenu = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        Text(
+                            "Version is read from the ZIP manifest. The launcher checks it before installing.",
+                            color = AerixSurface.textSecondary,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    if (AerixModpackInstaller.isInstalling) {
+                        LinearProgressIndicator(
+                            progress = { AerixModpackInstaller.progressFraction },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Text(
+                            AerixModpackInstaller.statusHeadline.ifBlank { "Installing modpack…" },
+                            color = AerixSurface.textSecondary,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    AerixModpackInstaller.lastError?.let { error ->
+                        Text(error, color = AerixSurface.danger, style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (importError != null) {
+                        Text(importError ?: "", color = AerixSurface.danger, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        TextButton(
+                            onClick = {
+                                if (!AerixModpackInstaller.isInstalling) {
+                                    archive.delete()
+                                    pendingArchive = null
+                                    archiveInfo = null
+                                }
+                            },
+                            enabled = !AerixModpackInstaller.isInstalling
+                        ) { Text("Cancel") }
+                        Spacer(Modifier.weight(1f))
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    AerixModpackInstaller.installLocalArchive(
+                                        context = context,
+                                        archive = archive,
+                                        packName = packName,
+                                        selectedGameVersion = selectedGameVersion
+                                    )
+                                    if (AerixModpackInstaller.lastError == null &&
+                                        AerixModpackInstaller.installedInstance != null
+                                    ) {
+                                        PojavInstanceBridge.reload()
+                                        pendingArchive = null
+                                        archiveInfo = null
+                                        navigate(LauncherSection.LIBRARY)
+                                    }
+                                }
+                            },
+                            enabled = !AerixModpackInstaller.isInstalling &&
+                                packName.isNotBlank() && selectedGameVersion in info.gameVersions,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AerixThemeManager.currentAccent(),
+                                contentColor = AerixSurface.onAccent
+                            )
+                        ) {
+                            Text(if (AerixModpackInstaller.isInstalling) "Installing…" else "Import & Install")
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
-/** The folder grid: one tile per pack, plus room reserved for the packs that are still coming. */
+/** FahimNodes modpack page: no legacy catalogue cards, just the next-pack slot and local ZIP import. */
 @Composable
-private fun ModpackFolders(onOpen: (AerixModpack) -> Unit) {
+private fun ModpackFolders(
+    isBusy: Boolean,
+    error: String?,
+    onUpload: () -> Unit,
+    onClearError: () -> Unit
+) {
     val accent = AerixThemeManager.currentAccent()
-    val scope = rememberCoroutineScope()
-
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        BoxWithConstraints(Modifier.widthIn(max = 900.dp).fillMaxWidth(0.94f).fillMaxHeight()) {
-            val columns = when {
-                maxWidth >= 720.dp -> 3
-                maxWidth >= 380.dp -> 2
-                else -> 1
+        Column(
+            modifier = Modifier
+                .widthIn(max = 900.dp)
+                .fillMaxWidth(0.94f)
+                .fillMaxHeight()
+                .verticalScroll(rememberScrollState())
+                .padding(top = 22.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(17.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text(
+                    "FROM FAHIMNODES TEAM",
+                    color = accent,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Modpacks",
+                    color = AerixSurface.textPrimary,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Bring your own modpack ZIP. FN LAUNCHER reads its manifest, confirms the Minecraft version, and creates a separate playable profile.",
+                    color = AerixSurface.textSecondary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(columns),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = 20.dp, bottom = 28.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            "FROM TEAM AERIX",
-                            color = accent,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(20.dp),
+                    color = AerixSurface.panel.copy(alpha = 0.70f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, AerixSurface.borderSoft)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.aerix_ic_package_2_outlined),
+                            contentDescription = null,
+                            tint = AerixSurface.textSecondary,
+                            modifier = Modifier.size(30.dp)
                         )
                         Text(
-                            "Our modpacks",
+                            "COMING SOON",
                             color = AerixSurface.textPrimary,
-                            style = MaterialTheme.typography.headlineSmall,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Packs the team builds and plays on. Open one to pick its Minecraft " +
-                                "version, then download it - the instance, loader and mods are set " +
-                                "up for you.",
+                            "FahimNodes curated modpacks will appear here in a future release.",
                             color = AerixSurface.textSecondary,
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodySmall
                         )
                     }
                 }
-
-                when {
-                    AerixModpackCatalog.isLoading && AerixModpackCatalog.packs.isEmpty() ->
-                        item(span = { GridItemSpan(maxLineSpan) }) { LoadingCard() }
-
-                    AerixModpackCatalog.error != null && AerixModpackCatalog.packs.isEmpty() ->
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            CatalogueErrorCard(
-                                message = AerixModpackCatalog.error ?: "",
-                                onRetry = { scope.launch { AerixModpackCatalog.load(force = true) } }
+                Surface(
+                    modifier = Modifier.weight(1f).clickable(enabled = !isBusy, onClick = onUpload),
+                    shape = RoundedCornerShape(20.dp),
+                    color = accent.copy(alpha = 0.12f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.55f))
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier.size(38.dp).background(accent.copy(alpha = 0.18f), RoundedCornerShape(12.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.aerix_ic_add),
+                                contentDescription = null,
+                                tint = accent,
+                                modifier = Modifier.size(24.dp)
                             )
                         }
-
-                    AerixModpackCatalog.packs.isEmpty() ->
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            Text(
-                                "No modpacks have been published yet. Check back soon.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = AerixSurface.textSecondary
-                            )
-                        }
-
-                    else -> {
-                        items(AerixModpackCatalog.packs, key = { it.id }) { pack ->
-                            ModpackFolder(pack, onClick = { onOpen(pack) })
-                        }
-                        // Reserved space for the next packs, so the grid reads as a shelf that is
-                        // still being filled rather than as a list that happens to be short.
-                        item { ComingSoonFolder() }
+                        Text(
+                            if (isBusy) "READING ZIP…" else "UPLOAD MODPACK",
+                            color = AerixSurface.textPrimary,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "Choose a Modrinth .mrpack, CurseForge ZIP, or FN instance export.",
+                            color = AerixSurface.textSecondary,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
-                }
-
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        "Packs install into their own instance and never touch your other " +
-                            "instances. You can delete one from the library at any time.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AerixSurface.textSecondary
-                    )
                 }
             }
+
+            if (isBusy) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text("Reading your modpack archive…", color = AerixSurface.textSecondary)
+            }
+            if (error != null) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = AerixSurface.panel
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(error, color = AerixSurface.danger, style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = onClearError) { Text("Dismiss") }
+                    }
+                }
+            }
+            Text(
+                "Imported packs are installed into their own profile; existing worlds and mod folders are left untouched.",
+                color = AerixSurface.textSecondary,
+                style = MaterialTheme.typography.bodySmall
+            )
         }
     }
 }

@@ -67,7 +67,6 @@ import net.kdt.pojavlaunch.aerix.bridge.PojavAccountBridge
 import net.kdt.pojavlaunch.aerix.bridge.PojavInstanceEditorBridge
 import net.kdt.pojavlaunch.aerix.components.AerixBackground
 import net.kdt.pojavlaunch.aerix.discord.AerixDiscordPresence
-import net.kdt.pojavlaunch.aerix.social.SocialBackend
 import net.kdt.pojavlaunch.aerix.festivals.FestivalEffectsHost
 import net.kdt.pojavlaunch.aerix.festivals.FestivalTitleText
 import net.kdt.pojavlaunch.aerix.festivals.rememberTodayFestivals
@@ -105,8 +104,6 @@ import net.kdt.pojavlaunch.aerix.ui.screens.LogScreen
 import net.kdt.pojavlaunch.aerix.ui.screens.OfflineAccountScreen
 import net.kdt.pojavlaunch.aerix.ui.screens.SettingsScreen
 import net.kdt.pojavlaunch.aerix.ui.screens.ServersScreen
-import net.kdt.pojavlaunch.aerix.ui.screens.SocialsScreen
-import net.kdt.pojavlaunch.aerix.ui.screens.SocialsNavigation
 import net.kdt.pojavlaunch.aerix.ui.screens.ModpacksScreen
 
 @Composable
@@ -115,7 +112,6 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
     val introPlaying = AerixIntroState.active
     if (!introPlaying) {
         net.kdt.pojavlaunch.aerix.ui.screens.FirstRunNotificationPopupHost(activity)
-        net.kdt.pojavlaunch.aerix.ui.screens.LauncherUpdateNoticeHost(activity)
     }
     val section = AerixNav.section
     var clientOwnerPage by rememberSaveable { mutableStateOf(ClientOwnerPage.OWNERS) }
@@ -163,12 +159,8 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
     // Lifecycle grace-period clear (5 minutes) on leaving the app is driven by LauncherActivity.onStart/onStop.
     LaunchedEffect(Unit) {
         AerixDiscordPresence.attach(activity)
-        net.kdt.pojavlaunch.aerix.music.AerixMusicController.attach(activity)
     }
-    val activePartySnapshot = SocialBackend.parties
-        .firstOrNull { !it.isExpired() }
-        ?.let { "${it.id}:${it.memberCount}:${it.maxMembers}" }
-    LaunchedEffect(section, activePartySnapshot) {
+    LaunchedEffect(section) {
         AerixDiscordPresence.inLauncher(section.name)
     }
 
@@ -183,7 +175,7 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
             Row(modifier = Modifier.fillMaxSize()) {
                 // Socials has its own navigation. The utility rail at the far right stays in the
                 // shell for every destination.
-                if (section != LauncherSection.SOCIALS) {
+                if (section != LauncherSection.SOCIALS && section != LauncherSection.HOME) {
                     AerixNavigationRail(
                         selectedSection = section,
                         onNavigate = navigate,
@@ -201,7 +193,7 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
                         label = "aerixSection"
                     ) { target ->
                         when (target) {
-                            LauncherSection.OTHER_RELEASES -> net.kdt.pojavlaunch.aerix.ui.screens.OtherReleasesScreen(activity, navigate)
+                            LauncherSection.OTHER_RELEASES -> net.kdt.pojavlaunch.aerix.ui.screens.FahimNodesServicesScreen(activity, navigate)
                             LauncherSection.HOME -> HomeScreen(activity, navigate)
                             LauncherSection.QUICK_TOOLS -> QuickToolsScreen(activity, navigate)
                             LauncherSection.JAR_EXECUTION -> JarExecutionScreen(activity, navigate)
@@ -211,7 +203,7 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
                             LauncherSection.LIBRARY -> LibraryScreen(activity)
                             LauncherSection.SERVERS -> ServersScreen(activity)
                             LauncherSection.MODPACKS -> ModpacksScreen(navigate)
-                            LauncherSection.SOCIALS -> SocialsScreen(activity) { AerixNav.finishTo(LauncherSection.HOME) }
+                            LauncherSection.SOCIALS -> HomeScreen(activity, navigate)
                             LauncherSection.DISCOVER, LauncherSection.DOWNLOADS -> DiscoverScreen(activity, navigate)
                             LauncherSection.FILES -> FileManagerScreen(activity)
                             LauncherSection.LOGS -> LogScreen(activity)
@@ -271,50 +263,22 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
                 }
                 // Keep Home's utility shortcuts pinned to the launcher shell so they remain
                 // available while any destination from this rail is open.
-                AerixHomeUtilityRail(
-                    selectedSection = section,
-                    onNavigate = navigate,
-                    onOpenProfile = {
-                        SocialsNavigation.requestMyProfile()
-                        navigate(LauncherSection.SOCIALS)
-                    },
-                    onQuickTools = { navigate(LauncherSection.QUICK_TOOLS) },
-                    onInstances = { navigate(LauncherSection.INSTANCE_SELECTOR) }
-                )
+                if (section != LauncherSection.HOME) {
+                    AerixHomeUtilityRail(
+                        selectedSection = section,
+                        onNavigate = navigate,
+                        onQuickTools = { navigate(LauncherSection.QUICK_TOOLS) },
+                        onInstances = { navigate(LauncherSection.INSTANCE_SELECTOR) }
+                    )
+                }
             }
 
-            FestivalTitleText(
-                festivals = festivals,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = AerixSpacing.xs, end = AerixSpacing.lg)
-            )
-
-            // Live join toast ("Marie started 1.21.4 · Join?") from Supabase Realtime presence.
-            net.kdt.pojavlaunch.aerix.social.SocialBackend.activeJoinToast?.let { toast ->
-                net.kdt.pojavlaunch.aerix.ui.screens.SocialJoinToastBanner(
-                    toast = toast,
-                    onJoin = {
-                        net.kdt.pojavlaunch.aerix.social.SocialBackend.dismissJoinToast()
-                        val party = toast.partyId?.let { pid ->
-                            net.kdt.pojavlaunch.aerix.social.SocialBackend.parties.firstOrNull { it.id == pid }
-                        }
-                        net.kdt.pojavlaunch.aerix.bridge.PojavLaunchBridge.joinSocialSession(
-                            activity = activity,
-                            mcVersion = party?.mcVersion ?: toast.mcVersion,
-                            loaderName = party?.loader ?: toast.loader,
-                            instanceHint = party?.instanceName,
-                            modpackSource = party?.modpackSource,
-                            modpackId = party?.modpackId,
-                            modpackIconUrl = party?.modpackIconUrl,
-                            serverAddress = party?.serverAddress ?: toast.serverAddress,
-                            onNavigate = navigate
-                        )
-                    },
-                    onDismiss = { net.kdt.pojavlaunch.aerix.social.SocialBackend.dismissJoinToast() },
+            if (section != LauncherSection.HOME) {
+                FestivalTitleText(
+                    festivals = festivals,
                     modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = AerixSpacing.md)
+                        .align(Alignment.TopEnd)
+                        .padding(top = AerixSpacing.xs, end = AerixSpacing.lg)
                 )
             }
 

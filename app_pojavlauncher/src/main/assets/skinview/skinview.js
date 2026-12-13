@@ -171,9 +171,12 @@ function minimumCameraDistance() {
         PLAYER_BOUNDING_RADIUS / Math.sin(limitingHalfFov) * CAMERA_FIT_MARGIN));
 }
 
+// Home hero requests distance=24 for a closer crop. Other preview screens retain the default fit.
+let cameraFitScale = 1;
+
 function configureCameraLimits() {
     if (!skinViewer) return 48;
-    const fitDistance = minimumCameraDistance();
+    const fitDistance = minimumCameraDistance() * cameraFitScale;
     skinViewer.controls.minDistance = fitDistance * 0.98;
     skinViewer.controls.maxDistance = Math.max(fitDistance + 24, Math.min(120, fitDistance * 2.4));
     return fitDistance;
@@ -181,10 +184,11 @@ function configureCameraLimits() {
 
 function setAzimuthAndPitch(azimuthDeg, pitchDeg, distance = 48) {
     if (!skinViewer) return;
+    cameraFitScale = Number(distance) <= 24 ? 0.82 : 1;
     const controls = skinViewer.controls;
     const target = controls.target;
     const fitDistance = configureCameraLimits();
-    const safeDistance = Math.max(fitDistance, Number(distance) || fitDistance);
+    const safeDistance = Math.max(fitDistance, Number(distance) > 24 ? Number(distance) : fitDistance);
 
     const azimuth = azimuthDeg * Math.PI / 180;
     const pitch = pitchDeg * Math.PI / 180;

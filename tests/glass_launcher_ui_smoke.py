@@ -38,7 +38,7 @@ assert '.bringFocusedItemIntoView()' in nav
 assert '.bringFocusedItemIntoView()' in game_menu and '.bringFocusedItemIntoView()' in client_components
 assert 'drawOutline(outline = outline, brush = sheen)' in glass
 assert 'drawOutline(outline = outline, brush = rim' in glass
-assert 'val accentDefault = Color(0xFF8DEFE0)' in surfaces # The old Aerix accent stays intact.
+assert 'val accentDefault = Color(0xFFFFB56B)' in surfaces # FN LAUNCHER default orange accent.
 assert (main / 'assets/wallpapers/aerix_twilight.jpg').is_file() # Keep previously chosen wallpaper valid.
 assert 'aerix_twilight' in (main / 'java/net/kdt/pojavlaunch/aerix/theme/AerixThemeManager.kt').read_text()
 assert 'DEFAULT_WALLPAPER = "wp_01_lush_caves"' in (main / 'java/net/kdt/pojavlaunch/aerix/bridge/AerixPreferences.kt').read_text()

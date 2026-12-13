@@ -145,9 +145,6 @@ object AerixMusicController {
                 }
             }
         }
-        if (searchPage.tracks.isEmpty() && !isSearching && searchError == null) {
-            loadSearchPage(page = 1)
-        }
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")

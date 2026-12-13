@@ -3,6 +3,10 @@
     <!-- Launch theme of the entry activity: Aerix mark on the Aerix canvas, full screen. -->
     <style name="Aerix.SplashScreen" parent="MojoLauncher.AppTheme">
         <item name="android:windowBackground">@drawable/aerix_splash</item>
+        <!-- Android 12+ system splash: use the same solid-black drawable, not the app icon. -->
+        <item name="android:windowSplashScreenBackground">#FF000000</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/aerix_splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:windowDisablePreview">false</item>
