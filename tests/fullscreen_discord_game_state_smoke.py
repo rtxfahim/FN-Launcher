@@ -43,7 +43,7 @@ assert "view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE)" in game
 assert "OFFICIAL_MINECRAFT_APPLICATION_ID = 1402418491272986635L" in presence
 assert "1410791091501928458L" not in presence
 activity = block_of(presence, "private fun sendActivity()")
-assert 'usingFastClient -> "Fast Client"' in activity
+assert 'val gameCardName = if (usingFastClient) "Fast Client" else "Minecraft"' in activity
 assert 'else -> "Minecraft"' in activity
 assert 'val cardName = if (usingGamePresence) gameCardName else "FN LAUNCHER"' in activity
 assert '.put("name", cardName)' in activity
