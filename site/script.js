@@ -2,7 +2,7 @@ const OWNER='rtxfahim';
 const REPO='FN-Launcher';
 const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/releases?per_page=30';
 const RELEASES='https://github.com/'+OWNER+'/'+REPO+'/releases';
-const PREVIEW_URL='https://github.com/rtxfahim/FN-Launcher/releases/download/debug-latest/FN-LAUNCHER-Nightly.apk';
+const FALLBACK_URL='https://github.com/rtxfahim/FN-Launcher/releases/latest/download/FN-LAUNCHER.apk';
 const $=id=>document.getElementById(id);
 $('year').textContent=new Date().getFullYear();
 
@@ -52,7 +52,7 @@ function recommendation(apks){
 function setDirectDownload(anchor,asset){
  const url=asset&&asset.browser_download_url;
  if(!url||!/^https:\/\/github\.com\/rtxfahim\/FN-Launcher\/releases\/download\//i.test(url)){
-  anchor.href=PREVIEW_URL;anchor.setAttribute('download','');anchor.removeAttribute('target');return;
+  anchor.href=FALLBACK_URL;anchor.setAttribute('download','');anchor.removeAttribute('target');return;
  }
  anchor.href=url;
  anchor.setAttribute('download','');
@@ -108,12 +108,12 @@ function updateProjectStats(releases){
 }
 function keepFallbackDownload(message){
  $('download-status').textContent=message;
- $('download-version').textContent='AVAILABLE PREVIEW · NIGHTLY';
- $('download-hint').textContent='This is a separate testing package (file.fnlaunchr.top.debug). It does not replace the stable app. Android will show its installer confirmation.';
- $('hero-release-state').textContent='Only the Nightly preview is currently published. Stable architecture builds will appear here when released.';
- $('hero-download').href=PREVIEW_URL;
+ $('download-version').textContent='LATEST STABLE RELEASE';
+ $('download-hint').textContent='This direct link points to the latest stable FN LAUNCHER APK. Android will show its normal installer confirmation.';
+ $('hero-release-state').textContent='The latest stable FN LAUNCHER release is available on GitHub Releases.';
+ $('hero-download').href=FALLBACK_URL;
  $('hero-download').setAttribute('download','');
- $('download-button').href=PREVIEW_URL;
+ $('download-button').href=FALLBACK_URL;
  $('download-button').setAttribute('download','');
 }
 async function loadReleases(){
@@ -123,14 +123,14 @@ async function loadReleases(){
   const data=await response.json();
   const releases=(Array.isArray(data)?data:[]).filter(release=>!release.draft);
   updateProjectStats(releases);
-  if(!releases.length){keepFallbackDownload('No release is currently listed by GitHub. The download link remains available if the preview asset is published.');return;}
+  if(!releases.length){keepFallbackDownload('The GitHub release list is temporarily unavailable. The latest stable APK direct link is still available.');return;}
   const ordered=releases.slice().sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0));
   const stable=ordered.filter(isStableRelease);
   const release=stable[0]||ordered[0];
   const apks=deduplicateApks(release.assets||[]);
   const version=release.tag_name||release.name||'Latest build';
   const preview=Boolean(release.prerelease);
-  if(!apks.length){keepFallbackDownload('The newest release has no APK attached yet. The Nightly preview remains available below.');return;}
+  if(!apks.length){keepFallbackDownload('The newest release has no APK attached yet. The latest stable universal APK link remains available below.');return;}
   const recommended=renderOptions(apks,release);
   const direct=preview?'AVAILABLE PREVIEW · ':'LATEST STABLE · ';
   $('download-version').textContent=direct+version.toUpperCase();
@@ -150,7 +150,7 @@ async function loadReleases(){
    $('hero-release-state').textContent='Stable release available · recommended build selected automatically.';
   }
  }catch(error){
-  keepFallbackDownload('Could not refresh the release list right now. The direct Nightly preview download is still available below.');
+  keepFallbackDownload('Could not refresh the release list right now. The latest stable APK direct link is still available below.');
   console.error('FN Launcher release lookup failed:',error);
  }
 }
