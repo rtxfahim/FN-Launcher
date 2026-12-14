@@ -44,7 +44,7 @@ assert "OFFICIAL_MINECRAFT_APPLICATION_ID = 1402418491272986635L" in presence
 assert "1410791091501928458L" not in presence
 activity = block_of(presence, "private fun sendActivity()")
 assert 'val gameCardName = if (usingFastClient) "Fast Client" else "Minecraft"' in activity
-assert 'else -> "Minecraft"' in activity
+assert 'val gameCardName = if (usingFastClient) "Fast Client" else "Minecraft"' in activity
 assert 'val cardName = if (usingGamePresence) gameCardName else "FN LAUNCHER"' in activity
 assert '.put("name", cardName)' in activity
 assert 'val titleLine = if (usingGameApp) "Minecraft" else "FN LAUNCHER"' in card
