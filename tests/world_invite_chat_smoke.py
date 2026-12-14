@@ -36,4 +36,4 @@ assert 'ClipboardManager' in clipboard and 'setPrimaryClip(ClipData.newPlainText
 assert 'GLFW.setClipboardImpl(mClipboard)' in platform and 'SDLActivity.setClipboard(mClipboard)' in platform
 # Opening chat or copying must never send a message for the user.
 assert 'sendMessage' not in world and 'sendDirectMessage' not in world
-print('World invite chat wiring smoke test passed')print('World invite chat wiring smoke test passed')
+print('World invite chat wiring smoke test passed')
