@@ -20,7 +20,7 @@ class BrandingIdentitySmoke(unittest.TestCase):
             self.assertIn("'application_package', '" + package + "'", gradle)
         self.assertIn("'storageProviderAuthorities', 'file.fnlaunchr.top.scoped.gamefolder'", gradle)
         self.assertIn("namespace 'net.kdt.pojavlaunch'", gradle)
-        self.assertIn("versionName=1.0.4", (ROOT / "version.properties").read_text())
+        self.assertIn("versionName=1.0.5", (ROOT / "version.properties").read_text())
 
     def test_legacy_ids_are_discoverable_only_for_migration(self):
         manifest = ET.parse(APP / "src/main/AndroidManifest.xml").getroot()
