@@ -69,7 +69,9 @@ assert "handleGameBroadcast(" in receiver
 assert "ACTION_DISCORD_GAME_UPDATE" in manifest
 assert "AerixDiscordPresence.onGameStarted(\n                    this,\n                    instance," in game
 assert "AerixDiscordPresence.onGameDestroyed(this)" in game
-assert "Minecraft as your Discord game" in card
+assert "Discord identifies the game as Minecraft" in card
+assert "the activity card keeps your selected client name" in card
+assert "visible for a few minutes after leaving" in card
 assert 'val titleLine = if (usingGameApp) "Minecraft in FN LAUNCHER" else "FN LAUNCHER"' in card
 
 print("discord_detailed_presence_smoke: all checks passed")
