@@ -33,7 +33,7 @@ assert "OFFICIAL_MINECRAFT_APPLICATION_ID" in resolver
 assert "activeModpackName" not in resolver
 assert "FAST_CLIENT_APPLICATION_ID" not in resolver
 assert 'val cardName = if (usingGamePresence) gameCardName else "FN LAUNCHER"' in presence
-assert 'usingFastClient -> "Fast Client"' in presence
+assert 'val gameCardName = if (usingFastClient) "Fast Client" else "Minecraft"' in presence
 assert 'else -> "Minecraft"' in presence
 assert '"Minecraft in FN LAUNCHER"' not in presence
 assert '.put("name", cardName)' in presence
