@@ -98,7 +98,7 @@ fun DiscordPresenceSettingsCard() {
         MiraiSwitchSettingsCard(
             position = CardPosition.Top,
             title = "Discord Rich Presence",
-            summary = "Show Minecraft as your Discord game while playing from any client, with the official Minecraft profile artwork and a small FN LAUNCHER badge. Launcher browsing still shows FN LAUNCHER.",
+            summary = "Discord identifies the game as Minecraft, while the activity card keeps your selected client name and FN branding. Activity stays visible for a few minutes after leaving, then clears automatically.",
             checked = enabled,
             onCheckedChange = { on ->
                 enabled = on
