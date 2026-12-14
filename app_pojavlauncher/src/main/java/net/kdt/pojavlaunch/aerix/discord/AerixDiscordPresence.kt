@@ -1571,7 +1571,6 @@ object AerixDiscordPresence {
             val serverPageUrl = activeServerAddress?.takeIf { validServerIcon != null }?.let {
                 "https://mcsrvstat.us/server/$it"
             }
-            val packUrl = activeModpackPageUrl?.takeIf { isValidHttpAssetUrl(it) }
             activity.put("details_url", FAHIMNODES_WEBSITE_URL)
             activity.put("state_url", FAHIMNODES_DISCORD_URL)
             // The FN Launcher artwork always opens the new launcher website. A server favicon
