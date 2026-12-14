@@ -15,10 +15,14 @@ activity_start = source.index("private fun sendActivity()")
 activity_end = source.index("\n    private fun send(frame:", activity_start)
 activity = source[activity_start:activity_end]
 assert 'val cardName = if (usingGamePresence) "Minecraft" else "FN LAUNCHER"' in activity
-assert "val clientLogoUrl = FN_LOGO_URL" in activity
-assert "usingFastClient" not in activity
+assert 'val usingFastClient =' in activity
+assert 'activeModpackName?.equals("Fast Client", ignoreCase = true)' in activity
+assert 'val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL' in activity
+assert '.put("status_display_type", 2)' in activity
+assert 'statusDisplayType' not in activity
 assert 'assets.put("small_image", clientLogoUrl)' in activity
-assert "official cover art" in activity
+assert 'assets.put("large_image", FAST_CLIENT_LOGO_URL)' in activity
+assert 'assets.put("small_image", FN_LOGO_URL)' in activity
 
 # Keep the old IDs recognized only for clearing activity cards left by previous builds.
 legacy = source[source.index("private fun isGamePresenceApp"):source.index("private fun resolveDesiredAppId")]
