@@ -1,107 +1,59 @@
-const OWNER = "rtxfahim";
-const REPO = "FN-Launcher";
-const API = `https://api.github.com/repos/${OWNER}/${REPO}/releases/latest`;
-const RELEASES = `https://github.com/${OWNER}/${REPO}/releases`;
-const $ = (id) => document.getElementById(id);
-
-$("year").textContent = new Date().getFullYear();
-
-function prettySize(bytes) {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "Size unavailable";
-  const mb = bytes / (1024 * 1024);
-  return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(1)} MB`;
+const OWNER='rtxfahim';
+const REPO='FN-Launcher';
+const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/releases/latest';
+const RELEASES='https://github.com/'+OWNER+'/'+REPO+'/releases';
+const $=id=>document.getElementById(id);
+$('year').textContent=new Date().getFullYear();
+function formatDate(v){if(!v)return 'DATE NOT PROVIDED';return new Date(v).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}).toUpperCase()}
+function sizeText(n){if(!Number.isFinite(n)||n<=0)return 'SIZE N/A';const m=n/1048576;return m>=1024?(m/1024).toFixed(2)+' GB':m.toFixed(1)+' MB'}
+function fallback(msg){
+ $('hero-version').textContent='FN LAUNCHER · ANDROID';
+ $('updates-version').textContent='new';
+ $('release-date').textContent='NO PUBLIC RELEASE FOUND';
+ $('release-tag').textContent='LATEST';
+ $('release-name-text').textContent='The next release will appear here';
+ const p=document.createElement('p');p.textContent=msg;$('release-notes').replaceChildren(p);
+ $('download-version').textContent='LATEST OFFICIAL RELEASE';
+ const a=document.createElement('a');a.href=RELEASES;a.target='_blank';a.rel='noopener';a.textContent='OPEN ALL GITHUB RELEASES ↗';$('download-assets').replaceChildren(a);
 }
-
-function formatDate(value) {
-  if (!value) return "Date not provided";
-  return new Date(value).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+function renderNotes(body){
+ const root=$('release-notes');root.replaceChildren();
+ const lines=(body||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ const bullets=lines.filter(s=>/^([-*•]|\d+[.)])\s+/.test(s)).slice(0,5);
+ if(bullets.length){const ul=document.createElement('ul');bullets.forEach(line=>{const li=document.createElement('li');li.textContent=line.replace(/^([-*•]|\d+[.)])\s+/,'').replace(/\*\*/g,'');ul.append(li)});root.append(ul)}
+ else{const p=document.createElement('p');p.textContent=(body||'No release notes were added for this version.').trim().slice(0,900);root.append(p)}
 }
-
-function makeAssetRow(asset) {
-  const row = document.createElement("div");
-  row.className = "asset-row";
-  const info = document.createElement("div");
-  const name = document.createElement("div");
-  name.className = "asset-name";
-  name.textContent = asset.name;
-  const meta = document.createElement("div");
-  meta.className = "asset-meta";
-  meta.textContent = `APK · ${prettySize(asset.size)} · ${asset.download_count ?? 0} downloads`;
-  info.append(name, meta);
-  const link = document.createElement("a");
-  link.className = "asset-download";
-  link.href = asset.browser_download_url;
-  link.textContent = "DOWNLOAD ↗";
-  link.target = "_blank";
-  link.rel = "noopener";
-  row.append(info, link);
-  return row;
-}
-
-function showNoRelease(message) {
-  $("hero-release").textContent = "OFFICIAL ANDROID LAUNCHER";
-  $("release-version").textContent = "COMING SOON";
-  $("release-name").textContent = "No public release found";
-  $("release-date").textContent = "No published release";
-  $("release-body").textContent = message;
-  $("download-version").textContent = "NO APK PUBLISHED YET";
-  $("download-info").textContent = "The official download link will appear here when an APK is published in GitHub Releases.";
-  $("asset-list").textContent = "";
-  $("asset-list").append(Object.assign(document.createElement("div"), {
-    className: "asset-empty",
-    textContent: "No APK is available yet. Check the official Releases page for updates."
-  }));
-}
-
-async function loadLatestRelease() {
-  try {
-    const response = await fetch(API, {
-      headers: { Accept: "application/vnd.github+json" },
-      cache: "no-store"
-    });
-    if (response.status === 404) {
-      showNoRelease("The latest version and its changes will appear here after the first official release is published.");
-      return;
-    }
-    if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
-
-    const release = await response.json();
-    const assets = (release.assets || []).filter((asset) => /\.apk$/i.test(asset.name));
-    const version = release.tag_name || release.name || "Latest release";
-
-    $("hero-release").textContent = `FN LAUNCHER · ${version.toUpperCase()}`;
-    $("release-version").textContent = version;
-    $("release-name").textContent = release.name || `FN Launcher ${version}`;
-    $("release-date").textContent = `PUBLISHED ${formatDate(release.published_at).toUpperCase()}`;
-    $("release-body").textContent = (release.body || "No release notes were added for this version.").trim();
-    $("release-link").href = release.html_url || RELEASES;
-    $("download-version").textContent = `LATEST RELEASE · ${version}`;
-    $("download-info").textContent = assets.length
-      ? `${assets.length} official APK file(s) are attached to this release. Choose the correct APK below.`
-      : "This release does not include an APK attachment yet. Open the release page for details.";
-
-    const list = $("asset-list");
-    list.replaceChildren();
-    if (assets.length) {
-      assets.forEach((asset) => list.append(makeAssetRow(asset)));
-      $("hero-download").href = assets[0].browser_download_url;
-      $("download-button").href = assets[0].browser_download_url;
-      $("download-button").textContent = "Download latest APK ↗";
-      $("hero-download").target = "_blank";
-      $("download-button").target = "_blank";
-    } else {
-      const empty = document.createElement("div");
-      empty.className = "asset-empty";
-      empty.textContent = "No APK is attached to this release yet. Open the release page to check available files.";
-      list.append(empty);
-      $("hero-download").href = release.html_url || RELEASES;
-      $("download-button").href = release.html_url || RELEASES;
-    }
-  } catch (error) {
-    showNoRelease("We could not load release information from GitHub right now. Please use the official Releases page to check the latest version.");
-    $("release-date").textContent = "GITHUB CONNECTION UNAVAILABLE";
-    console.error("FN Launcher release lookup failed:", error);
+async function loadRelease(){
+ try{
+  const res=await fetch(API,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+  if(res.status===404){fallback('The version, release notes and APK links will appear here once the first public release is published.');return}
+  if(!res.ok)throw new Error('GitHub returned '+res.status);
+  const rel=await res.json(),version=rel.tag_name||rel.name||'Latest release';
+  const apks=(rel.assets||[]).filter(a=>/\.apk$/i.test(a.name));
+  $('hero-version').textContent='FN LAUNCHER · '+version.toUpperCase();
+  $('updates-version').textContent=version;
+  $('release-date').textContent='PUBLISHED '+formatDate(rel.published_at);
+  $('release-tag').textContent=version.toUpperCase();
+  $('release-name-text').textContent=rel.name||'FN Launcher '+version;
+  $('release-build').textContent='OFFICIAL FN LAUNCHER RELEASE · '+version.toUpperCase();
+  $('release-page').href=rel.html_url||RELEASES;
+  $('download-version').textContent='LATEST OFFICIAL RELEASE · '+version.toUpperCase();
+  renderNotes(rel.body||'');
+  if(apks.length){
+   $('hero-download').href=apks[0].browser_download_url;
+   $('download-button').href=apks[0].browser_download_url;
+   $('hero-size').textContent=sizeText(apks[0].size);
+   const links=apks.map(asset=>{const a=document.createElement('a');a.href=asset.browser_download_url;a.target='_blank';a.rel='noopener';a.textContent=asset.name+' · '+sizeText(asset.size)+' ↗';return a});
+   $('download-assets').replaceChildren(...links);
+  }else{
+   $('hero-download').href=rel.html_url||RELEASES;
+   $('download-button').href=rel.html_url||RELEASES;
+   $('hero-size').textContent='';
+   const a=document.createElement('a');a.href=rel.html_url||RELEASES;a.target='_blank';a.rel='noopener';a.textContent='NO APK ATTACHED · OPEN RELEASE ↗';$('download-assets').replaceChildren(a);
   }
+ }catch(err){fallback('Release information could not be loaded right now. Open the official GitHub Releases page to check the newest version.');$('release-date').textContent='GITHUB CONNECTION UNAVAILABLE';console.error('FN Launcher release lookup failed:',err)}
 }
-
-loadLatestRelease();
+loadRelease();
+const menu=$('menu'),nav=$('nav');
+menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close menu':'Open menu')});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));

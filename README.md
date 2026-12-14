@@ -1,39 +1,29 @@
 # FN Launcher Website
 
-The official FN Launcher landing page for Fahim Nodes. It uses a separate `fn-launcher-site` branch inside `rtxfahim/FN-Launcher`, so the launcher application source branch is not changed.
-
-## Website
+Official FN Launcher landing page for Fahim Nodes.
 
 - Custom domain: https://launcher.fahimnodes.top
 - Website branch: `fn-launcher-site`
-- APK and release information: `rtxfahim/FN-Launcher` GitHub Releases
+- Launcher source repository: `rtxfahim/FN-Launcher`
+- APK downloads and release notes: public GitHub Releases
 
-The page reads the latest public release from the GitHub Releases API and displays its version, release notes and attached APK download links automatically.
+## Design
 
-## One-time GitHub Pages setup
+This site follows the supplied reference video: sticky navigation, large hero, real app preview, orange stats band, animated feature ticker, release notes, feature cards, screenshot gallery, team section, download panel, FAQ and dark footer.
 
-1. Open this repository's **Settings → Pages**.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. The workflow in `.github/workflows/deploy.yml` deploys whenever the `fn-launcher-site` branch changes.
-4. The `CNAME` file sets `launcher.fahimnodes.top`. Confirm this custom domain in Pages settings if GitHub asks.
+Branded images and app screenshots are copied into this branch under `assets/`. The original launcher development branch is not changed. Existing old app sidebar marks inside screenshots are covered by an FN logo overlay.
 
-## DNS
+## Automatic release information
 
-At the DNS provider for `fahimnodes.top`, add:
+The page reads the latest public GitHub Release. When a new release is published with an APK attached, the website updates its version, release notes and download links automatically. Android updates must be signed with the same trusted signing key as the installed app and follow Android's normal installation confirmation.
 
+## GitHub Pages and DNS
+
+The workflow in `.github/workflows/deploy.yml` deploys this branch with GitHub Actions and requests Pages enablement. The root `CNAME` file contains `launcher.fahimnodes.top`.
+
+DNS record:
 - Type: `CNAME`
-- Name / Host: `launcher`
+- Host: `launcher`
 - Target: `rtxfahim.github.io`
 
-After DNS resolves and GitHub verifies the domain, enable **Enforce HTTPS** in Pages settings.
-
-## Publish a new APK
-
-1. Open `rtxfahim/FN-Launcher` → **Releases** → **Draft a new release**.
-2. Add a version tag such as `v1.0.2`.
-3. Attach the signed APK and write the release notes.
-4. Publish the release.
-
-The website updates its release information automatically; no website file edits are required for routine APK releases.
-
-Android app updates must be signed with the same trusted signing key as the installed app. Use Android's normal installation confirmation flow.
+After DNS resolves and GitHub verifies the custom domain, enable HTTPS in Pages settings if GitHub has not already enabled it.

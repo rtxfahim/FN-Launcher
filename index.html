@@ -1,87 +1,76 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff8f1">
-  <meta name="description" content="FN Launcher — a customizable Minecraft launcher experience for Android, by Fahim Nodes.">
-  <title>FN Launcher — Your next world starts here</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
-</head>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffaf5"><meta name="description" content="FN Launcher — Minecraft Java Edition on Android.">
+<title>FN Launcher — Minecraft Java Edition on Android</title>
+<link rel="icon" href="assets/brand/fn-app-mark.jpg" type="image/jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><script src="script.js" defer></script></head>
 <body>
-  <div class="topline"><span class="pulse"></span> FN LAUNCHER · OFFICIAL WEBSITE <a href="#download">GET THE LAUNCHER ↗</a></div>
-  <header class="header wrap">
-    <a class="brand" href="#" aria-label="FN Launcher home"><span class="brand-mark">FN</span><span>FN <b>LAUNCHER</b><small>BY FAHIM NODES</small></span></a>
-    <nav><a href="#features">Features</a><a href="#releases">Releases</a><a href="#faq">FAQ</a></nav>
-    <a class="nav-cta" href="#download">Download <span>↗</span></a>
-  </header>
+<div class="announcement"><i></i> FN LAUNCHER · OFFICIAL WEBSITE <a href="#download">GET THE LAUNCHER ↗</a></div>
+<header class="header"><div class="wrap header-in">
+<a class="brand" href="#"><img src="assets/brand/fn-launcher-full.png" alt="FN Launcher"></a>
+<nav id="nav"><a href="#home">HOME</a><a href="#features">FEATURES</a><a href="#gallery">GALLERY</a><a href="#team">TEAM</a><a href="#faq">FAQ</a></nav>
+<a class="nav-cta" href="#download">DOWNLOAD <b>↗</b></a><button class="menu" id="menu" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</div></header>
+<main>
+<section class="hero grid-bg" id="home"><div class="wrap hero-grid">
+<div class="hero-copy">
+<div class="version-pill"><i></i><span id="hero-version">FN LAUNCHER · ANDROID</span></div>
+<p class="eyebrow">YOUR NEXT WORLD STARTS HERE</p>
+<h1>Minecraft:<br>Java Edition,<br><em>on your phone.</em></h1>
+<p class="intro">A complete Minecraft Java Edition launcher experience for Android. Create instances, choose your renderer, manage accounts and skins, and make the launcher feel like yours.</p>
+<div class="actions"><a class="button primary" id="hero-download" href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">DOWNLOAD FOR ANDROID <span id="hero-size"></span></a><a class="button secondary" href="#updates">WHAT'S NEW ↓</a></div>
+<div class="meta">ANDROID LAUNCHER <i></i> OFFICIAL RELEASES <i></i> FAHIM NODES</div>
+</div>
+<div class="hero-visual"><div class="visual-label"><i></i> THE FN LAUNCHER EXPERIENCE</div><div class="screen-frame"><img src="assets/screenshots/home.jpg" alt="FN Launcher home screen"><span class="fn-patch"><img src="assets/brand/fn-home-mark.png" alt=""></span></div><div class="float-tag top-tag"><b>FN</b> YOUR SPACE</div><div class="float-tag bottom-tag">✳ &nbsp; MADE FOR YOUR GAME</div></div>
+</div></section>
+<section class="stat-band"><div class="wrap stats">
+<div><strong>JAVA</strong><small>MINECRAFT JAVA EDITION</small></div><div><strong>INSTANCES</strong><small>VERSIONS & MOD LOADERS</small></div><div><strong>RENDERERS</strong><small>GRAPHICS OPTIONS</small></div><div><strong>YOUR STYLE</strong><small>SKINS, CONTROLS & WALLPAPERS</small></div>
+</div></section>
+<div class="ticker"><div>INSTANCES ✳ RENDERERS ✳ ACCOUNTS & SKINS ✳ MODPACKS ✳ CUSTOM CONTROLS ✳ WALLPAPERS ✳ INSTANCES ✳ RENDERERS ✳ ACCOUNTS & SKINS ✳ MODPACKS ✳ CUSTOM CONTROLS ✳ WALLPAPERS ✳</div></div>
+<section class="wrap updates section" id="updates"><div class="section-copy"><p class="eyebrow">THE LATEST RELEASE / 01</p><h2>What's <span id="updates-version">new</span><br>in FN Launcher?</h2><p>Every official release has its own notes. Check the newest changes here before you download.</p><a class="under-link" href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">VIEW ALL RELEASES ↗</a></div>
+<article class="release"><div class="release-top"><span><i></i> LATEST GAME LOG</span><small id="release-date">CHECKING RELEASES</small></div><div class="release-name"><b id="release-tag">LATEST</b><h3 id="release-name-text">FN Launcher release notes</h3></div><div class="release-notes" id="release-notes"><p>Latest release information appears here automatically when a public GitHub Release is available.</p></div><div class="release-bottom"><small id="release-build">OFFICIAL FN LAUNCHER RELEASE</small><a id="release-page" href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">READ FULL NOTES ↗</a></div></article></section>
 
-  <main>
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="live-dot"></span><span id="hero-release">OFFICIAL ANDROID LAUNCHER</span></div>
-        <h1>Your next<br>world <em>starts here.</em></h1>
-        <p class="lead">Meet FN Launcher — a Minecraft launcher experience made to feel like yours. Get your setup ready, make it personal, and jump into your next world.</p>
-        <div class="actions">
-          <a class="button primary" id="hero-download" href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">Download for Android <span>↗</span></a>
-          <a class="button secondary" href="#features">Explore features <span>↓</span></a>
-        </div>
-        <div class="fineprint"><span>ANDROID APK</span><i></i><span>OFFICIAL RELEASES</span><i></i><span>FAHIM NODES</span></div>
-      </div>
-      <div class="hero-art" aria-label="Illustration of the FN Launcher interface">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="device">
-          <div class="device-top"><span>FN <b>LAUNCHER</b></span><span class="online"><i></i> READY</span></div>
-          <div class="screen">
-            <div class="screen-label">YOUR NEXT WORLD</div>
-            <div class="screen-title">Make room<br>for <span>wonder.</span></div>
-            <p>Your setup. Your style.<br>Your next adventure.</p>
-            <div class="screen-buttons"><span>▶ &nbsp; PLAY</span><span>▤ &nbsp; LIBRARY</span></div>
-            <div class="pixel-world"><div class="sun"></div><div class="mountain m1"></div><div class="mountain m2"></div><div class="ground"></div></div>
-          </div>
-          <div class="device-bottom"><span>YOUR SPACE</span><span>FN LAUNCHER</span></div>
-        </div>
-        <div class="float-tag tag-top"><span>✳</span> BUILT FOR YOUR GAME</div>
-        <div class="float-tag tag-bottom"><b>FN</b> YOUR LAUNCHER</div>
-      </div>
-    </section>
+<section class="grid-bg standout"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">THE STAND-OUT EXPERIENCE / 02</p><h2>Make the launcher<br><span>feel like yours.</span></h2></div><p>From the way you play to the way your launcher looks, FN Launcher keeps useful tools and personal settings close at hand.</p></div>
+<div class="theme-strip"><div class="theme orange"><b>FN</b><small>DEFAULT BRAND</small></div><div class="theme peach"><b>✳</b><small>YOUR CONTROL</small></div><div class="theme dark"><b>◈</b><small>YOUR LOOK</small></div><div class="theme forest"><b>✦</b><small>YOUR WORLD</small></div><div class="theme white"><b>FN</b><small>YOUR SPACE</small></div><div class="theme dusk"><b>☾</b><small>YOUR MOOD</small></div></div><p class="note">Personalize the experience while keeping your game setup organized.</p></div></section>
 
-    <section class="ticker"><div class="wrap ticker-inner"><span>PLAY YOUR WAY</span><b>✳</b><span>MAKE IT PERSONAL</span><b>✳</b><span>NEW WORLDS AHEAD</span><b>✳</b><span>POWERED BY FAHIM NODES</span></div></section>
+<section class="wrap section" id="features"><div class="section-heading"><div><p class="eyebrow">EVERYTHING IN THE BOX / 03</p><h2>Built to be used,<br><span>not configured.</span></h2></div><p>Bring your Minecraft setup together in one place. The launcher keeps your worlds, options and content within reach.</p></div>
+<div class="features">
+<article><b>▣</b><h3>Instances</h3><p>Create and manage separate game instances, versions and loaders.</p><small>PER-INSTANCE SETUP</small></article>
+<article><b>◈</b><h3>Renderers</h3><p>Choose from the available rendering options for your device and game setup.</p><small>GRAPHICS OPTIONS</small></article>
+<article><b>◉</b><h3>Accounts & skins</h3><p>Manage supported accounts and customize the look of your player.</p><small>PLAYER PROFILE</small></article>
+<article><b>⌕</b><h3>Content browser</h3><p>Explore supported mods, modpacks and additional game content.</p><small>DISCOVER CONTENT</small></article>
+<article><b>⌘</b><h3>Custom controls</h3><p>Adjust your on-screen controls and keep the layout comfortable for play.</p><small>CONTROL EDITOR</small></article>
+<article><b>▧</b><h3>Wallpapers & visuals</h3><p>Personalize the launcher with wallpapers and visual options.</p><small>LOOK & FEEL</small></article>
+</div><a class="under-link" href="https://github.com/rtxfahim/FN-Launcher" target="_blank" rel="noopener">EXPLORE THE PROJECT ON GITHUB ↗</a></section>
 
-    <section class="section wrap" id="features">
-      <div class="section-head"><div><div class="kicker">THE EXPERIENCE / 01</div><h2>One launcher.<br><span>Your way.</span></h2></div><p>FN Launcher brings your Minecraft setup into one place with a focused interface and options to make the experience your own.</p></div>
-      <div class="feature-grid">
-        <article class="feature feature-dark"><div class="feature-index">01 / PLAY</div><div class="feature-icon">↗</div><h3>Your game,<br>one home.</h3><p>Keep your launcher experience organized and easy to reach from one place.</p></article>
-        <article class="feature"><div class="feature-index">02 / PERSONALIZE</div><div class="feature-icon">✳</div><h3>Make it feel<br>like yours.</h3><p>Bring your own style to the launcher with visual settings and character options.</p></article>
-        <article class="feature"><div class="feature-index">03 / UPDATES</div><div class="feature-icon">⟳</div><h3>Stay in<br>the loop.</h3><p>Check the latest official release and read what changed before you update.</p></article>
-      </div>
-    </section>
+<section class="gallery grid-bg" id="gallery"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">GALLERY / 04</p><h2>See what it<br><span>actually looks like.</span></h2></div><p>Real launcher screens from the project. Browse the main areas of the FN Launcher experience.</p></div>
+<div class="gallery-grid">
+<article><div class="shot"><img src="assets/screenshots/home.jpg" alt="FN Launcher home"><span class="fn-patch"><img src="assets/brand/fn-home-mark.png" alt=""></span></div><div class="caption"><div><b>HOME</b><small>Your launcher space and selected game instance.</small></div><i>01</i></div></article>
+<article><div class="shot"><img src="assets/screenshots/instances.jpg" alt="Create a new Minecraft instance"><span class="fn-patch"><img src="assets/brand/fn-home-mark.png" alt=""></span></div><div class="caption"><div><b>NEW INSTANCE</b><small>Choose a version and loader.</small></div><i>02</i></div></article>
+<article><div class="shot"><img src="assets/screenshots/renderers.jpg" alt="Renderer settings"><span class="fn-patch"><img src="assets/brand/fn-home-mark.png" alt=""></span></div><div class="caption"><div><b>RENDERERS</b><small>Explore graphics options.</small></div><i>03</i></div></article>
+<article><div class="shot"><img src="assets/screenshots/skins.jpg" alt="Skins library"></div><div class="caption"><div><b>SKINS</b><small>Manage your player look.</small></div><i>04</i></div></article>
+<article><div class="shot"><img src="assets/screenshots/wallpapers.jpg" alt="Wallpapers and animations"><span class="fn-patch"><img src="assets/brand/fn-home-mark.png" alt=""></span></div><div class="caption"><div><b>WALLPAPERS</b><small>Make your launcher personal.</small></div><i>05</i></div></article>
+<article><div class="shot"><img src="assets/screenshots/discover.jpg" alt="Discover content"><span class="fn-patch"><img src="assets/brand/fn-home-mark.png" alt=""></span></div><div class="caption"><div><b>DISCOVER</b><small>Browse supported game content.</small></div><i>06</i></div></article>
+</div><p class="gallery-note">Screens from the project repository. Appearance may vary by app version and device.</p></div></section>
 
-    <section class="release-section" id="releases"><div class="wrap release-layout">
-      <div><div class="kicker">LATEST RELEASE / 02</div><h2>What's new<br><span>in FN Launcher?</span></h2><p class="release-intro">The latest release information is loaded directly from the official FN Launcher GitHub repository.</p><a class="text-link" href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">VIEW ALL RELEASES ↗</a></div>
-      <div class="release-card">
-        <div class="release-top"><span class="release-badge"><i></i> LATEST RELEASE</span><span id="release-date">Checking GitHub…</span></div>
-        <div class="release-version" id="release-version">Loading</div>
-        <h3 id="release-name">FN Launcher release notes</h3>
-        <p id="release-body">The newest version and its changes will appear here when a release is published.</p>
-        <div class="asset-list" id="asset-list"></div>
-        <a class="release-link" id="release-link" href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">OPEN RELEASE ON GITHUB ↗</a>
-      </div>
-    </div></section>
+<section class="wrap showcase-section"><div class="client-panel"><div><p class="eyebrow">YOUR GAME / 05</p><h2>Bring your<br><span>game space</span><br>together.</h2><p>FN Launcher is built around your Minecraft experience, with launcher tools and a familiar place to manage the way you play.</p><a class="under-link" href="https://github.com/rtxfahim/FN-Launcher" target="_blank" rel="noopener">EXPLORE FN LAUNCHER ↗</a></div><div class="client-image"><img src="assets/clients/first-client.jpg" alt="FN Launcher artwork"><b>FN &nbsp; · &nbsp; MADE FOR PLAY</b></div></div></section>
 
-    <section class="download-section wrap" id="download">
-      <div class="download-box"><div><div class="kicker">READY WHEN YOU ARE / 03</div><h2>Start your<br><span>next chapter.</span></h2><p id="download-info">Get the latest public FN Launcher Android APK from the official release page.</p></div><div class="download-action"><div class="download-version" id="download-version">LATEST OFFICIAL APK</div><a class="button primary large" id="download-button" href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">Get FN Launcher <span>↗</span></a><small>Downloads are provided through GitHub Releases.</small></div></div>
-    </section>
+<section class="team grid-bg" id="team"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">THE PEOPLE BEHIND IT / 06</p><h2>Built with a<br><span>clear purpose.</span></h2></div><p>FN Launcher is a Fahim Nodes project, shaped by the people behind its development and direction.</p></div>
+<div class="team-grid"><article><img src="assets/team/rtx-fahim.jpg" alt="RTX FAHIM"><div><p class="eyebrow">DEVELOPER · OWNER</p><h3>RTX FAHIM</h3><p>Development and project direction.</p><a href="https://me.fahimnodes.top" target="_blank" rel="noopener">VISIT PROFILE ↗</a></div></article><article><img src="assets/team/derx-sifat.png" alt="DERX SIFAT project artwork"><div><p class="eyebrow">IDEA · CO-OWNER</p><h3>DERX SIFAT</h3><p>Ideas and project direction.</p><a href="https://sifat.fahimnodes.top" target="_blank" rel="noopener">VISIT PROFILE ↗</a></div></article></div></div></section>
 
-    <section class="faq wrap" id="faq"><div class="kicker">GOOD TO KNOW / 04</div><h2>A few quick<br><span>answers.</span></h2><div class="faq-list">
-      <details><summary>Where do I download FN Launcher?<span>+</span></summary><p>Use the download button on this page. It links to the latest public release in the official FN-Launcher GitHub repository.</p></details>
-      <details><summary>How do I know what changed?<span>+</span></summary><p>When a new GitHub Release is published, its version and release notes appear automatically in the Releases section above.</p></details>
-      <details><summary>Is this the official FN Launcher website?<span>+</span></summary><p>Yes. This website is for FN Launcher by Fahim Nodes. The APK links point to the project's official GitHub Releases page.</p></details>
-    </div></section>
-  </main>
+<section class="wrap download-section" id="download"><div class="download-box"><div><p class="eyebrow">GET FN LAUNCHER / 07</p><h2>Install it.<br><span>Make it yours.</span></h2><p>Download the latest public Android APK from the official FN Launcher release page.</p></div><div class="download-action"><small id="download-version">LATEST OFFICIAL RELEASE</small><a class="button primary" id="download-button" href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">DOWNLOAD FN LAUNCHER ↗</a><small>APK files and release notes are hosted on GitHub.</small></div></div><div class="asset-links" id="download-assets"><a href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">VIEW ALL RELEASES ↗</a></div></section>
 
-  <footer class="footer"><div class="wrap footer-main"><a class="brand" href="#"><span class="brand-mark">FN</span><span>FN <b>LAUNCHER</b><small>BY FAHIM NODES</small></span></a><div class="footer-note">Your worlds. Your setup.<br>Your way forward.</div><div class="footer-links"><a href="https://fahimnodes.top" target="_blank" rel="noopener">FAHIM NODES ↗</a><a href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">DISCORD ↗</a><a href="https://github.com/rtxfahim/FN-Launcher" target="_blank" rel="noopener">GITHUB ↗</a></div></div><div class="wrap footer-bottom"><span>© <span id="year"></span> FAHIM NODES. FN LAUNCHER.</span><span>MADE WITH PURPOSE, BUILT FOR PLAY.</span></div><div class="wrap credits">Developer / Owner: <a href="https://me.fahimnodes.top" target="_blank" rel="noopener">RTX FAHIM</a> &nbsp;·&nbsp; Idea / Co-owner: <a href="https://sifat.fahimnodes.top" target="_blank" rel="noopener">DERX SIFAT</a></div></footer>
-</body>
-</html>
+<section class="wrap trust"><article><b>◉</b><h3>Official releases</h3><p>Download from the project's official GitHub release page.</p></article><article><b>▤</b><h3>Release notes</h3><p>Check what changed before choosing a new version.</p></article><article><b>↻</b><h3>Updates over time</h3><p>This page displays the latest published release automatically.</p></article></section>
+
+<section class="wrap faq section" id="faq"><div class="section-heading"><div><p class="eyebrow">GOOD TO KNOW / 08</p><h2>Quick <span>answers.</span></h2></div><p>Useful details before installing or updating the launcher.</p></div><div class="faq-list">
+<details><summary>Where can I download FN Launcher?<span>+</span></summary><p>Use the Download button on this page. It links to the newest public Android APK attached to the official GitHub Release. You can also open the full releases page.</p></details>
+<details><summary>How does the website get the latest version?<span>+</span></summary><p>The page reads the latest public release information from GitHub. When a new release is published, its version, notes and APK links update here automatically.</p></details>
+<details><summary>Do I need to download the APK from another website?<span>+</span></summary><p>No. The download links on this page point to APK files attached to the official FN Launcher GitHub Releases.</p></details>
+<details><summary>Will an app update install automatically?<span>+</span></summary><p>Android uses its normal APK installation confirmation. Make sure an update is signed with the same trusted signing key as the installed app.</p></details>
+</div></section>
+</main>
+<footer class="footer"><div class="wrap footer-grid"><div><a class="footer-logo" href="#"><img src="assets/brand/fn-launcher-full.png" alt="FN Launcher"></a><p>Minecraft: Java Edition on Android — your instances, accounts, visuals and launcher tools in one place.</p><a class="powered" href="https://fahimnodes.top" target="_blank" rel="noopener">POWERED BY FAHIM NODES ↗</a></div><div><h4>THE LAUNCHER</h4><a href="#features">Features</a><a href="#gallery">Gallery</a><a href="#updates">What's new</a><a href="#team">The team</a></div><div><h4>GET IT</h4><a href="#download">Download</a><a href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">All releases</a><a href="#faq">FAQ</a></div><div><h4>PROJECT</h4><a href="https://github.com/rtxfahim/FN-Launcher" target="_blank" rel="noopener">GitHub</a><a href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">Discord</a><a href="https://fahimnodes.top" target="_blank" rel="noopener">Fahim Nodes</a></div></div><div class="wrap footer-bottom"><span>© <span id="year"></span> FAHIM NODES · FN LAUNCHER</span><span>MADE FOR YOUR NEXT WORLD.</span></div><div class="wrap credits">Developer / Owner: <a href="https://me.fahimnodes.top" target="_blank" rel="noopener">RTX FAHIM</a> · Idea / Co-owner: <a href="https://sifat.fahimnodes.top" target="_blank" rel="noopener">DERX SIFAT</a></div></footer>
+</body></html>
