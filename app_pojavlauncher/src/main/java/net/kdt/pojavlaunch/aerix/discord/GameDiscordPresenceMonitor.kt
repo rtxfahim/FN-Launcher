@@ -66,13 +66,15 @@ internal data class LiveGameActivityState(
     val worldShareAddress: String? = null,
     val dimension: String? = null,
     val loadingPercent: Int? = null,
-    val isRecording: Boolean = false
+    val isRecording: Boolean = false,
+    val clientUiPage: String? = null
 ) {
     fun activityLine(serverNames: Map<String, String> = emptyMap()): String {
+        clientUiPage?.takeIf { it.isNotBlank() }?.let { return it }
         val resolvedServer = displayServerName(serverNames)
         return when (stage) {
             GameActivityStage.LAUNCHING -> "Launching game"
-            GameActivityStage.MAIN_MENU -> "In Main Menu"
+            GameActivityStage.MAIN_MENU -> "Main Menu"
             GameActivityStage.LOADING_WORLD -> loadingPercent?.let { "Loading world ($it%)" } ?: "Loading world"
             GameActivityStage.IN_WORLD -> {
                 val base = worldName?.takeIf { it.isNotBlank() }?.let { "Singleplayer: $it" } ?: "Playing Singleplayer"
@@ -127,6 +129,7 @@ internal object GameDiscordPresenceMonitor {
     private var discardPartialLine: Boolean = false
     private var tracker = LogActivityTracker()
     private var lastEmittedSignature: String? = null
+    private var clientUiPageOverride: String? = null
     private var running = false
     private var paused = false
 
@@ -213,9 +216,13 @@ internal object GameDiscordPresenceMonitor {
             activeMeta = meta
             serverNamesCache = dir?.let { readServerListNames(it) } ?: emptyMap()
             lastServersDatModified = dir?.let { File(it, "servers.dat").lastModified() } ?: -1L
-            logOffset = 0L
+            // latest.log survives a force-close. Begin at its current end so a new launch cannot
+            // replay an old "Connecting to ..." line and resurrect the previous server in Discord.
+            val existingLog = dir?.let { File(it, "logs/latest.log") }
+            logOffset = existingLog?.takeIf { it.isFile }?.length() ?: 0L
             logPartial = ""
             discardPartialLine = false
+            clientUiPageOverride = null
             tracker = LogActivityTracker(serverNamesCache)
             if (!launchServer.isNullOrBlank()) {
                 tracker.seedLaunchServer(launchServer)
@@ -264,7 +271,23 @@ internal object GameDiscordPresenceMonitor {
     }
 
     fun currentStateSnapshot(): LiveGameActivityState = synchronized(lock) {
-        tracker.snapshot(RecordingState.isActive())
+        tracker.snapshot(RecordingState.isActive()).copy(clientUiPage = clientUiPageOverride)
+    }
+
+    fun setClientUiPage(context: Context, page: String?) {
+        val normalized = page?.trim()?.takeIf { it.isNotEmpty() }?.take(64)
+        val update = synchronized(lock) {
+            if (!running || clientUiPageOverride == normalized) return
+            val meta = activeMeta ?: return
+            val app = appContext ?: context.applicationContext
+            clientUiPageOverride = normalized
+            Triple(
+                app,
+                meta,
+                tracker.snapshot(RecordingState.isActive()).copy(clientUiPage = normalized)
+            )
+        }
+        AerixDiscordPresence.sendInGameActivityUpdate(update.first, update.second, update.third)
     }
 
     private fun pollOnce() {
@@ -301,7 +324,7 @@ internal object GameDiscordPresenceMonitor {
         synchronized(lock) {
             if (!running || paused) return
             tracker.tick(System.currentTimeMillis())
-            state = tracker.snapshot(RecordingState.isActive())
+            state = tracker.snapshot(RecordingState.isActive()).copy(clientUiPage = clientUiPageOverride)
             val sig = listOf(
                 state.stage.name,
                 state.serverAddress.orEmpty(),
@@ -311,7 +334,8 @@ internal object GameDiscordPresenceMonitor {
                 state.worldShareAddress.orEmpty(),
                 state.dimension.orEmpty(),
                 state.loadingPercent?.toString().orEmpty(),
-                state.isRecording.toString()
+                state.isRecording.toString(),
+                state.clientUiPage.orEmpty()
             ).joinToString("|")
             shouldEmit = sig != lastEmittedSignature
             if (shouldEmit) {
