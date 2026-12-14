@@ -245,8 +245,14 @@ private fun DiscordRichPresenceLivePreview(
                             }
                     ) {
                         Image(
-                            painter = painterResource(R.drawable.fn_app_logo),
-                            contentDescription = "FN LAUNCHER Cover Art",
+                            painter = painterResource(
+                                if (usingGameApp) R.drawable.fn_first_client else R.drawable.fn_app_logo
+                            ),
+                            contentDescription = if (usingGameApp) {
+                                "First Client Cover Art"
+                            } else {
+                                "FN LAUNCHER Cover Art"
+                            },
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(62.dp)
