@@ -156,7 +156,7 @@ private fun DiscordRichPresenceLivePreview(
     val usingGameApp = previewInGame
 
     val cardHeader = if (usingGameApp) "Playing a game" else "Playing FN LAUNCHER"
-    val titleLine = if (usingGameApp) "Minecraft" else "FN LAUNCHER"
+    val titleLine = if (usingGameApp) "Minecraft in FN LAUNCHER" else "FN LAUNCHER"
     val detailsLine = if (usingGameApp) "Playing on RXT SMP · Fabric 1.21.1 · via FN LAUNCHER" else "Browsing the dashboard"
     val stateLine = if (usingGameApp) "pay.rxtsmp.top · Fabric 1.21.1 · 48 mods (2 of 4)" else null
 
@@ -245,14 +245,8 @@ private fun DiscordRichPresenceLivePreview(
                             }
                     ) {
                         Image(
-                            painter = painterResource(
-                                if (usingGameApp) R.drawable.fn_first_client else R.drawable.fn_app_logo
-                            ),
-                            contentDescription = if (usingGameApp) {
-                                "First Client Cover Art"
-                            } else {
-                                "FN LAUNCHER Cover Art"
-                            },
+                            painter = painterResource(R.drawable.fn_app_logo),
+                            contentDescription = "FN LAUNCHER Cover Art",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(62.dp)
