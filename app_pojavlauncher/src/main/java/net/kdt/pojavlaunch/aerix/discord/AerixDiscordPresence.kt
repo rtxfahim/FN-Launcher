@@ -1470,16 +1470,20 @@ object AerixDiscordPresence {
         // Discord's base Minecraft catalog identity keeps the voice/activity label simply
         // "Minecraft". The activity card name below remains client-specific.
         val usingGamePresence = inGameMode || isGamePresenceApp(connectedAppId)
+        // Snapshot mutable cross-process properties before deriving the card title; Kotlin cannot
+        // smart-cast a mutable object property that may be changed by a concurrent broadcast.
+        val selectedModpackName = activeModpackName
+        val selectedModpackIconUrl = activeModpackIconUrl
         val usingFastClient =
-            activeModpackName?.equals("Fast Client", ignoreCase = true) == true ||
-                activeModpackIconUrl == FAST_CLIENT_LOGO_URL
+            selectedModpackName?.equals("Fast Client", ignoreCase = true) == true ||
+                selectedModpackIconUrl == FAST_CLIENT_LOGO_URL
         val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL
         val gameCardName = when {
             usingFastClient -> "Fast Client"
-            activeModpackName.isNullOrBlank() ||
-                activeModpackName.equals("FN Client", ignoreCase = true) ->
+            selectedModpackName.isNullOrBlank() ||
+                selectedModpackName.equals("FN Client", ignoreCase = true) ->
                 "Minecraft in FN LAUNCHER"
-            else -> activeModpackName.take(64)
+            else -> selectedModpackName.take(64)
         }
         val cardName = if (usingGamePresence) gameCardName else "FN LAUNCHER"
         val clickable = AerixPreferences.discordClickableLinks
