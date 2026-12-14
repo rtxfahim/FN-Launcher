@@ -139,7 +139,8 @@ check("aerixPackId" in pathlib.Path(
 screen = SCREEN.read_text()
 check("AerixModpackInstaller.install(context, pack, selected)" in screen,
       "the button must install the build the version picker has selected")
-check("load(force = true)" in screen, "a failed catalogue read must offer a retry")
+check('onClearError = { importError = null }' in screen and 'TextButton(onClick = onClearError) { Text("Dismiss") }' in screen,
+      "a failed local archive inspection must let the player dismiss the import error")
 check("sizeBytes" in screen, "the screen reports the download size when the catalogue has one")
 check("ModpackPage" in screen, "tapping a pack folder must open the pack's own page")
 check("VersionRow" in screen, "the pack page must list its builds as a choice")
