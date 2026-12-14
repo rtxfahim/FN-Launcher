@@ -354,7 +354,13 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 if(androidCompat) {
                     // AndroidX keeps SystemUI visible for some reason after IME session
                     view.postDelayed(() -> {
-                        view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN);
+                        if (setFullscreen()) {
+                            view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                    | View.SYSTEM_UI_FLAG_FULLSCREEN);
+                        } else {
+                            view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+                        }
                     }, 150);
                 }
                 return insets;
