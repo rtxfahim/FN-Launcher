@@ -65,6 +65,9 @@ jobs:
       - name: Run Microsoft cape preview smoke
         run: python3 tests/microsoft_cape_preview_smoke.py
 
+      - name: Run launcher update and links smoke
+        run: python3 tests/launcher_update_and_links_smoke.py
+
       - name: Build Debug .apk (Full)
         run: |
           # Build the launcher. A failure repeats the compiler's own lines as annotations, because
