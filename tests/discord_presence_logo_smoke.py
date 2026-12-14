@@ -15,7 +15,7 @@ activity_start = source.index("private fun sendActivity()")
 activity_end = source.index("\n    private fun send(frame:", activity_start)
 activity = source[activity_start:activity_end]
 assert 'val cardName = if (usingGamePresence) gameCardName else "FN LAUNCHER"' in activity
-assert 'usingFastClient -> "Fast Client"' in activity
+assert 'val gameCardName = if (usingFastClient) "Fast Client" else "Minecraft"' in activity
 assert 'else -> "Minecraft"' in activity
 assert '"Minecraft in FN LAUNCHER"' not in activity
 assert 'val usingFastClient =' in activity
