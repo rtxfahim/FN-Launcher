@@ -258,7 +258,7 @@ fun ModpackBrowserScreen(
                         if (wideBrand) {
                             Column {
                                 Text(
-                                    text = "Aerix",
+                                    text = "FN LAUNCHER",
                                     color = AerixSurface.textPrimary,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.ExtraBold
