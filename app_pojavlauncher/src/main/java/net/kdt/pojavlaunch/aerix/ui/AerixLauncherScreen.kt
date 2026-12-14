@@ -313,6 +313,9 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
       }
     }
     }
+    // Check stable releases while the launcher is visible and offer unseen versions automatically.
+    net.kdt.pojavlaunch.aerix.ui.screens.LauncherUpdateNoticeHost(activity)
+
 }
 
 /**
