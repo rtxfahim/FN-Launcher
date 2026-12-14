@@ -2,7 +2,7 @@ const OWNER='rtxfahim';
 const REPO='FN-Launcher';
 const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/releases?per_page=30';
 const RELEASES='https://github.com/'+OWNER+'/'+REPO+'/releases';
-const PREVIEW_URL='https://github.com/rtxfahim/FN-Launcher/releases/download/debug-latest/FN-LAUNCHER-Nightly.apk';
+const LATEST_RELEASE=RELEASES+'/latest';
 const $=id=>document.getElementById(id);
 $('year').textContent=new Date().getFullYear();
 
@@ -52,7 +52,7 @@ function recommendation(apks){
 function setDirectDownload(anchor,asset){
  const url=asset&&asset.browser_download_url;
  if(!url||!/^https:\/\/github\.com\/rtxfahim\/FN-Launcher\/releases\/download\//i.test(url)){
-  anchor.href=PREVIEW_URL;anchor.setAttribute('download','');anchor.removeAttribute('target');return;
+  anchor.href=LATEST_RELEASE;anchor.removeAttribute('download');anchor.target='_blank';anchor.rel='noopener';return;
  }
  anchor.href=url;
  anchor.setAttribute('download','');
@@ -108,13 +108,21 @@ function updateProjectStats(releases){
 }
 function keepFallbackDownload(message){
  $('download-status').textContent=message;
- $('download-version').textContent='AVAILABLE PREVIEW · NIGHTLY';
- $('download-hint').textContent='This is a separate testing package (file.fnlaunchr.top.debug). It does not replace the stable app. Android will show its installer confirmation.';
- $('hero-release-state').textContent='Only the Nightly preview is currently published. Stable architecture builds will appear here when released.';
- $('hero-download').href=PREVIEW_URL;
- $('hero-download').setAttribute('download','');
- $('download-button').href=PREVIEW_URL;
- $('download-button').setAttribute('download','');
+ $('download-version').textContent='OFFICIAL STABLE RELEASE';
+ $('download-hint').textContent='Open the official GitHub release page, choose the stable APK, then open the downloaded file and tap Install.';
+ $('hero-release-state').textContent='The official stable release page is ready. Nightly testing builds are never used as the public download fallback.';
+ $('hero-size').textContent='OFFICIAL RELEASE';
+ $('download-size').textContent='OFFICIAL RELEASE';
+ $('hero-download').href=LATEST_RELEASE;
+ $('download-button').href=LATEST_RELEASE;
+ $('hero-download').removeAttribute('download');
+ $('download-button').removeAttribute('download');
+ $('hero-download').target='_blank';
+ $('download-button').target='_blank';
+ $('hero-download').rel='noopener';
+ $('download-button').rel='noopener';
+ $('hero-download').querySelector('[data-download-label]').textContent='GET DOWNLOAD LAUNCHER';
+ $('download-button').querySelector('[data-download-label]').textContent='GET DOWNLOAD LAUNCHER';
 }
 async function loadReleases(){
  try{
@@ -123,21 +131,23 @@ async function loadReleases(){
   const data=await response.json();
   const releases=(Array.isArray(data)?data:[]).filter(release=>!release.draft);
   updateProjectStats(releases);
-  if(!releases.length){keepFallbackDownload('No release is currently listed by GitHub. The download link remains available if the preview asset is published.');return;}
+  if(!releases.length){keepFallbackDownload('No official stable release could be read right now. Use the official GitHub releases page to view published versions.');return;}
   const ordered=releases.slice().sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0));
   const stable=ordered.filter(isStableRelease);
-  const release=stable[0]||ordered[0];
+  const release=stable[0];
+  if(!release){keepFallbackDownload('No official stable release is currently available. Nightly/test builds are intentionally excluded from public downloads.');return;}
   const apks=deduplicateApks(release.assets||[]);
   const version=release.tag_name||release.name||'Latest build';
-  const preview=Boolean(release.prerelease);
-  if(!apks.length){keepFallbackDownload('The newest release has no APK attached yet. The Nightly preview remains available below.');return;}
+  const preview=false;
+  if(!apks.length){keepFallbackDownload('The latest stable release has no APK asset attached. Open the official release page for details.');return;}
   const recommended=renderOptions(apks,release);
   const direct=preview?'AVAILABLE PREVIEW · ':'LATEST STABLE · ';
   $('download-version').textContent=direct+version.toUpperCase();
   $('hero-version').textContent='FN LAUNCHER · '+(preview?'NIGHTLY PREVIEW':version.toUpperCase());
   $('hero-size').textContent=sizeText(recommended.size);
   $('hero-download').querySelector('[data-download-label]').textContent=preview?'DOWNLOAD PREVIEW APK':'DOWNLOAD RECOMMENDED APK';
-  $('download-button').textContent=preview?'DOWNLOAD PREVIEW APK ↓':'DOWNLOAD RECOMMENDED APK ↓';
+  $('download-button').querySelector('[data-download-label]').textContent='GET DOWNLOAD LAUNCHER';
+  $('download-size').textContent=sizeText(recommended.size);
   setDirectDownload($('hero-download'),recommended);
   setDirectDownload($('download-button'),recommended);
   if(preview){
@@ -146,11 +156,11 @@ async function loadReleases(){
    $('hero-release-state').textContent='Preview build available now · stable release will take priority when published.';
   }else{
    $('download-status').textContent='Stable release '+version+' is available. The recommended compatible APK is highlighted below.';
-   $('download-hint').textContent='The APK downloads directly from this page. Android will ask you to confirm installation.';
+   $('download-hint').textContent='APK size: '+sizeText(recommended.size)+'. After download, open the APK file and tap Install in Android.';
    $('hero-release-state').textContent='Stable release available · recommended build selected automatically.';
   }
  }catch(error){
-  keepFallbackDownload('Could not refresh the release list right now. The direct Nightly preview download is still available below.');
+  keepFallbackDownload('Could not refresh GitHub release details. Open the official stable releases page; no Nightly test APK will be downloaded.');
   console.error('FN Launcher release lookup failed:',error);
  }
 }
