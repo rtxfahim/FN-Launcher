@@ -31,7 +31,8 @@ assert "internal const val GAME_EXIT_GRACE_MS = 5 * 60_000L + 30_000L" in presen
 # 2. A game Activity going to the background is NOT a game exit. It keeps owner=game
 #    and clears any stale elapsed-exit marker, so a long Discord session cannot clear it.
 on_game_stopped = block_of(presence, "fun onGameStopped(context: Context?)")
-assert "GameDiscordPresenceMonitor.pause()" in on_game_stopped
+assert "GameDiscordPresenceMonitor.pause()" not in on_game_stopped
+assert "GameDiscordPresenceMonitor.stop()" not in on_game_stopped
 assert 'disk.owner == "game"' in on_game_stopped
 assert "disk.copy(exitedAtElapsedMs = 0L)" in on_game_stopped
 assert "onGameStoppedInternal" not in on_game_stopped
