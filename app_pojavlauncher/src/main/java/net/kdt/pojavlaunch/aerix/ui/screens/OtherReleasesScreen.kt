@@ -62,9 +62,19 @@ fun FahimNodesServicesScreen(
                         onClick = { PojavNavigator.openUrl(activity, "https://hub.fahimnodes.top") },
                         colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF241306))
                     ) { Text("Visit FahimNodes Hub") }
+                    Button(
+                        onClick = { PojavNavigator.openWebsite(activity) },
+                        colors = ButtonDefaults.buttonColors(containerColor = AerixSurface.panelRaised, contentColor = AerixSurface.textPrimary)
+                    ) { Text("FN LAUNCHER Website") }
                 }
             }
         }
+
+        LauncherUpdateCheckButton(
+            activity = activity,
+            modifier = Modifier.fillMaxWidth(),
+            label = "Check FN LAUNCHER Updates"
+        )
 
         InfoCard(
             title = "FahimNodes services",
@@ -72,7 +82,11 @@ fun FahimNodesServicesScreen(
         )
         InfoCard(
             title = "What FN LAUNCHER is",
-            body = "FN LAUNCHER is a FahimNodes-branded and customized Android launcher for Minecraft: Java Edition. It adapts the open-source PojavLauncher / MojoLauncher game-launching foundation and adds the FN interface, account screens, client tools and FahimNodes branding. It is not a new Minecraft game engine."
+            body = "FN LAUNCHER is a FahimNodes-branded Android launcher for Minecraft: Java Edition. It adapts the open-source PojavLauncher / MojoLauncher game-launching foundation and adds the FN interface, account screens, client tools and FahimNodes branding. It is not a new Minecraft game engine."
+        )
+        InfoCard(
+            title = "FN LAUNCHER features",
+            body = "• Minecraft Java Edition profile and instance management, including supported vanilla and modded loaders.\n\n• Microsoft, offline and supported external-auth account options, with skin and cape management.\n\n• Fast Client integration, modpack and content discovery, and supported game file tools.\n\n• Eleven renderer options, device/graphics settings and configurable in-game controls.\n\n• Eleven animated control themes, 25 wallpapers, six HD video clips and local music playlists.\n\n• Discord Rich Presence with Minecraft / Fast Client activity, FN LAUNCHER attribution and clickable website / Discord links.\n\n• In-app stable release checks and verified APK downloads."
         )
         InfoCard(
             title = "What you can do in the launcher",
@@ -92,6 +106,11 @@ fun FahimNodesServicesScreen(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF241306))
             ) { Text("FahimNodes Hub") }
+            Button(
+                onClick = { PojavNavigator.openWebsite(activity) },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = AerixSurface.panelRaised, contentColor = AerixSurface.textPrimary)
+            ) { Text("FN LAUNCHER Website") }
             Button(
                 onClick = { PojavNavigator.openUrl(activity, "https://dc.gg/Fahimnodes") },
                 modifier = Modifier.fillMaxWidth(),
