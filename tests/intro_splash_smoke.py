@@ -20,7 +20,9 @@ assert "overridePendingTransition(0, 0)" in test_storage
 launcher = (JAVA / "LauncherActivity.java").read_text()
 assert "EXTRA_PLAY_INTRO" in launcher
 assert "shouldPlayIntroOnLaunch" in launcher
-assert "launchedFromAppIcon" in launcher, "Opening the app icon must play the FN intro"
+assert "isLauncherIconLaunch(intent)" in launcher, "Opening the app icon must play the FN intro"
+assert "Intent.ACTION_MAIN.equals(intent.getAction())" in launcher
+assert "intent.hasCategory(Intent.CATEGORY_LAUNCHER)" in launcher
 assert "AerixIntroController" in launcher
 assert "mIntroController.onPause()" in launcher and "mIntroController.onDestroy()" in launcher
 
