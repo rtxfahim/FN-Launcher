@@ -73,7 +73,7 @@ object AerixDiscordPresence {
     private const val MAX_ASSET_URL_LEN = 256
 
     /** Official clickable destinations & artwork for Aerix Rich Presence cards. */
-    const val FAHIMNODES_WEBSITE_URL = "https://hub.fahimnodes.top"
+    const val FAHIMNODES_WEBSITE_URL = "https://launcher.fahimnodes.top"
     const val FAHIMNODES_DISCORD_URL = "https://dc.gg/Fahimnodes"
     const val FN_LOGO_URL =
         "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/All-fn-logo.png"
@@ -1572,11 +1572,13 @@ object AerixDiscordPresence {
                 "https://mcsrvstat.us/server/$it"
             }
             val packUrl = activeModpackPageUrl?.takeIf { isValidHttpAssetUrl(it) }
-            activity.put("details_url", packUrl ?: FAHIMNODES_WEBSITE_URL)
+            activity.put("details_url", FAHIMNODES_WEBSITE_URL)
             activity.put("state_url", FAHIMNODES_DISCORD_URL)
-            assets.put("large_url", serverPageUrl ?: packUrl ?: FAHIMNODES_WEBSITE_URL)
+            // The FN Launcher artwork always opens the new launcher website. A server favicon
+            // keeps its server-status link, while the FN badge remains linked to the launcher.
+            assets.put("large_url", serverPageUrl ?: FAHIMNODES_WEBSITE_URL)
             if (validServerIcon != null || usingGamePresence) {
-                assets.put("small_url", packUrl ?: FAHIMNODES_DISCORD_URL)
+                assets.put("small_url", FAHIMNODES_WEBSITE_URL)
             }
             if (supportsExtendedFields) {
                 val buttons = JSONArray()
