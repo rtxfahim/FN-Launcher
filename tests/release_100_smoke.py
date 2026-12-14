@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FN LAUNCHER 1.0.1 package, updater and release workflow smoke test."""
+"""FN LAUNCHER 1.0.6 package, updater and release workflow smoke test."""
 from pathlib import Path
 import sys
 import re
@@ -26,15 +26,15 @@ check("/rtxfahim/FN-Launcher/releases/download/" in policy, "updater must trust 
 check("api.github.com/repos/rtxfahim/FN-Launcher/releases/latest" in updater,
       "updater must read the FN LAUNCHER repository")
 check("file.fnlaunchr.top" in updater, "updater must validate the new package ID")
-check("# RELEASE_MARK=1.0.1" in workflow, "release marker must be 1.0.1")
+check("# RELEASE_MARK=1.0.6" in workflow, "release marker must be 1.0.6")
 check('"fahimnodes-branding"' in workflow, "release workflow must trigger on the current branch")
 check("assembleFullRelease" in workflow and "assembleNoruntimeRelease" in workflow,
       "release workflow must create full-runtime and no-runtime editions")
 check("app-release-full" in workflow and "FN-LAUNCHER-*.apk" in workflow,
       "full release APKs must be uploaded as artifacts")
-check((ROOT / "docs/releases/v1.0.1.md").is_file(), "v1.0.1 release notes must exist")
+check((ROOT / "docs/releases/v1.0.6.md").is_file(), "v1.0.6 release notes must exist")
 if errors:
-    print("FN LAUNCHER 1.0.1 smoke test: FAILED")
+    print("FN LAUNCHER 1.0.6 smoke test: FAILED")
     for error in errors: print(" -", error)
     sys.exit(1)
-print("FN LAUNCHER 1.0.1: identity, updater and release workflow aligned")
+print("FN LAUNCHER 1.0.6: identity, updater and release workflow aligned")
