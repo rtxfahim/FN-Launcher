@@ -27,7 +27,7 @@ def block_of(source: str, signature: str) -> str:
 
 
 # Any in-game client, including Fast Client/modpacks, uses Discord's Minecraft game identity.
-assert "OFFICIAL_MINECRAFT_APPLICATION_ID = 1402418491272986635L" in presence
+assert "OFFICIAL_MINECRAFT_APPLICATION_ID = 1410791091501928458L" in presence
 resolver = block_of(presence, "private fun resolveDesiredAppId(): Long?")
 assert "OFFICIAL_MINECRAFT_APPLICATION_ID" in resolver
 assert "activeModpackName" not in resolver
