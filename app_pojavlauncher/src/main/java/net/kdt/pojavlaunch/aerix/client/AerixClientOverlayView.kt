@@ -235,6 +235,7 @@ class AerixClientOverlayView @JvmOverloads constructor(
         if (instance == null || !instance.isAerixClient) {
             visibility = GONE
             AerixClientInputBridge.clientSessionActive = false
+            syncDiscordClientPage()
             return
         }
         activeClientInstance = instance
@@ -251,9 +252,42 @@ class AerixClientOverlayView @JvmOverloads constructor(
         installComposeContent()
         visibility = VISIBLE
         syncGyroRegistration()
+        syncDiscordClientPage()
     }
 
     fun isClientActive(): Boolean = visibility == VISIBLE
+
+    private fun syncDiscordClientPage() {
+        val page = when {
+            visibility != VISIBLE -> null
+            bootOverlayVisible -> "Main Menu"
+            activeModal == InGameClientModal.MODULES -> when (menuSubPage) {
+                ClientMenuSubPage.GRID -> "Main Menu"
+                ClientMenuSubPage.GAME_OPTIONS,
+                ClientMenuSubPage.PERFORMANCE -> "Settings"
+                ClientMenuSubPage.CAPES -> "Capes"
+                ClientMenuSubPage.CROSSHAIRS -> "Crosshairs"
+                ClientMenuSubPage.HUD_EDITOR -> "HUD Editor"
+                ClientMenuSubPage.UTILITY -> "Utilities"
+                ClientMenuSubPage.INFORMATION -> "Information"
+                ClientMenuSubPage.WAYPOINTS -> "Waypoints"
+                ClientMenuSubPage.VISUALS -> "Visual Settings"
+                ClientMenuSubPage.CHAT_SHORTCUTS -> "Chat Settings"
+                ClientMenuSubPage.AIM -> "Aim Settings"
+                ClientMenuSubPage.PACKS -> "Resource Packs"
+                ClientMenuSubPage.KEY_PROFILES -> "Key Profiles"
+                ClientMenuSubPage.TRANSFER -> "Settings"
+                ClientMenuSubPage.GALLERY -> "Gallery"
+                ClientMenuSubPage.WORLD_SHARING -> "World Sharing"
+                ClientMenuSubPage.SOCIALS -> "Socials"
+                ClientMenuSubPage.MUSIC -> "Music"
+            }
+            activeModal == InGameClientModal.HUD_EDITOR -> "HUD Editor"
+            activeModal == InGameClientModal.OLED_AFK -> "OLED AFK"
+            else -> null
+        }
+        net.kdt.pojavlaunch.aerix.discord.AerixDiscordPresence.setInGameUiPage(context, page)
+    }
 
     fun openClientMenu() {
         if (visibility != VISIBLE) return
@@ -262,6 +296,7 @@ class AerixClientOverlayView @JvmOverloads constructor(
         AerixOverlayInput.noteOpened()
         activeModal = InGameClientModal.MODULES
         syncModalFocusState(true)
+        syncDiscordClientPage()
     }
 
     fun onImeInsetsChanged(bottomPx: Int) {
@@ -343,12 +378,14 @@ class AerixClientOverlayView @JvmOverloads constructor(
         ClientLiveOptionsBridge.activeGameDir = null
         AerixClientInputBridge.clientSessionActive = false
         unregisterGyro()
+        syncDiscordClientPage()
     }
 
     fun handleBackPress(): Boolean {
         if (visibility != VISIBLE) return false
         if (activeModal == InGameClientModal.MODULES && menuSubPage != ClientMenuSubPage.GRID) {
             menuSubPage = ClientMenuSubPage.GRID
+            syncDiscordClientPage()
             return true
         }
         if (activeModal != InGameClientModal.NONE) {
@@ -361,6 +398,7 @@ class AerixClientOverlayView @JvmOverloads constructor(
             }
             activeModal = InGameClientModal.NONE
             syncModalFocusState(false)
+            syncDiscordClientPage()
             return true
         }
         return false
@@ -445,7 +483,10 @@ class AerixClientOverlayView @JvmOverloads constructor(
                     isGrabbing = isGrabbingState,
                     modal = activeModal,
                     subPage = menuSubPage,
-                    onChangeSubPage = { menuSubPage = it },
+                    onChangeSubPage = {
+                        menuSubPage = it
+                        syncDiscordClientPage()
+                    },
                     onChangeModal = { next ->
                         if (activeModal == InGameClientModal.OLED_AFK && next != InGameClientModal.OLED_AFK) {
                             AerixClientInputBridge.setRightClickHold(false)
@@ -463,6 +504,7 @@ class AerixClientOverlayView @JvmOverloads constructor(
                             syncModalFocusState(isOpen)
                         }
                         syncGyroRegistration()
+                        syncDiscordClientPage()
                     },
                     onSyncOptionsTxt = {
                         activeClientInstance?.let { inst ->
