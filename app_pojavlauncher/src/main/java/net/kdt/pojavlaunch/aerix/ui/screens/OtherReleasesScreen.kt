@@ -57,16 +57,11 @@ fun FahimNodesServicesScreen(
                     "FahimNodes provides hosting-related services and builds FN LAUNCHER, an Android launcher for Minecraft: Java Edition.",
                     color = AerixSurface.textSecondary, fontSize = 13.sp
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = { PojavNavigator.openUrl(activity, "https://hub.fahimnodes.top") },
-                        colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF241306))
-                    ) { Text("Visit FahimNodes Hub") }
-                    Button(
-                        onClick = { PojavNavigator.openWebsite(activity) },
-                        colors = ButtonDefaults.buttonColors(containerColor = AerixSurface.panelRaised, contentColor = AerixSurface.textPrimary)
-                    ) { Text("FN LAUNCHER Website") }
-                }
+                Button(
+                    onClick = { PojavNavigator.openUrl(activity, "https://hub.fahimnodes.top") },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF241306))
+                ) { Text("Visit FahimNodes Hub") }
             }
         }
 
