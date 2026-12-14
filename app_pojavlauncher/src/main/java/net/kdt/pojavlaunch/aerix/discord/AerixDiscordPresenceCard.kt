@@ -358,8 +358,8 @@ private fun DiscordRichPresenceLivePreview(
 
         Text(
             text = if (usingGameApp) {
-                "Tip: In Official Minecraft mode, friends tapping the game card open Minecraft's native " +
-                    "Discord Game Profile sheet, while tapping the text/buttons opens FN LAUNCHER's website & Discord."
+                "Tip: Tapping the FN LAUNCHER logo or About button opens launcher.fahimnodes.top. " +
+                    "The Join FahimNodes Discord button opens the Discord invite."
             } else {
                 "Note: Discord shows Rich Presence action buttons to friends and server members viewing your " +
                     "profile (tap any link or button above to test where it opens)."
