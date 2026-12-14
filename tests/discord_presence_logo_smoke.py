@@ -9,7 +9,7 @@ source = (BASE / "AerixDiscordPresence.kt").read_text()
 minecraft_id = re.search(
     r'const val OFFICIAL_MINECRAFT_APPLICATION_ID\s*=\s*(\d+)L', source
 ).group(1)
-assert minecraft_id == "1402418491272986635"
+assert minecraft_id == "1410791091501928458"
 
 activity_start = source.index("private fun sendActivity()")
 activity_end = source.index("\n    private fun send(frame:", activity_start)
