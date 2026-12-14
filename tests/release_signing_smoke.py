@@ -23,9 +23,12 @@ check("signingConfig signingConfigs.aerixRelease" in GRADLE,
 release_block = GRADLE[GRADLE.index("        release {"):]
 release_block = release_block[:release_block.index("\n        }")]
 check("customDebug" not in release_block, "release APK must not use the public Android debug key")
-check("secrets.AERIX_KEYSTORE_P12" in WF and "RUNNER_TEMP" in WF,
+check("secrets.FN_LAUNCHER_KEYSTORE_P12" in WF and "RUNNER_TEMP" in WF,
       "workflow must decode the signing key into the runner temp directory")
-check("AERIX_KEYSTORE_P12 is not set" in WF, "missing signing secret must fail closed")
+check("FN_LAUNCHER_KEYSTORE_P12 is not set" in WF, "missing signing secret must fail closed")
+check("secrets.FN_LAUNCHER_KEYSTORE_PASSWORD" in WF and "secrets.FN_LAUNCHER_KEYSTORE_ALIAS" in WF,
+      "workflow must use FN LAUNCHER password and alias secrets")
+check(":-fnlauncher}" in WF, "workflow must default the new FN LAUNCHER key alias")
 check("aerix_legacy.p12" not in WF and "AERIX_LEGACY" not in WF,
       "retired public signer must never be used in FN LAUNCHER")
 check("LEGACY=true" not in WF and "--next-signer" not in WF,
