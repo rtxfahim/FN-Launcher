@@ -36,18 +36,22 @@ assert 'val cardName = if (usingGamePresence) "Minecraft" else "FN LAUNCHER"' in
 assert '.put("name", cardName)' in presence
 assert '$details · via FN LAUNCHER' in presence
 
-# Without a live server favicon the official Minecraft cover is left to Discord's game catalog.
+# Preserve the existing status display type and client branding in the game card.
 activity = block_of(presence, "private fun sendActivity()")
 assert "val validServerIcon = activeServerIconUrl?.takeIf { inGameMode" in activity
-assert 'assets.put("large_image", validServerIcon)' in activity
-assert 'assets.put("small_image", clientLogoUrl)' in activity
-game_art_branch = activity.split("usingGamePresence -> {", 1)[1].split("            else -> {", 1)[0]
-assert "official cover art" in game_art_branch
-assert 'assets.put("large_image"' not in game_art_branch
-assert 'assets.put("small_text", "via FN LAUNCHER · $stackCaption".take(128))' in game_art_branch
+assert '.put("status_display_type", 2)' in activity
+assert "val usingFastClient =" in activity
+assert 'val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL' in activity
 
-# When a server icon is available, it is the large art and the FN logo remains the small badge.
-server_branch = activity.split("validServerIcon != null -> {", 1)[1].split("            usingGamePresence -> {", 1)[0]
+# Fast Client keeps its own cover and the FN Launcher badge; other clients retain FN art.
+fast_client_branch = activity.split("usingGamePresence && usingFastClient -> {", 1)[1].split("            usingGamePresence -> {", 1)[0]
+assert 'assets.put("large_image", FAST_CLIENT_LOGO_URL)' in fast_client_branch
+assert 'assets.put("small_image", FN_LOGO_URL)' in fast_client_branch
+other_game_branch = activity.split("            usingGamePresence -> {", 1)[1].split("            else -> {", 1)[0]
+assert 'assets.put("large_image", FN_LOGO_URL)' in other_game_branch
+
+# A live server icon remains the cover; the previously selected client logo remains the badge.
+server_branch = activity.split("validServerIcon != null -> {", 1)[1].split("            usingGamePresence && usingFastClient -> {", 1)[0]
 assert 'assets.put("large_image", validServerIcon)' in server_branch
 assert 'assets.put("small_image", clientLogoUrl)' in server_branch
 
