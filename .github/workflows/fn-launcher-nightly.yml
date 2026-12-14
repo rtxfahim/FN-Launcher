@@ -74,6 +74,7 @@ jobs:
           trap 'echo "::error title=Smoke test failed::$BASH_COMMAND"' ERR
           node --check app_pojavlauncher/src/main/assets/skinview/skinview.js
           python3 tests/branding_identity_smoke.py
+          python3 tests/launcher_update_and_links_smoke.py
           python3 tests/data_migration_smoke.py
           python3 tests/discord_presence_logo_smoke.py
           python3 tests/discord_detailed_presence_smoke.py
