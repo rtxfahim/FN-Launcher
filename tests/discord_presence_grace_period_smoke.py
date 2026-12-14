@@ -82,6 +82,6 @@ assert "reconnectAttempts <" not in presence
 
 # 9. Dead Binder cleanup remains present and Rich Presence card documents the grace period.
 assert "isBinderAlive == true" in presence
-assert "staying visible for a few minutes" in card
+assert "Activity stays visible for a few minutes after leaving" in card
 
 print("discord_presence_grace_period_smoke: all checks passed")
