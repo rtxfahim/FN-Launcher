@@ -53,10 +53,10 @@ import java.util.UUID
  *      Launcher website and Discord community, action buttons (`About Aerix` + `Join Discord`),
  *      and live Aerix Social party size `(current of max)`.
  * 2. **Official Minecraft Game Profile Mode** (always used while a game is running):
- *    - Every Minecraft Java client/modpack connects through Discord's verified Minecraft catalog
- *      identity (`1410791091501928458`), so the profile reads `Playing Minecraft` and uses the
- *      official Minecraft artwork. Server favicon art can be shown as the cover, with the
- *      FahimNodes launcher badge and `via FN LAUNCHER` attribution.
+ *    - Every Minecraft Java client/modpack connects through Discord's verified Minecraft Java
+ *      Edition identity (`1410791091501928458`), so Discord identifies the game as Minecraft.
+ *      Existing client artwork (First Client for Fast Client, FN LAUNCHER for other clients)
+ *      and the FN branding badge are preserved; this does not change Discord's online status.
  * 3. **Session ownership & exit cleanup**:
  *    - A game that is merely backgrounded keeps owning Rich Presence indefinitely; opening
  *      Discord or another app never starts an exit timer while the game Activity still exists.
@@ -81,8 +81,10 @@ object AerixDiscordPresence {
     /** Discord's verified Minecraft game identity used for the native Minecraft profile. */
     const val OFFICIAL_MINECRAFT_APPLICATION_ID = 1410791091501928458L
 
-    /** Legacy IDs retained only so older saved sessions can be cleared during upgrade. */
+    /** Original First Client cover art retained for Fast Client game cards. */
     const val FAST_CLIENT_LOGO_URL = "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/First-client.jpg"
+
+    /** Legacy application IDs retained only to clear activity cards left by older builds. */
     const val FAST_CLIENT_APPLICATION_ID = 1580986405880987853L
     const val FN_MINECRAFT_APPLICATION_ID = 1581222128353808449L
 
@@ -1457,6 +1459,8 @@ object AerixDiscordPresence {
         val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL
         val cardName = if (usingGamePresence) "Minecraft" else "FN LAUNCHER"
         val clickable = AerixPreferences.discordClickableLinks
+        // Preserve the previous presentation: game title while playing, detail line in launcher.
+        val statusDisplayType = if (usingGamePresence) 0 else 2
         val effectiveDetails = if (usingGamePresence && !details.contains("FN", ignoreCase = true)) {
             "$details · via FN LAUNCHER"
         } else {
@@ -1473,7 +1477,7 @@ object AerixDiscordPresence {
         val activity = JSONObject()
             .put("name", cardName)
             .put("type", 0) // PLAYING
-            .put("status_display_type", 2) // preserve the previous member-list status display
+            .put("status_display_type", statusDisplayType)
             .put("details", effectiveDetails)
             .put("state", effectiveState)
             .put("timestamps", JSONObject().put("start", startedAt.coerceAtLeast(1L)))
