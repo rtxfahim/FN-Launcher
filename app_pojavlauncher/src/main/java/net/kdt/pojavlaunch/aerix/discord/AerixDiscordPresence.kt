@@ -58,11 +58,11 @@ import java.util.UUID
  *      Aerix's ID `1563812135744839771` if a mobile client rejects external catalog IDs) so
  *      tapping the card on Discord opens Minecraft's native full-screen Game Profile sheet while
  *      displaying `"via FN LAUNCHER"` and the Aerix badge.
- * 3. **Exit cleanup**:
- *    - Keeps launcher (and backgrounded game) Rich Presence alive for a 5-minute grace period
- *      when switching apps so Discord still shows `"In the launcher"` after stepping away for a
- *      few minutes, then sends an explicit clear before disconnecting (without an AlarmManager
- *      cold-boot wakeup). Explicit game exit or swiping from Recents clears immediately.
+ * 3. **Session ownership & exit cleanup**:
+ *    - A game that is merely backgrounded keeps owning Rich Presence indefinitely; opening
+ *      Discord or another app never starts an exit timer while the game Activity still exists.
+ *    - The launcher/game card remains visible for 5½ minutes after the actual task/session exit,
+ *      then sends an explicit clear before disconnecting (without an AlarmManager cold-boot wakeup).
  */
 object AerixDiscordPresence {
 
@@ -374,8 +374,6 @@ object AerixDiscordPresence {
                 val ctx = appContext
                 if (ctx != null &&
                     AerixPreferences.discordPresenceEnabled &&
-                    code != 1000 &&
-                    code != CLOSE_INVALID_CLIENT_ID &&
                     readDiskState(ctx)?.owner != "none"
                 ) {
                     // A transient Discord restart must not permanently remove presence from
@@ -850,8 +848,8 @@ object AerixDiscordPresence {
     }
 
     /**
-     * Invoked when the user explicitly swipes/removes Aerix from Recent Apps so Discord Rich
-     * Presence clears immediately and no delayed wakeup alarm brings the process back later.
+     * Invoked when the user explicitly swipes/removes Aerix from Recent Apps. The final card
+     * remains visible for the configured 5½-minute exit grace, without a delayed wakeup alarm.
      */
     @JvmStatic
     fun onAppSwipedFromRecents(context: Context?, onComplete: (() -> Unit)? = null) {
@@ -1593,7 +1591,17 @@ object AerixDiscordPresence {
         val generation = clearGeneration.get()
         main.post {
             if (generation == clearGeneration.get() && target === connection) {
-                runCatching { target.sendFrame(frame) }
+                runCatching { target.sendFrame(frame) }.onFailure { error ->
+                    Log.w(TAG, "Discord RPC frame send failed; restoring the active session", error)
+                    if (target === connection) {
+                        ready = false
+                        connection = null
+                        connectedAppId = 0L
+                        appContext?.let { app ->
+                            if (readDiskState(app)?.owner != "none") scheduleReconnect(app)
+                        }
+                    }
+                }
             }
         }
     }
