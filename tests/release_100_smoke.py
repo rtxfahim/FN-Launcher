@@ -2,6 +2,7 @@
 """FN LAUNCHER 1.0.1 package, updater and release workflow smoke test."""
 from pathlib import Path
 import sys
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app_pojavlauncher"
@@ -15,7 +16,7 @@ errors = []
 def check(ok, message):
     if not ok: errors.append(message)
 
-check(__import__("re").search(r"^versionName=\\d+\\.\\d+\\.\\d+$", version, __import__("re").M) is not None, "version.properties must contain a semantic version")
+check(re.search(r"^versionName=\d+\.\d+\.\d+$", version, re.MULTILINE) is not None, "version.properties must contain a semantic version")
 check('applicationId "file.fnlaunchr.top"' in gradle, "release applicationId must be file.fnlaunchr.top")
 check("applicationIdSuffix '.debug'" in gradle, "debug must be a separate app ID")
 check("versionCode AERIX_VERSION_CODE" in gradle, "versionCode must derive from version.properties")
