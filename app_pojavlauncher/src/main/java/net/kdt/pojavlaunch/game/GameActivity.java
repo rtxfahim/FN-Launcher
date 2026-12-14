@@ -1371,6 +1371,13 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     }
 
+    private boolean isExternalPhysicalInputDevice(InputDevice device) {
+        if (device == null || device.isVirtual()) return false;
+        // Android 10+ can distinguish real external peripherals from built-in input devices.
+        // A phone may expose an internal keyboard/mouse source even when no accessory is attached.
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || device.isExternal();
+    }
+
     /**
      * Automatically gets the touch-control buttons out of the way while a real keyboard or mouse
      * is connected. Touching the screen brings them back; the next hardware key or mouse movement
@@ -1379,7 +1386,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private boolean hasPhysicalKeyboardOrMouse() {
         for (int deviceId : InputDevice.getDeviceIds()) {
             InputDevice device = InputDevice.getDevice(deviceId);
-            if (device == null || device.isVirtual()) continue;
+            if (!isExternalPhysicalInputDevice(device)) continue;
             int sources = device.getSources();
             boolean keyboard = (sources & InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD;
             boolean mouse = (sources & InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE
@@ -1432,13 +1439,13 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     private boolean isPhysicalKeyboardEvent(KeyEvent event) {
         InputDevice device = event.getDevice();
-        return device != null && !device.isVirtual()
+        return isExternalPhysicalInputDevice(device)
                 && (device.getSources() & InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD;
     }
 
     private boolean isPhysicalMouseEvent(MotionEvent event) {
         InputDevice device = event.getDevice();
-        if (device != null && device.isVirtual()) return false;
+        if (!isExternalPhysicalInputDevice(device)) return false;
         int source = event.getSource();
         return (source & InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE
                 || (source & InputDevice.SOURCE_MOUSE_RELATIVE) == InputDevice.SOURCE_MOUSE_RELATIVE;
@@ -1464,11 +1471,22 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void showTouchControlsForScreenTouch() {
-        if (!mExternalKeyboardOrMouseConnected || mControlLayout == null
-                || mControlLayout.getModifiable() || isInEditor) return;
+        if (mControlLayout == null || mControlLayout.getModifiable() || isInEditor) return;
+
+        // Recheck the actual device list on touch. Some Android builds expose internal input
+        // devices as SOURCE_KEYBOARD/SOURCE_MOUSE; those must not cause a manual GUI hide to undo.
+        if (!hasPhysicalKeyboardOrMouse()) {
+            refreshAutoTouchControlsForHardware();
+            return;
+        }
+        if (!mExternalKeyboardOrMouseConnected) {
+            refreshAutoTouchControlsForHardware();
+            if (!mExternalKeyboardOrMouseConnected) return;
+        }
+
         if (mGameMenuOverlay != null && mGameMenuOverlay.isMenuShown()) return;
         if (mAerixClientOverlay != null && mAerixClientOverlay.isBlockingModalOpen()) return;
-        if (mControlLayout != null) mControlLayout.setHardwareInputActive(false);
+        mControlLayout.setHardwareInputActive(false);
         if (mDrawerPullButton != null) mDrawerPullButton.setHardwareInputActive(false);
         if (mControlLayout.areControlVisible()) return;
 
