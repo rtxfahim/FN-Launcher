@@ -1653,8 +1653,8 @@ private fun AboutInfoTabContent(activity: FragmentActivity) {
                         title = "FN LAUNCHER",
                         subtitle = "Launcher Version: ${BuildConfig.VERSION_NAME}",
                         actions = {
-                            AboutPillButton("Project Link", accent) {
-                                PojavNavigator.openUrl(activity, "https://github.com/rtxfahim/FN-Launcher")
+                            AboutPillButton("Website", accent) {
+                                PojavNavigator.openWebsite(activity)
                             }
                             AboutPillButton("Discord", accent) {
                                 PojavNavigator.openUrl(activity, "https://dc.gg/Fahimnodes")
@@ -1675,6 +1675,12 @@ private fun AboutInfoTabContent(activity: FragmentActivity) {
                         title = "DERX SIFAT",
                         subtitle = "Idea / Co-owner",
                         actions = {}
+                    )
+
+                    LauncherUpdateCheckButton(
+                        activity = activity,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = "Check Updates"
                     )
                 }
             }
