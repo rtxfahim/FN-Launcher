@@ -145,7 +145,7 @@ async function loadReleases(){
   $('download-version').textContent=direct+version.toUpperCase();
   $('hero-version').textContent='FN LAUNCHER · '+(preview?'NIGHTLY PREVIEW':version.toUpperCase());
   $('hero-size').textContent=sizeText(recommended.size);
-  $('hero-download').querySelector('[data-download-label]').textContent=preview?'DOWNLOAD PREVIEW APK':'DOWNLOAD RECOMMENDED APK';
+  $('hero-download').querySelector('[data-download-label]').textContent='GET DOWNLOAD LAUNCHER';
   $('download-button').querySelector('[data-download-label]').textContent='GET DOWNLOAD LAUNCHER';
   $('download-size').textContent=sizeText(recommended.size);
   setDirectDownload($('hero-download'),recommended);
