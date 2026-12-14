@@ -2,7 +2,7 @@ const OWNER='rtxfahim';
 const REPO='FN-Launcher';
 const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/releases?per_page=30';
 const RELEASES='https://github.com/'+OWNER+'/'+REPO+'/releases';
-const LATEST_RELEASE=RELEASES+'/latest';
+const LATEST_RELEASE='https://github.com/rtxfahim/FN-Launcher/releases/tag/v1.0.6?utm_source=chatgpt.com';
 const $=id=>document.getElementById(id);
 $('year').textContent=new Date().getFullYear();
 
@@ -113,16 +113,14 @@ function keepFallbackDownload(message){
  $('hero-release-state').textContent='The official stable release page is ready. Nightly testing builds are never used as the public download fallback.';
  $('hero-size').textContent='OFFICIAL RELEASE';
  $('download-size').textContent='OFFICIAL RELEASE';
- $('hero-download').href=LATEST_RELEASE;
+ $('hero-download').href='#install';
+ $('hero-download').removeAttribute('target');
  $('download-button').href=LATEST_RELEASE;
- $('hero-download').removeAttribute('download');
  $('download-button').removeAttribute('download');
- $('hero-download').target='_blank';
  $('download-button').target='_blank';
- $('hero-download').rel='noopener';
  $('download-button').rel='noopener';
  $('hero-download').querySelector('[data-download-label]').textContent='GET DOWNLOAD LAUNCHER';
- $('download-button').querySelector('[data-download-label]').textContent='GET DOWNLOAD LAUNCHER';
+ $('download-button').querySelector('[data-download-label]').textContent='VIEW RELEASES PAGE ↗';
 }
 async function loadReleases(){
  try{
@@ -145,11 +143,16 @@ async function loadReleases(){
   $('download-version').textContent=direct+version.toUpperCase();
   $('hero-version').textContent='FN LAUNCHER · '+(preview?'NIGHTLY PREVIEW':version.toUpperCase());
   $('hero-size').textContent=sizeText(recommended.size);
+  $('hero-download').href='#install';
+  $('hero-download').removeAttribute('target');
+  $('hero-download').removeAttribute('download');
+  $('download-button').href=LATEST_RELEASE;
+  $('download-button').removeAttribute('download');
+  $('download-button').target='_blank';
+  $('download-button').rel='noopener';
   $('hero-download').querySelector('[data-download-label]').textContent='GET DOWNLOAD LAUNCHER';
-  $('download-button').querySelector('[data-download-label]').textContent='GET DOWNLOAD LAUNCHER';
+  $('download-button').querySelector('[data-download-label]').textContent='VIEW RELEASES PAGE ↗';
   $('download-size').textContent=sizeText(recommended.size);
-  setDirectDownload($('hero-download'),recommended);
-  setDirectDownload($('download-button'),recommended);
   if(preview){
    $('download-status').textContent='Only the Nightly preview APK is currently published. It is a separate testing app and does not replace the public stable package.';
    $('download-hint').textContent='Preview package: file.fnlaunchr.top.debug. It installs separately; Android will ask you to confirm installation.';
