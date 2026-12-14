@@ -13,7 +13,7 @@ The Android application ID controls the installed package and app-private data d
 
 ## Testing and public release
 
-Android source changes are checked with the repository's GitHub Actions workflows. The debug/testing build uses `file.fnlaunchr.top.debug` and is not the public release APK.
+Android source changes are checked with the repository's GitHub Actions workflows. The debug/testing build uses `file.fnlaunchr.top.debug` and is not the public release APK. The separate Nightly testing APK is `FN-LAUNCHER-Nightly.apk` and uses the same debug package identity.
 
 The public release workflow builds both full-runtime and no-runtime release variants, splits the APKs by ABI, checks their package name and version, verifies one signer, generates SHA-256 checksums and publishes the assets to GitHub Releases. The in-app updater reads the latest stable release from this repository and selects an asset whose filename matches the device ABI and runtime edition.
 
@@ -23,11 +23,11 @@ Release signing uses the current private key stored in GitHub Actions secrets. T
 
 ## Required repository secrets
 
-- `AERIX_KEYSTORE_P12`
-- `AERIX_KEYSTORE_PASSWORD`
-- `AERIX_KEYSTORE_ALIAS` (optional; defaults to `aerix`)
+- `FN_LAUNCHER_KEYSTORE_P12` — Base64-encoded contents of the PKCS12 keystore.
+- `FN_LAUNCHER_KEYSTORE_PASSWORD` — the keystore password.
+- `FN_LAUNCHER_KEYSTORE_ALIAS` — key alias (defaults to `fnlauncher` if omitted).
 
-The names are retained as internal workflow variables while the published app identity is FN LAUNCHER. Do not commit a keystore or share its password.
+Do not commit a keystore or share its password or Base64 contents.
 
 ## Data migration
 
