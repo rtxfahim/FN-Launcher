@@ -39,7 +39,8 @@ assert '$details · via FN LAUNCHER' in presence
 # Preserve the existing status display type and client branding in the game card.
 activity = block_of(presence, "private fun sendActivity()")
 assert "val validServerIcon = activeServerIconUrl?.takeIf { inGameMode" in activity
-assert '.put("status_display_type", 2)' in activity
+assert 'val statusDisplayType = if (usingGamePresence) 0 else 2' in activity
+assert '.put("status_display_type", statusDisplayType)' in activity
 assert "val usingFastClient =" in activity
 assert 'val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL' in activity
 
