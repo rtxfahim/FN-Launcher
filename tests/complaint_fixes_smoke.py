@@ -18,8 +18,8 @@ def read(path):
 
 # 1. The Ignore notch setting must control whether the game uses the display cutout area.
 preferences = read(JAVA / 'prefs/LauncherPreferences.java')
-assert 'public static boolean PREF_IGNORE_NOTCH = true;' in preferences
-assert 'DEFAULT_PREF.getBoolean("ignoreNotch", true)' in preferences
+assert 'public static boolean PREF_IGNORE_NOTCH = false;' in preferences
+assert 'DEFAULT_PREF.getBoolean("ignoreNotch", false)' in preferences
 game = read(JAVA / 'game/GameActivity.java')
 assert 'protected boolean shouldIgnoreNotch()' in game
 notch = game.split('protected boolean shouldIgnoreNotch()')[1].split('    }')[0]
