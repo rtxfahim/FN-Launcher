@@ -18,8 +18,8 @@ assert 'val cardName = if (usingGamePresence) "Minecraft" else "FN LAUNCHER"' in
 assert 'val usingFastClient =' in activity
 assert 'activeModpackName?.equals("Fast Client", ignoreCase = true)' in activity
 assert 'val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL' in activity
-assert '.put("status_display_type", 2)' in activity
-assert 'statusDisplayType' not in activity
+assert 'val statusDisplayType = if (usingGamePresence) 0 else 2' in activity
+assert '.put("status_display_type", statusDisplayType)' in activity
 assert 'assets.put("small_image", clientLogoUrl)' in activity
 assert 'assets.put("large_image", FAST_CLIENT_LOGO_URL)' in activity
 assert 'assets.put("small_image", FN_LOGO_URL)' in activity
