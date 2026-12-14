@@ -79,7 +79,7 @@ object AerixDiscordPresence {
         "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/All-fn-logo.png"
 
     /** Discord's verified Minecraft game identity used for the native Minecraft profile. */
-    const val OFFICIAL_MINECRAFT_APPLICATION_ID = 1402418491272986635L
+    const val OFFICIAL_MINECRAFT_APPLICATION_ID = 1410791091501928458L
 
     /** Legacy IDs retained only so older saved sessions can be cleared during upgrade. */
     const val FAST_CLIENT_LOGO_URL = "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/First-client.jpg"
@@ -1451,10 +1451,12 @@ object AerixDiscordPresence {
         // Always identify an active game session as Minecraft, regardless of the selected
         // client/modpack. The verified catalog profile supplies Minecraft's native artwork.
         val usingGamePresence = inGameMode || isGamePresenceApp(connectedAppId)
-        val clientLogoUrl = FN_LOGO_URL
+        val usingFastClient =
+            activeModpackName?.equals("Fast Client", ignoreCase = true) == true ||
+                activeModpackIconUrl == FAST_CLIENT_LOGO_URL
+        val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL
         val cardName = if (usingGamePresence) "Minecraft" else "FN LAUNCHER"
         val clickable = AerixPreferences.discordClickableLinks
-        val statusDisplayType = if (usingGamePresence) 0 else 2
         val effectiveDetails = if (usingGamePresence && !details.contains("FN", ignoreCase = true)) {
             "$details · via FN LAUNCHER"
         } else {
@@ -1471,7 +1473,7 @@ object AerixDiscordPresence {
         val activity = JSONObject()
             .put("name", cardName)
             .put("type", 0) // PLAYING
-            .put("status_display_type", statusDisplayType)
+            .put("status_display_type", 2) // preserve the previous member-list status display
             .put("details", effectiveDetails)
             .put("state", effectiveState)
             .put("timestamps", JSONObject().put("start", startedAt.coerceAtLeast(1L)))
@@ -1510,13 +1512,24 @@ object AerixDiscordPresence {
                 assets.put("large_image", validServerIcon)
                 assets.put("large_text", "Server: $serverLabel$addrNote · ${activeActivityLine ?: "Playing Multiplayer"}".take(128))
                 assets.put("small_image", clientLogoUrl)
-                assets.put("small_text", "via FN LAUNCHER · $stackCaption".take(128))
+                assets.put(
+                    "small_text",
+                    if (usingFastClient) "FIRST CLIENT · $stackCaption".take(128)
+                    else "via FN LAUNCHER · $stackCaption".take(128)
+                )
+            }
+            usingGamePresence && usingFastClient -> {
+                // Keep the original First Client cover and FN Launcher badge while Discord
+                // identifies the activity itself as Minecraft Java Edition.
+                assets.put("large_image", FAST_CLIENT_LOGO_URL)
+                assets.put("large_text", "FIRST CLIENT · $stackCaption".take(128))
+                assets.put("small_image", FN_LOGO_URL)
+                assets.put("small_text", "via FN LAUNCHER")
             }
             usingGamePresence -> {
-                // Do not replace Minecraft's official cover art with launcher artwork. Discord uses
-                // the verified game's own art; our logo remains a small "via FN LAUNCHER" badge.
-                assets.put("small_image", clientLogoUrl)
-                assets.put("small_text", "via FN LAUNCHER · $stackCaption".take(128))
+                // Preserve the FN Launcher artwork for other clients.
+                assets.put("large_image", FN_LOGO_URL)
+                assets.put("large_text", "FN LAUNCHER · $stackCaption".take(128))
             }
             else -> {
                 assets.put("large_image", clientLogoUrl)
