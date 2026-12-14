@@ -3,11 +3,11 @@
 ## Current public release target
 
 - Product: **FN LAUNCHER**
-- Version: **1.0.2**
+- Version: **1.0.6**
 - Release package: `file.fnlaunchr.top`
 - Debug package: `file.fnlaunchr.top.debug`
-- Full-runtime universal APK: `FN-LAUNCHER-1.0.2.apk`
-- No-runtime universal APK: `FN-LAUNCHER-1.0.2-noruntime.apk`
+- Full-runtime universal APK: `FN-LAUNCHER-1.0.6.apk`
+- No-runtime universal APK: `FN-LAUNCHER-1.0.6-noruntime.apk`
 
 The Android application ID controls the installed package and app-private data directory. For the release build that directory is `/data/user/0/file.fnlaunchr.top`. The source namespace `net.kdt.pojavlaunch` remains internal and does not change the data path.
 
