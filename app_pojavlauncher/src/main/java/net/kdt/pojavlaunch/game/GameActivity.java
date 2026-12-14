@@ -174,7 +174,15 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public static int mImeHeight = 0;
 
     @Override
+    public boolean setFullscreen() {
+        return AerixPreferences.INSTANCE.getFullScreen();
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
+        // GameActivity runs in a separate process and must load the saved preference before
+        // BaseActivity asks setFullscreen() during super.onCreate().
+        AerixPreferences.INSTANCE.init(getApplicationContext());
         super.onCreate(savedInstanceState);
         LaunchDiagnostics.mark(this, "Game activity created");
         mStartAck = getIntent().getParcelableExtra(INTENT_START_ACK);
@@ -324,7 +332,13 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 mImeHeight = 0;
                 if (!imeVisible && androidCompat) {
                     view.postDelayed(() -> {
-                        view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN);
+                        if (setFullscreen()) {
+                            view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                    | View.SYSTEM_UI_FLAG_FULLSCREEN);
+                        } else {
+                            view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+                        }
                     }, 150);
                 }
                 return insets;
@@ -1116,6 +1130,18 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         if(mQuickSettingSideDialog == null) {
             mQuickSettingSideDialog = new QuickSettingSideDialog(this, mControlLayout) {
                 @Override
+                protected void onAppear() {
+                    net.kdt.pojavlaunch.aerix.discord.AerixDiscordPresence.setInGameUiPage(
+                            GameActivity.this, "Settings");
+                }
+
+                @Override
+                protected void onDisappear() {
+                    net.kdt.pojavlaunch.aerix.discord.AerixDiscordPresence.setInGameUiPage(
+                            GameActivity.this, null);
+                }
+
+                @Override
                 public void onResolutionChanged() {
                     launcherGLView.refreshSize();
                     mHotbarView.onResolutionChanged();
@@ -1310,6 +1336,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         // is always there to open the menu a second time.
         mDrawerPullButton.setMenuShowing(true);
         mGameMenuOverlay.showMenu();
+        net.kdt.pojavlaunch.aerix.discord.AerixDiscordPresence.setInGameUiPage(this, "Main Menu");
     }
 
     private void hideGameMenu() {
@@ -1317,6 +1344,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         mSuppressEscapeUntilMs = android.os.SystemClock.uptimeMillis() + 300L;
         mDrawerPullButton.setMenuShowing(false);
         mGameMenuOverlay.hideMenu();
+        net.kdt.pojavlaunch.aerix.discord.AerixDiscordPresence.setInGameUiPage(this, null);
         if (launcherGLView != null) {
             launcherGLView.requestFocus();
         }
