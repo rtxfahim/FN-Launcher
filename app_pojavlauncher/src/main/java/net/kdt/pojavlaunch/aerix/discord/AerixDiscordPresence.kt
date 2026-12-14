@@ -355,8 +355,7 @@ object AerixDiscordPresence {
 
                 if (isGamePresenceApp(closedId) &&
                     (code == CLOSE_INVALID_CLIENT_ID ||
-                        message?.contains("client", ignoreCase = true) == true ||
-                        code != 1000)
+                        message?.contains("client", ignoreCase = true) == true)
                 ) {
                     Log.i(TAG, "Discord closed catalog id $closedId (code=$code: $message); falling back")
                     rejectedAppIds.add(closedId)
@@ -369,8 +368,8 @@ object AerixDiscordPresence {
                     return@post
                 }
 
-                // If Discord transiently closed the non-fallback session while we still own
-                // presence (including during the post-exit grace window), retry up to a small cap.
+                // If Discord transiently closed the session while we still own presence
+                // (including during the post-exit grace window), retry with capped backoff.
                 val ctx = appContext
                 if (ctx != null &&
                     AerixPreferences.discordPresenceEnabled &&
@@ -784,12 +783,9 @@ object AerixDiscordPresence {
     fun onGameStopped(context: Context?) {
         val app = context?.applicationContext ?: appContext ?: return
         appContext = app
-        GameDiscordPresenceMonitor.pause()
-
         // onStop is NOT a game exit. Android calls it as soon as the player opens Discord,
-        // notifications, or any other app. Keep owner="game" and exitedAtElapsedMs=0 so no
-        // grace timer can clear a still-running Minecraft session, regardless of how long
-        // Discord remains in the foreground.
+        // notifications, or any other app. Keep the game monitor running and retain owner="game"
+        // with exitedAtElapsedMs=0 so neither the card nor its live details expire in background.
         val disk = readDiskState(app) ?: return
         if (disk.owner == "game" && disk.exitedAtElapsedMs != 0L) {
             writeDiskState(app, disk.copy(exitedAtElapsedMs = 0L))
@@ -814,7 +810,7 @@ object AerixDiscordPresence {
                 })
             }
         } else {
-            // Game went to background without finishing; keep presence alive during grace period.
+            // The game task really exited; keep its last card for the configured grace period.
             writeDiskState(app, disk.copy(owner = "game", exitedAtElapsedMs = nowElapsed))
             runCatching {
                 app.sendBroadcast(Intent(app, SocialNotificationReceiver::class.java).apply {
