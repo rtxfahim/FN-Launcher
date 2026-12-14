@@ -32,7 +32,7 @@ check("LEGACY=true" not in WF and "--next-signer" not in WF,
       "FN LAUNCHER release must be single-signed")
 check("Verify release signing on every APK" in WF and "exactly one signer" in WF,
       "workflow must verify exactly one signer on all APKs")
-check("# RELEASE_MARK=1.0.1" in WF, "release marker must match the new version")
+check("# RELEASE_MARK=1.0.6" in WF, "release marker must match the new version")
 if errors:
     print("release signing smoke: FAILED")
     for error in errors: print(" -", error)
