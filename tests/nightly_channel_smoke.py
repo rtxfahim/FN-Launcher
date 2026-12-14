@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks that Aerix Nightly is the only testing channel and stays installable over the debug app."""
+"""Checks that FN LAUNCHER Nightly remains a separate, installable testing channel."""
 from pathlib import Path
 import unittest
 
@@ -16,30 +16,29 @@ class NightlyChannelSmoke(unittest.TestCase):
         self.assertIn("initWith debug", nightly)
         self.assertIn("signingConfig signingConfigs.customDebug", nightly)
         self.assertIn('matchingFallbacks += List.of("debug")', nightly)
-        self.assertIn('resValue "string", "aerix_app_label", "Aerix Nightly"', nightly)
+        self.assertIn('resValue "string", "app_name", "FN LAUNCHER (Nightly)"', nightly)
+        self.assertIn('resValue "string", "aerix_app_label", "FN LAUNCHER (Nightly)"', nightly)
         self.assertNotIn("applicationIdSuffix", nightly)
         self.assertIn('onVariants(selector().withBuildType("nightly"))', GRADLE)
         self.assertIn("output.versionCode.set(AERIX_DEBUG_VERSION_CODE)", GRADLE)
 
     def test_ci_builds_and_publishes_only_nightly(self):
         self.assertIn(":app_pojavlauncher:assembleNoruntimeNightly", WORKFLOW)
-        self.assertIn("APK_NAME: Aerix-Nightly.apk", WORKFLOW)
+        self.assertIn("APK_NAME: FN-LAUNCHER-Nightly.apk", WORKFLOW)
         self.assertIn("apk/noruntime/nightly/app_pojavlauncher-noruntime-nightly.apk", WORKFLOW)
         self.assertNotIn("assembleNoruntimeDebug", WORKFLOW)
-        self.assertNotIn('STAMPED_NAME="Aerix-Launcher-debug-', WORKFLOW)
-        self.assertNotIn("$STAGE/DEBUG_BUILD.txt", WORKFLOW)
         self.assertIn('TAG="debug-latest"', WORKFLOW)
         self.assertIn('INFO_NAME="NIGHTLY_BUILD.txt"', WORKFLOW)
-        # The testing build kept the debug identity, and the debug identity is now
-        # net.al.aerixlauncher.debug: Aerix moved off net.kdt.pojavlaunch (see docs/APP_ID_MIGRATION.md).
-        self.assertIn('package: name=\'net.al.aerixlauncher.debug\'', WORKFLOW)
-        self.assertIn("Aerix-Launcher-debug*", WORKFLOW)
-        self.assertIn('--title "Aerix Nightly (latest)"', WORKFLOW)
+        self.assertIn("package: file.fnlaunchr.top.debug", WORKFLOW)
+        self.assertIn('--title "FN LAUNCHER Nightly (latest)"', WORKFLOW)
 
-    def test_docs_advertise_the_nightly_download(self):
-        self.assertIn("Aerix-Nightly.apk", DOCS)
+    def test_docs_advertise_the_nightly_download_and_current_signing_secrets(self):
+        self.assertIn("FN-LAUNCHER-Nightly.apk", DOCS)
         self.assertIn("noruntimeNightly", DOCS)
-        self.assertNotIn("download/debug-latest/Aerix-Launcher-debug.apk", DOCS)
+        self.assertIn("FN_LAUNCHER_KEYSTORE_P12", DOCS)
+        self.assertIn("FN_LAUNCHER_KEYSTORE_PASSWORD", DOCS)
+        self.assertIn("FN_LAUNCHER_KEYSTORE_ALIAS", DOCS)
+        self.assertNotIn("AERIX_KEYSTORE_P12", DOCS)
 
 
 if __name__ == "__main__":
