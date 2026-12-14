@@ -16,9 +16,9 @@ check(tracked.returncode == 0, "git ls-files must be available for the key audit
 tracked_files = tracked.stdout.split() if tracked.returncode == 0 else []
 leaks = [p for p in tracked_files if p.endswith((".p12", ".pkcs12")) or p.endswith("aerix_legacy.p12.b64")]
 check(not leaks, f"private PKCS12 or retired signer file is tracked: {leaks}")
-check("AERIX_KEYSTORE_FILE" in GRADLE and "AERIX_KEYSTORE_PASSWORD" in GRADLE,
+check("FN_LAUNCHER_KEYSTORE_FILE" in GRADLE and "FN_LAUNCHER_KEYSTORE_PASSWORD" in GRADLE,
       "release signing must read its private key and password from the environment")
-check("signingConfig signingConfigs.aerixRelease" in GRADLE,
+check("signingConfig signingConfigs.fnLauncherRelease" in GRADLE,
       "release buildType must use the secret-backed release key")
 release_block = GRADLE[GRADLE.index("        release {"):]
 release_block = release_block[:release_block.index("\n        }")]
