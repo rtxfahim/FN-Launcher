@@ -4,14 +4,15 @@ Official FN Launcher landing page for Fahim Nodes.
 
 - Custom domain: https://launcher.fahimnodes.top
 - Website branch: `fn-launcher-site`
+- Published files: `site/` only
 - Launcher source repository: `rtxfahim/FN-Launcher`
 - APK downloads and release notes: public GitHub Releases
 
-## Design
+## Design and assets
 
-This site follows the supplied reference video: sticky navigation, large hero, real app preview, orange stats band, animated feature ticker, release notes, feature cards, screenshot gallery, team section, download panel, FAQ and dark footer.
+The site follows the supplied reference video: sticky navigation, large hero, real app preview, orange stats band, feature ticker, latest release notes, features, screenshot gallery, team section, download panel, FAQ and dark footer. FN brand assets and app screenshots are stored in `site/assets/`; FN badges cover old sidebar marks visible in a few source screenshots.
 
-Branded images and app screenshots are copied into this branch under `assets/`. The original launcher development branch is not changed. Existing old app sidebar marks inside screenshots are covered by an FN logo overlay.
+The GitHub Pages workflow publishes only the `site/` folder, not the app source tree.
 
 ## Automatic release information
 
@@ -19,7 +20,7 @@ The page reads the latest public GitHub Release. When a new release is published
 
 ## GitHub Pages and DNS
 
-The workflow in `.github/workflows/deploy.yml` deploys this branch with GitHub Actions and requests Pages enablement. The root `CNAME` file contains `launcher.fahimnodes.top`.
+The workflow in `.github/workflows/deploy.yml` deploys this branch with GitHub Actions and enables Pages when needed. `site/CNAME` contains `launcher.fahimnodes.top`.
 
 DNS record:
 - Type: `CNAME`
