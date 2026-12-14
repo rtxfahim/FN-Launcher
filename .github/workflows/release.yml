@@ -117,6 +117,7 @@ jobs:
         run: |
           trap 'echo "::error title=Release smoke failure::Command failed: $BASH_COMMAND"; exit 1' ERR
           python3 tests/branding_identity_smoke.py
+          python3 tests/launcher_update_and_links_smoke.py
           python3 tests/data_migration_smoke.py
           python3 tests/nightly_channel_smoke.py
           python3 tests/background_display_smoke.py
