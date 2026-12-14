@@ -1,88 +1,181 @@
 const OWNER='rtxfahim';
 const REPO='FN-Launcher';
-const API=\`https://api.github.com/repos/\${OWNER}/\${REPO}/releases?per_page=10\`;
-const RELEASES=\`https://github.com/\${OWNER}/\${REPO}/releases\`;
+const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/releases?per_page=30';
+const RELEASES='https://github.com/'+OWNER+'/'+REPO+'/releases';
+const PREVIEW_URL='https://github.com/rtxfahim/FN-Launcher/releases/download/debug-latest/FN-LAUNCHER-Nightly.apk';
 const $=id=>document.getElementById(id);
 $('year').textContent=new Date().getFullYear();
-function sizeText(n){if(!Number.isFinite(n)||n<=0)return 'SIZE N/A';const m=n/1048576;return m>=1024?(m/1024).toFixed(2)+' GB':m.toFixed(1)+' MB'}
-function formatDate(v){if(!v)return 'DATE NOT PROVIDED';return new Date(v).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}).toUpperCase()}
-function isNoRuntime(a){return /noruntime|no[-_ ]?runtime/i.test(a.name)}
-function arch(a){const n=a.name.toLowerCase();if(/arm64-v8a|aarch64/.test(n))return '64-bit ARM';if(/armeabi-v7a|arm32/.test(n))return '32-bit ARM';if(/universal|nightly/.test(n))return 'Universal · 64-bit + 32-bit';return 'Universal build'}
-function uniqueApks(assets){
- const map=new Map();
- (assets||[]).filter(a=>/\.apk$/i.test(a.name)).forEach(a=>{
-  const normalized=a.name.replace(/-[0-9a-f]{7,}(?=\.apk$)/i,'');
-  const key=a.digest||(normalized.toLowerCase()+':'+a.size);
-  const old=map.get(key),stamped=/-[0-9a-f]{7,}\.apk$/i.test(a.name),oldStamped=old&&/-[0-9a-f]{7,}\.apk$/i.test(old.name);
-  if(!old||(oldStamped&&!stamped))map.set(key,a);
+
+function formatDate(value){
+ if(!value)return 'DATE NOT PROVIDED';
+ return new Date(value).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}).toUpperCase();
+}
+function sizeText(bytes){
+ if(!Number.isFinite(bytes)||bytes<=0)return 'SIZE N/A';
+ const mb=bytes/1048576;
+ return mb>=1024?(mb/1024).toFixed(2)+' GB':mb.toFixed(1)+' MB';
+}
+function isNoRuntime(asset){return /noruntime|no[-_ ]?runtime/i.test(asset.name);}
+function architecture(asset){
+ const name=asset.name.toLowerCase();
+ if(/arm64-v8a|aarch64|arm64/.test(name))return '64-bit ARM (ARM64)';
+ if(/armeabi-v7a|armv7/.test(name))return '32-bit ARM (ARMv7)';
+ if(/universal|nightly/.test(name))return 'Universal · 64-bit + 32-bit';
+ return 'Universal build';
+}
+function deduplicateApks(assets){
+ const unique=new Map();
+ (assets||[]).filter(asset=>/\.apk$/i.test(asset.name)).forEach(asset=>{
+  const cleanName=asset.name.replace(/-[0-9a-f]{7,}(?=\.apk$)/i,'');
+  const key=asset.digest||(cleanName.toLowerCase()+':'+asset.size);
+  const previous=unique.get(key);
+  const stamped=/-[0-9a-f]{7,}\.apk$/i.test(asset.name);
+  const previousStamped=previous&&/-[0-9a-f]{7,}\.apk$/i.test(previous.name);
+  if(!previous||(previousStamped&&!stamped))unique.set(key,asset);
  });
- return [...map.values()];
+ return Array.from(unique.values());
 }
-function choose(apks){
- const full=apks.filter(a=>!isNoRuntime(a)),pool=full.length?full:apks;
- const score=a=>{const n=a.name.toLowerCase();if(/arm64-v8a|aarch64/.test(n))return 0;if(/universal|nightly/.test(n)||!/armeabi-v7a|arm32/.test(n))return 1;if(/armeabi-v7a|arm32/.test(n))return 2;return 3};
- return pool.slice().sort((a,b)=>score(a)-score(b))[0]||apks[0];
+function isStableRelease(release){return !release.draft&&!release.prerelease;}
+function recommendation(apks){
+ const full=apks.filter(asset=>!isNoRuntime(asset));
+ const candidates=full.length?full:apks;
+ const score=asset=>{
+  const name=asset.name.toLowerCase();
+  if(/arm64-v8a|aarch64|arm64/.test(name))return 0;
+  if(/universal/.test(name))return 1;
+  if(/nightly/.test(name))return 2;
+  if(/armeabi-v7a|armv7/.test(name))return 3;
+  return 4;
+ };
+ return candidates.slice().sort((a,b)=>score(a)-score(b))[0]||apks[0];
 }
-function directLink(el,a){
- const url=a&&a.browser_download_url;
- if(!url||!/^https:\/\/github\.com\/rtxfahim\/FN-Launcher\/releases\/download\//i.test(url)){el.href='#download-assets';el.removeAttribute('download');return}
- el.href=url;el.setAttribute('download','');el.removeAttribute('target');el.rel='noopener';
+function setDirectDownload(anchor,asset){
+ const url=asset&&asset.browser_download_url;
+ if(!url||!/^https:\/\/github\.com\/rtxfahim\/FN-Launcher\/releases\/download\//i.test(url)){
+  anchor.href=PREVIEW_URL;anchor.setAttribute('download','');anchor.removeAttribute('target');return;
+ }
+ anchor.href=url;
+ anchor.setAttribute('download','');
+ anchor.removeAttribute('target');
+ anchor.rel='noopener';
 }
-function renderNotes(body){
- const root=$('release-notes');root.replaceChildren();
- const lines=(body||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const bullets=lines.filter(x=>/^([-*•]|\d+[.)])\s+/.test(x)).slice(0,5);
- if(bullets.length){const ul=document.createElement('ul');bullets.forEach(line=>{const li=document.createElement('li');li.textContent=line.replace(/^([-*•]|\d+[.)])\s+/,'').replace(/\*\*/g,'').slice(0,300);ul.append(li)});root.append(ul)}
- else{const p=document.createElement('p');p.textContent=(body||'No release notes were added.').trim().slice(0,900);root.append(p)}
+function makeOption(asset,release,recommended){
+ const card=document.createElement('a');
+ card.className='download-option'+(recommended?' recommended':'');
+ setDirectDownload(card,asset);
+ card.setAttribute('aria-label','Download '+asset.name);
+ const badge=document.createElement('span');
+ badge.className='option-badge';
+ badge.textContent=recommended?(release.prerelease?'BEST AVAILABLE PREVIEW':'RECOMMENDED'):(release.prerelease?'PREVIEW OPTION':'ALTERNATIVE BUILD');
+ const title=document.createElement('strong');
+ title.className='option-title';
+ title.textContent=architecture(asset)+(isNoRuntime(asset)?' · No-runtime':' · Full');
+ const detail=document.createElement('small');
+ detail.className='option-detail';
+ const name=asset.name.toLowerCase();
+ let description=isNoRuntime(asset)?'Downloads the Java runtime when it is needed.':'Includes the launcher runtime.';
+ if(/arm64-v8a|aarch64|arm64/.test(name))description='Recommended for most modern Android phones. '+description;
+ else if(/armeabi-v7a|armv7/.test(name))description='For devices using 32-bit ARM. '+description;
+ else if(/universal|nightly/.test(name))description='One APK for supported 64-bit and 32-bit ARM devices. '+description;
+ if(release.prerelease)description+=' Preview build; it installs separately from the stable app.';
+ detail.textContent=asset.name+' · '+sizeText(asset.size)+'. '+description;
+ const action=document.createElement('span');
+ action.className='option-download';
+ const left=document.createElement('span');left.textContent='DOWNLOAD APK';
+ const right=document.createElement('span');right.textContent='↓';right.setAttribute('aria-hidden','true');
+ action.append(left,right);
+ card.append(badge,title,detail,action);
+ return card;
 }
-function fallback(message){
- $('hero-version').textContent='FN LAUNCHER · ANDROID';$('updates-version').textContent='new';$('release-date').textContent='RELEASE CHECK UNAVAILABLE';$('release-tag').textContent='LATEST';$('release-name-text').textContent='Official release information';
- const p=document.createElement('p');p.textContent=message;$('release-notes').replaceChildren(p);
- $('download-version').textContent='OFFICIAL BUILDS';$('download-hint').textContent='Open the official releases list if the release service is temporarily unavailable.';
- const a=document.createElement('a');a.className='download-option';a.href=RELEASES;a.textContent='OPEN OFFICIAL RELEASES ↗';$('download-assets').replaceChildren(a);
- $('hero-download').href=RELEASES;$('download-button').href=RELEASES;
-}
-function reveal(el,i){
- if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver'in window))return;
- if(!window.fnRevealObserver)window.fnRevealObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');window.fnRevealObserver.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -28px 0px'});
- el.classList.add('reveal');el.style.setProperty('--reveal-delay',(i%4)*55+'ms');window.fnRevealObserver.observe(el);
-}
-function renderOptions(apks,release){
- const root=$('download-assets');root.replaceChildren();const best=choose(apks);
- apks.forEach((a,i)=>{
-  const primary=a.name===best.name,card=document.createElement('a');card.className='download-option'+(primary?' recommended':'');directLink(card,a);card.setAttribute('aria-label','Download '+a.name);
-  const badge=document.createElement('span');badge.className='option-badge';badge.textContent=primary?'RECOMMENDED':(release.prerelease?'PREVIEW OPTION':'ALTERNATIVE BUILD');
-  const title=document.createElement('strong');title.className='option-title';title.textContent=arch(a)+(isNoRuntime(a)?' · No-runtime':' · Full');
-  const detail=document.createElement('small');detail.className='option-detail';const n=a.name.toLowerCase();let desc=isNoRuntime(a)?'No-runtime variant.':'Full launcher build.';
-  if(/arm64-v8a|aarch64/.test(n))desc='Recommended for most modern Android phones. '+desc;
-  else if(/armeabi-v7a|arm32/.test(n))desc='For Android devices using 32-bit ARM. '+desc;
-  else if(/universal|nightly/.test(n))desc='One APK for supported 64-bit and 32-bit ARM devices. '+(release.prerelease?'Preview build.':desc);
-  detail.textContent=a.name+' · '+sizeText(a.size)+'. '+desc;
-  const action=document.createElement('span');action.className='option-download';const t=document.createElement('span');t.textContent='DOWNLOAD APK';const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='↓';action.append(t,arrow);
-  card.append(badge,title,detail,action);root.append(card);reveal(card,i);
- });
+function renderOptions(assets,release){
+ const root=$('download-assets');
+ const apks=deduplicateApks(assets);
+ if(!apks.length)return null;
+ const best=recommendation(apks);
+ root.replaceChildren();
+ apks.forEach(asset=>root.append(makeOption(asset,release,asset.name===best.name)));
  return best;
 }
-async function loadRelease(){
- try{
-  const res=await fetch(API,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(!res.ok)throw Error('GitHub returned '+res.status);
-  const all=await res.json(),releases=(Array.isArray(all)?all:[]).filter(r=>!r.draft);
-  if(!releases.length){fallback('No published FN Launcher APK release is available yet.');return}
-  const ordered=releases.slice().sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0));
-  const stable=ordered.filter(r=>!r.prerelease),rel=stable[0]||ordered[0],apks=uniqueApks(rel.assets||[]),version=rel.tag_name||rel.name||'Latest release',preview=Boolean(rel.prerelease);
-  $('hero-version').textContent='FN LAUNCHER · '+(preview?'NIGHTLY PREVIEW':version.toUpperCase());
-  $('updates-version').textContent=version;$('release-date').textContent=(preview?'PREVIEW · ':'PUBLISHED ')+formatDate(rel.published_at);
-  $('release-tag').textContent=version.toUpperCase();$('release-name-text').textContent=rel.name||'FN Launcher '+version;$('release-build').textContent=(preview?'PREVIEW BUILD · ':'OFFICIAL STABLE BUILD · ')+version.toUpperCase();
-  $('release-page').href=rel.html_url||RELEASES;$('download-version').textContent=(preview?'LATEST PREVIEW · ':'LATEST STABLE · ')+version.toUpperCase();
-  $('download-hint').textContent=preview?'Preview build: this Nightly installs separately and does not change the public launcher’s app data. Android will ask you to confirm installation.':'The APK downloads directly from this page. Android will ask you to confirm installation.';
-  renderNotes(rel.body||'');
-  if(!apks.length){fallback('The newest available release does not have an APK attached yet. Open the official releases list to check other builds.');$('release-name-text').textContent=rel.name||version;return}
-  const best=renderOptions(apks,rel);directLink($('hero-download'),best);directLink($('download-button'),best);
-  $('hero-size').textContent=sizeText(best.size);$('hero-download').childNodes[0].textContent='DOWNLOAD RECOMMENDED APK ';$('download-button').textContent='DOWNLOAD RECOMMENDED APK ↓';
- }catch(err){fallback('Release information could not be loaded right now. You can still open the official releases list.');$('release-date').textContent='GITHUB CONNECTION UNAVAILABLE';console.error('FN Launcher release lookup failed:',err)}
+function updateProjectStats(releases){
+ const total=(releases||[]).reduce((sum,release)=>sum+(release.assets||[]).reduce((n,asset)=>n+(Number(asset.download_count)||0),0),0);
+ const downloads=$('project-downloads');
+ if(downloads)downloads.textContent=total.toLocaleString();
+ const latest=(releases||[]).filter(r=>!r.draft).slice().sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0))[0];
+ if(latest){
+  $('project-latest').textContent=latest.tag_name||latest.name||'LATEST';
+  $('project-date').textContent=formatDate(latest.published_at);
+ }
 }
-document.querySelectorAll('.hero-copy,.hero-visual,.stats>div,.section-heading,.features article,.gallery-grid article,.release,.download-box,.team-grid article,.trust article,.faq-list details').forEach(reveal);
-const menu=$('menu'),nav=$('nav');
-menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close menu':'Open menu')});
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
-loadRelease();
+function keepFallbackDownload(message){
+ $('download-status').textContent=message;
+ $('download-version').textContent='AVAILABLE PREVIEW · NIGHTLY';
+ $('download-hint').textContent='This is a separate testing package (file.fnlaunchr.top.debug). It does not replace the stable app. Android will show its installer confirmation.';
+ $('hero-release-state').textContent='Only the Nightly preview is currently published. Stable architecture builds will appear here when released.';
+ $('hero-download').href=PREVIEW_URL;
+ $('hero-download').setAttribute('download','');
+ $('download-button').href=PREVIEW_URL;
+ $('download-button').setAttribute('download','');
+}
+async function loadReleases(){
+ try{
+  const response=await fetch(API,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+  if(!response.ok)throw new Error('GitHub release API returned '+response.status);
+  const data=await response.json();
+  const releases=(Array.isArray(data)?data:[]).filter(release=>!release.draft);
+  updateProjectStats(releases);
+  if(!releases.length){keepFallbackDownload('No release is currently listed by GitHub. The download link remains available if the preview asset is published.');return;}
+  const ordered=releases.slice().sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0));
+  const stable=ordered.filter(isStableRelease);
+  const release=stable[0]||ordered[0];
+  const apks=deduplicateApks(release.assets||[]);
+  const version=release.tag_name||release.name||'Latest build';
+  const preview=Boolean(release.prerelease);
+  if(!apks.length){keepFallbackDownload('The newest release has no APK attached yet. The Nightly preview remains available below.');return;}
+  const recommended=renderOptions(apks,release);
+  const direct=preview?'AVAILABLE PREVIEW · ':'LATEST STABLE · ';
+  $('download-version').textContent=direct+version.toUpperCase();
+  $('hero-version').textContent='FN LAUNCHER · '+(preview?'NIGHTLY PREVIEW':version.toUpperCase());
+  $('hero-size').textContent=sizeText(recommended.size);
+  $('hero-download').querySelector('[data-download-label]').textContent=preview?'DOWNLOAD PREVIEW APK':'DOWNLOAD RECOMMENDED APK';
+  $('download-button').textContent=preview?'DOWNLOAD PREVIEW APK ↓':'DOWNLOAD RECOMMENDED APK ↓';
+  setDirectDownload($('hero-download'),recommended);
+  setDirectDownload($('download-button'),recommended);
+  if(preview){
+   $('download-status').textContent='Only the Nightly preview APK is currently published. It is a separate testing app and does not replace the public stable package.';
+   $('download-hint').textContent='Preview package: file.fnlaunchr.top.debug. It installs separately; Android will ask you to confirm installation.';
+   $('hero-release-state').textContent='Preview build available now · stable release will take priority when published.';
+  }else{
+   $('download-status').textContent='Stable release '+version+' is available. The recommended compatible APK is highlighted below.';
+   $('download-hint').textContent='The APK downloads directly from this page. Android will ask you to confirm installation.';
+   $('hero-release-state').textContent='Stable release available · recommended build selected automatically.';
+  }
+ }catch(error){
+  keepFallbackDownload('Could not refresh the release list right now. The direct Nightly preview download is still available below.');
+  console.error('FN Launcher release lookup failed:',error);
+ }
+}
+function setupReveal(){
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver'in window))return;
+ const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
+  });
+ },{threshold:.1,rootMargin:'0px 0px -24px 0px'});
+ document.querySelectorAll('.hero-copy,.hero-visual,.stats>div,.gallery-card,.fast-panel,.wallpaper-card,.changelog,.theme-gallery article,.feature-detail-grid article,.team-person,.project-card,.download-box,.download-option').forEach((element,index)=>{
+  element.classList.add('reveal');
+  element.style.setProperty('--reveal-delay',(index%4)*45+'ms');
+  observer.observe(element);
+ });
+}
+const menu=$('menu');
+const nav=$('nav');
+menu.addEventListener('click',()=>{
+ const open=nav.classList.toggle('open');
+ menu.setAttribute('aria-expanded',String(open));
+ menu.setAttribute('aria-label',open?'Close menu':'Open menu');
+});
+nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
+ nav.classList.remove('open');menu.setAttribute('aria-expanded','false');
+}));
+setupReveal();
+loadReleases();
