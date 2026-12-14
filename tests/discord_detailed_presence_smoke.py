@@ -27,12 +27,14 @@ def block_of(source: str, signature: str) -> str:
 
 
 # Any in-game client, including Fast Client/modpacks, uses Discord's Minecraft game identity.
-assert "OFFICIAL_MINECRAFT_APPLICATION_ID = 1410791091501928458L" in presence
+assert "OFFICIAL_MINECRAFT_APPLICATION_ID = 1402418491272986635L" in presence
 resolver = block_of(presence, "private fun resolveDesiredAppId(): Long?")
 assert "OFFICIAL_MINECRAFT_APPLICATION_ID" in resolver
 assert "activeModpackName" not in resolver
 assert "FAST_CLIENT_APPLICATION_ID" not in resolver
-assert 'val cardName = if (usingGamePresence) "Minecraft" else "FN LAUNCHER"' in presence
+assert 'val cardName = if (usingGamePresence) gameCardName else "FN LAUNCHER"' in presence
+assert 'usingFastClient -> "Fast Client"' in presence
+assert '"Minecraft in FN LAUNCHER"' in presence
 assert '.put("name", cardName)' in presence
 assert '$details · via FN LAUNCHER' in presence
 
@@ -68,5 +70,6 @@ assert "ACTION_DISCORD_GAME_UPDATE" in manifest
 assert "AerixDiscordPresence.onGameStarted(\n                    this,\n                    instance," in game
 assert "AerixDiscordPresence.onGameDestroyed(this)" in game
 assert "Minecraft as your Discord game" in card
+assert 'val titleLine = if (usingGameApp) "Minecraft in FN LAUNCHER" else "FN LAUNCHER"' in card
 
 print("discord_detailed_presence_smoke: all checks passed")
