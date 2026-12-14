@@ -9,12 +9,14 @@ source = (BASE / "AerixDiscordPresence.kt").read_text()
 minecraft_id = re.search(
     r'const val OFFICIAL_MINECRAFT_APPLICATION_ID\s*=\s*(\d+)L', source
 ).group(1)
-assert minecraft_id == "1410791091501928458"
+assert minecraft_id == "1402418491272986635"
 
 activity_start = source.index("private fun sendActivity()")
 activity_end = source.index("\n    private fun send(frame:", activity_start)
 activity = source[activity_start:activity_end]
-assert 'val cardName = if (usingGamePresence) "Minecraft" else "FN LAUNCHER"' in activity
+assert 'val cardName = if (usingGamePresence) gameCardName else "FN LAUNCHER"' in activity
+assert 'usingFastClient -> "Fast Client"' in activity
+assert '"Minecraft in FN LAUNCHER"' in activity
 assert 'val usingFastClient =' in activity
 assert 'activeModpackName?.equals("Fast Client", ignoreCase = true)' in activity
 assert 'val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL' in activity
