@@ -10,7 +10,10 @@ backend = (root/'aerix/social/SocialBackend.kt').read_text()
 assert 'HomeTopAction("ADD ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)' in home
 assert 'Account setup' in page and 'Microsoft Minecraft account' in page
 assert 'LauncherSection.AERIX_ACCOUNT -> AerixAccountSetupScreen' in nav
-assert 'beginGoogleSignIn(activity, true)' in page and 'ProfileCosmeticsPage(activity, setupFlow = true' in page
+assert 'Microsoft Minecraft account' in page and 'supported external authentication server' in page
+assert 'The separate social sign-in option is no longer part of FN LAUNCHER.' in page
+assert 'beginGoogleSignIn(activity, true)' not in page
+assert 'ProfileCosmeticsPage(activity, setupFlow = true' not in page
 assert 'claimed != null && setupFlow' in cosmetics
 assert 'oauth_pkce_verifier' in backend and 'code_challenge_method=s256' in backend
 assert 'grant_type=pkce' in backend and 'auth_code' in backend and 'code_verifier' in backend
