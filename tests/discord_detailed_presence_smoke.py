@@ -34,7 +34,8 @@ assert "activeModpackName" not in resolver
 assert "FAST_CLIENT_APPLICATION_ID" not in resolver
 assert 'val cardName = if (usingGamePresence) gameCardName else "FN LAUNCHER"' in presence
 assert 'usingFastClient -> "Fast Client"' in presence
-assert '"Minecraft in FN LAUNCHER"' in presence
+assert 'else -> "Minecraft"' in presence
+assert '"Minecraft in FN LAUNCHER"' not in presence
 assert '.put("name", cardName)' in presence
 assert '$details · via FN LAUNCHER' in presence
 
@@ -72,6 +73,6 @@ assert "AerixDiscordPresence.onGameDestroyed(this)" in game
 assert "Discord identifies the game as Minecraft" in card
 assert "the activity card keeps your selected client name" in card
 assert "visible for a few minutes after leaving" in card
-assert 'val titleLine = if (usingGameApp) "Minecraft in FN LAUNCHER" else "FN LAUNCHER"' in card
+assert 'val titleLine = if (usingGameApp) "Minecraft" else "FN LAUNCHER"' in card
 
 print("discord_detailed_presence_smoke: all checks passed")
