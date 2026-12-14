@@ -50,7 +50,7 @@ import java.util.UUID
  *    - Published under `FN LAUNCHER` (`1563812135744839771`) with crisp Aerix / modpack cover
  *      art (`assets.large_image`), clickable cover & badge URLs (`large_url`, `small_url`),
  *      clickable headline & status links (`details_url`, `state_url`) opening the official FahimNodes
- *      Launcher website and Discord community, action buttons (`About Aerix` + `Join Discord`),
+ *      Launcher website and Discord community, action buttons (`About FN LAUNCHER` + `Join FahimNodes Discord`),
  *      and live Aerix Social party size `(current of max)`.
  * 2. **Official Minecraft Game Profile Mode** (always used while a game is running):
  *    - Every Minecraft Java client/modpack connects through Discord's verified Minecraft Java
@@ -1573,8 +1573,8 @@ object AerixDiscordPresence {
             }
             activity.put("details_url", FAHIMNODES_WEBSITE_URL)
             activity.put("state_url", FAHIMNODES_DISCORD_URL)
-            // The FN Launcher artwork always opens the new launcher website. A server favicon
-            // keeps its server-status link, while the FN badge remains linked to the launcher.
+            // The FN LAUNCHER artwork and About action open the new launcher website.
+            // The Discord status link and Join button remain on the FahimNodes Discord invite.
             assets.put("large_url", serverPageUrl ?: FAHIMNODES_WEBSITE_URL)
             if (validServerIcon != null || usingGamePresence) {
                 assets.put("small_url", FAHIMNODES_WEBSITE_URL)
