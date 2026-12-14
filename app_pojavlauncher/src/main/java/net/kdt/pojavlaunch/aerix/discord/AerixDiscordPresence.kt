@@ -54,7 +54,7 @@ import java.util.UUID
  *      and live Aerix Social party size `(current of max)`.
  * 2. **Official Minecraft Game Profile Mode** (always used while a game is running):
  *    - Every Minecraft Java client/modpack connects through Discord's verified Minecraft catalog
- *      identity (`1402418491272986635`), so the profile reads `Playing Minecraft` and uses the
+ *      identity (`1410791091501928458`), so the profile reads `Playing Minecraft` and uses the
  *      official Minecraft artwork. Server favicon art can be shown as the cover, with the
  *      FahimNodes launcher badge and `via FN LAUNCHER` attribution.
  * 3. **Session ownership & exit cleanup**:
