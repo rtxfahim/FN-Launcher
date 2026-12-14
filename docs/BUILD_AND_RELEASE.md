@@ -13,7 +13,7 @@ The Android application ID controls the installed package and app-private data d
 
 ## Testing and public release
 
-Android source changes are checked with the repository's GitHub Actions workflows. The debug/testing build uses `file.fnlaunchr.top.debug` and is not the public release APK. The separate Nightly testing APK is `FN-LAUNCHER-Nightly.apk` and uses the same debug package identity.
+Android source changes are checked with the repository's GitHub Actions workflows. The debug/testing build uses `file.fnlaunchr.top.debug` and is not the public release APK. The separate Nightly testing APK is `FN-LAUNCHER-Nightly.apk` and uses the same debug package identity. Its Gradle task is `:app_pojavlauncher:assembleNoruntimeNightly` (the `noruntimeNightly` variant).
 
 The public release workflow builds both full-runtime and no-runtime release variants, splits the APKs by ABI, checks their package name and version, verifies one signer, generates SHA-256 checksums and publishes the assets to GitHub Releases. The in-app updater reads the latest stable release from this repository and selects an asset whose filename matches the device ABI and runtime edition.
 
