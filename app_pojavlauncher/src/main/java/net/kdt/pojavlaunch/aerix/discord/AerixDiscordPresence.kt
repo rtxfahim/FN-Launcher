@@ -79,7 +79,7 @@ object AerixDiscordPresence {
         "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/All-fn-logo.png"
 
     /** Discord's verified Minecraft game identity used for the native Minecraft profile. */
-    const val OFFICIAL_MINECRAFT_APPLICATION_ID = 1410791091501928458L
+    const val OFFICIAL_MINECRAFT_APPLICATION_ID = 1402418491272986635L
 
     /** Original First Client cover art retained for Fast Client game cards. */
     const val FAST_CLIENT_LOGO_URL = "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/First-client.jpg"
@@ -118,6 +118,7 @@ object AerixDiscordPresence {
     const val EXTRA_DIMENSION = "extra_dimension"
     const val EXTRA_ACTIVITY_STAGE = "extra_activity_stage"
     const val EXTRA_ACTIVITY_LINE = "extra_activity_line"
+    const val EXTRA_CLIENT_UI_PAGE = "extra_client_ui_page"
     const val EXTRA_IS_RECORDING = "extra_is_recording"
     const val EXTRA_STARTED_AT = "extra_started_at"
     const val EXTRA_DELAY_MS = "extra_delay_ms"
@@ -393,8 +394,8 @@ object AerixDiscordPresence {
     private fun resolveDesiredAppId(): Long? {
         if (!inGameMode) return DiscordAppId.asLong(appContext)
 
-        // Use Discord's real Minecraft game identity for every Java client/modpack, including
-        // Fast Client. The launcher app is only the fallback if this Discord client rejects it.
+        // Use Discord's base Minecraft catalog identity so the voice label stays "Minecraft"
+        // rather than exposing the Java Edition catalog name.
         return OFFICIAL_MINECRAFT_APPLICATION_ID.takeIf { it !in rejectedAppIds }
             ?: DiscordAppId.asLong(appContext)
     }
@@ -658,11 +659,13 @@ object AerixDiscordPresence {
         val app = context?.applicationContext ?: return
         appContext = app
         val meta = GameDiscordPresenceMonitor.start(app, instance, minecraftVersion, launchServer)
+        // This overload is a new game launch, not a resume. Never carry a previous session's
+        // instance, modpack icon or start timestamp into a newly started client.
         gameMetaCache = meta
-        if (!meta.instanceName.isNullOrBlank()) gameInstanceCache = meta.instanceName
-        if (!meta.mcVersion.isNullOrBlank()) gameVersionCache = meta.mcVersion
-        if (!meta.modpackIconUrl.isNullOrBlank()) gameModpackIconCache = meta.modpackIconUrl
-        if (gameStartedAtCache == 0L) gameStartedAtCache = System.currentTimeMillis()
+        gameInstanceCache = meta.instanceName
+        gameVersionCache = meta.mcVersion
+        gameModpackIconCache = meta.modpackIconUrl
+        gameStartedAtCache = System.currentTimeMillis()
 
         val initialActivity = GameDiscordPresenceMonitor.currentStateSnapshot()
         emitGameBroadcast(app, ACTION_DISCORD_GAME_STARTED, meta, initialActivity, writeDiskOwner = true)
@@ -695,6 +698,13 @@ object AerixDiscordPresence {
         )
         val initialActivity = GameDiscordPresenceMonitor.currentStateSnapshot()
         emitGameBroadcast(app, ACTION_DISCORD_GAME_STARTED, meta, initialActivity, writeDiskOwner = true)
+    }
+
+    @JvmStatic
+    fun setInGameUiPage(context: Context?, page: String?) {
+        val app = context?.applicationContext ?: return
+        if (readDiskState(app)?.owner != "game") return
+        GameDiscordPresenceMonitor.setClientUiPage(app, page)
     }
 
     internal fun sendInGameActivityUpdate(
@@ -751,6 +761,7 @@ object AerixDiscordPresence {
                 putExtra(EXTRA_DIMENSION, activityState.dimension)
                 putExtra(EXTRA_ACTIVITY_STAGE, activityState.stage.name)
                 putExtra(EXTRA_ACTIVITY_LINE, activityState.activityLine())
+                putExtra(EXTRA_CLIENT_UI_PAGE, activityState.clientUiPage)
                 putExtra(EXTRA_IS_RECORDING, activityState.isRecording)
                 putExtra(EXTRA_STARTED_AT, gameStartedAtCache)
             }
@@ -916,6 +927,7 @@ object AerixDiscordPresence {
         val dimension = intent.getStringExtra(EXTRA_DIMENSION)
         val stageName = intent.getStringExtra(EXTRA_ACTIVITY_STAGE)
         val activityLine = intent.getStringExtra(EXTRA_ACTIVITY_LINE)
+        val clientUiPage = intent.getStringExtra(EXTRA_CLIENT_UI_PAGE)
         val isRecording = intent.getBooleanExtra(EXTRA_IS_RECORDING, false)
 
         activeInstanceName = instanceName?.takeIf { it.isNotBlank() }
@@ -952,7 +964,8 @@ object AerixDiscordPresence {
             serverIconUrl = activeServerIconUrl,
             worldName = activeWorldName,
             dimension = activeDimension,
-            isRecording = activeIsRecording
+            isRecording = activeIsRecording,
+            clientUiPage = clientUiPage
         )
         val formatted = formatInGamePresence(meta, activitySnapshot)
         details = formatted.details
@@ -1361,7 +1374,9 @@ object AerixDiscordPresence {
         val serverLabel = activity.displayServerName()?.takeIf { it.isNotBlank() }
             ?: activity.serverAddress?.takeIf { it.isNotBlank() }
 
-        val detailsLine = when (activity.stage) {
+        val detailsLine = (activity.clientUiPage?.takeIf { it.isNotBlank() }?.let {
+            "$it · $stackLabel"
+        } ?: when (activity.stage) {
             GameActivityStage.IN_SERVER, GameActivityStage.CONNECTING_SERVER -> {
                 val target = serverLabel ?: "Multiplayer"
                 val verb = if (activity.stage == GameActivityStage.CONNECTING_SERVER) {
@@ -1381,10 +1396,11 @@ object AerixDiscordPresence {
             GameActivityStage.LAUNCHING,
             GameActivityStage.MAIN_MENU,
             GameActivityStage.LOADING_WORLD -> "${activity.activityLine()} · $stackLabel"
-        }.take(120)
+        }).take(120)
 
         val stateParts = ArrayList<String>(4)
-        if ((activity.stage == GameActivityStage.IN_SERVER || activity.stage == GameActivityStage.CONNECTING_SERVER) &&
+        if (activity.clientUiPage.isNullOrBlank() &&
+            (activity.stage == GameActivityStage.IN_SERVER || activity.stage == GameActivityStage.CONNECTING_SERVER) &&
             !activity.serverAddress.isNullOrBlank() &&
             !activity.serverAddress.equals(serverLabel, ignoreCase = true) &&
             !GameDiscordPresenceMonitor.isLocalOrLanAddress(activity.serverAddress)
@@ -1397,7 +1413,8 @@ object AerixDiscordPresence {
         if (modsSuffix != null) {
             stateParts += modsSuffix
         }
-        if (!activity.dimension.isNullOrBlank() &&
+        if (activity.clientUiPage.isNullOrBlank() &&
+            !activity.dimension.isNullOrBlank() &&
             (activity.stage == GameActivityStage.IN_WORLD || activity.stage == GameActivityStage.IN_SERVER)
         ) {
             stateParts += activity.dimension
@@ -1450,14 +1467,21 @@ object AerixDiscordPresence {
         if (clearOnlyMode || !ready || connection == null) return
         if (appContext?.let { readDiskState(it)?.owner } == "none") return
 
-        // Always identify an active game session as Minecraft, regardless of the selected
-        // client/modpack. The verified catalog profile supplies Minecraft's native artwork.
+        // Discord's base Minecraft catalog identity keeps the voice/activity label simply
+        // "Minecraft". The activity card name below remains client-specific.
         val usingGamePresence = inGameMode || isGamePresenceApp(connectedAppId)
         val usingFastClient =
             activeModpackName?.equals("Fast Client", ignoreCase = true) == true ||
                 activeModpackIconUrl == FAST_CLIENT_LOGO_URL
         val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL
-        val cardName = if (usingGamePresence) "Minecraft" else "FN LAUNCHER"
+        val gameCardName = when {
+            usingFastClient -> "Fast Client"
+            activeModpackName.isNullOrBlank() ||
+                activeModpackName.equals("FN Client", ignoreCase = true) ->
+                "Minecraft in FN LAUNCHER"
+            else -> activeModpackName.take(64)
+        }
+        val cardName = if (usingGamePresence) gameCardName else "FN LAUNCHER"
         val clickable = AerixPreferences.discordClickableLinks
         // Preserve the previous presentation: game title while playing, detail line in launcher.
         val statusDisplayType = if (usingGamePresence) 0 else 2
