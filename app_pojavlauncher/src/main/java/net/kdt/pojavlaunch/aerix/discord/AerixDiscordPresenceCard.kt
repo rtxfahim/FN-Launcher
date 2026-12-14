@@ -156,7 +156,7 @@ private fun DiscordRichPresenceLivePreview(
     val usingGameApp = previewInGame
 
     val cardHeader = if (usingGameApp) "Playing a game" else "Playing FN LAUNCHER"
-    val titleLine = if (usingGameApp) "Minecraft in FN LAUNCHER" else "FN LAUNCHER"
+    val titleLine = if (usingGameApp) "Minecraft" else "FN LAUNCHER"
     val detailsLine = if (usingGameApp) "Playing on RXT SMP · Fabric 1.21.1 · via FN LAUNCHER" else "Browsing the dashboard"
     val stateLine = if (usingGameApp) "pay.rxtsmp.top · Fabric 1.21.1 · 48 mods (2 of 4)" else null
 
