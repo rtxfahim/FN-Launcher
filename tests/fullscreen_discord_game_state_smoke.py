@@ -44,10 +44,10 @@ assert "OFFICIAL_MINECRAFT_APPLICATION_ID = 1402418491272986635L" in presence
 assert "1410791091501928458L" not in presence
 activity = block_of(presence, "private fun sendActivity()")
 assert 'usingFastClient -> "Fast Client"' in activity
-assert '"Minecraft in FN LAUNCHER"' in activity
+assert 'else -> "Minecraft"' in activity
 assert 'val cardName = if (usingGamePresence) gameCardName else "FN LAUNCHER"' in activity
 assert '.put("name", cardName)' in activity
-assert 'val titleLine = if (usingGameApp) "Minecraft in FN LAUNCHER" else "FN LAUNCHER"' in card
+assert 'val titleLine = if (usingGameApp) "Minecraft" else "FN LAUNCHER"' in card
 
 # New launches do not replay old latest.log history or reuse a previous session timestamp.
 start = block_of(monitor, "fun start(context: Context, instance: Instance?, rawVersion: String?, launchServer: String?)")
@@ -74,5 +74,5 @@ assert '"Main Menu"' in client
 assert '"Settings"' in client
 assert "syncDiscordClientPage()" in client
 
-assert version.strip() == "versionName=1.0.5"
+assert version.strip() == "versionName=1.0.6"
 print("fullscreen_discord_game_state_smoke: all checks passed")
