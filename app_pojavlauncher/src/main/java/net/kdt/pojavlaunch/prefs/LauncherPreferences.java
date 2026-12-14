@@ -36,7 +36,7 @@ public class LauncherPreferences {
 	 * reserved produced a black strip next to the game (reported as "some space left at the left
 	 * side"), because the game window is rotated to landscape and the cutout then sits on its left.
 	 */
-	public static boolean PREF_IGNORE_NOTCH = true;
+	public static boolean PREF_IGNORE_NOTCH = false;
 	/** Zoom strength of the built-in client ZOOM button, as a percentage of the game FOV. */
 	public static float PREF_ZOOM_FOV_SCALE = 0.45f;
 	public static float PREF_BUTTONSIZE = 100f;
