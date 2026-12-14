@@ -20,7 +20,7 @@ class BrandingIdentitySmoke(unittest.TestCase):
             self.assertIn("'application_package', '" + package + "'", gradle)
         self.assertIn("'storageProviderAuthorities', 'file.fnlaunchr.top.scoped.gamefolder'", gradle)
         self.assertIn("namespace 'net.kdt.pojavlaunch'", gradle)
-        self.assertIn("versionName=1.0.5", (ROOT / "version.properties").read_text())
+        self.assertIn("versionName=1.0.6", (ROOT / "version.properties").read_text())
 
     def test_legacy_ids_are_discoverable_only_for_migration(self):
         manifest = ET.parse(APP / "src/main/AndroidManifest.xml").getroot()
@@ -53,6 +53,11 @@ class BrandingIdentitySmoke(unittest.TestCase):
         client = (APP / "src/main/java/net/kdt/pojavlaunch/aerix/client/AerixClientInstaller.kt").read_text()
         self.assertIn('"FN Client $version"', client)
         self.assertIn('"Aerix Client $mcVersion"', client)  # legacy-name migration remains available
+
+    def test_modpack_browser_uses_fn_branding(self):
+        browser = (APP / "src/main/java/net/kdt/pojavlaunch/aerix/ui/screens/ModpackBrowserScreen.kt").read_text()
+        self.assertIn('text = "FN LAUNCHER"', browser)
+        self.assertNotIn('text = "Aerix"', browser)
 
     def test_quick_tools_removes_aerix_account_branding(self):
         quick = (APP / "src/main/java/net/kdt/pojavlaunch/aerix/ui/screens/QuickToolsScreen.kt").read_text()
