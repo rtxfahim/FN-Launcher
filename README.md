@@ -20,7 +20,7 @@
 
 FN LAUNCHER brings Minecraft: Java Edition profile management, accounts, versions, mod loaders, game files, themes and launcher tools together in an Android app. It is based on open-source launcher projects; the interface and FahimNodes branding have been customized for FN LAUNCHER.
 
-**Current release target:** `1.0.2`  
+**Current release target:** `1.0.6`  
 **Release application ID:** `file.fnlaunchr.top`  
 **Debug application ID:** `file.fnlaunchr.top.debug`
 
@@ -44,7 +44,7 @@ Do not install an APK from the Actions debug artifacts as the public release. De
 
 ## Android package and user data
 
-FN LAUNCHER 1.0.2 installs as `file.fnlaunchr.top`; the debug build installs as `file.fnlaunchr.top.debug`. Android uses the application ID for app-private storage.
+FN LAUNCHER 1.0.6 installs as `file.fnlaunchr.top`; the debug build installs as `file.fnlaunchr.top.debug`. Android uses the application ID for app-private storage.
 
 This is a new package identity. Earlier installations under `net.al.aerixlauncher` or `net.kdt.pojavlaunch` remain separate apps. Android does not automatically move private app data, accounts, preferences or runtimes. Use the launcher's supported import action for accessible game files and instances, and sign in again. Read [the migration guide](docs/APP_ID_MIGRATION.md) before removing an older install.
 
