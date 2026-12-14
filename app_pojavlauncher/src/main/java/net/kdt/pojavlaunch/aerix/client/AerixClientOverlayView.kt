@@ -267,7 +267,6 @@ class AerixClientOverlayView @JvmOverloads constructor(
                 ClientMenuSubPage.PERFORMANCE -> "Settings"
                 ClientMenuSubPage.CAPES -> "Capes"
                 ClientMenuSubPage.CROSSHAIRS -> "Crosshairs"
-                ClientMenuSubPage.HUD_EDITOR -> "HUD Editor"
                 ClientMenuSubPage.UTILITY -> "Utilities"
                 ClientMenuSubPage.INFORMATION -> "Information"
                 ClientMenuSubPage.WAYPOINTS -> "Waypoints"
@@ -378,6 +377,7 @@ class AerixClientOverlayView @JvmOverloads constructor(
         ClientLiveOptionsBridge.activeGameDir = null
         AerixClientInputBridge.clientSessionActive = false
         unregisterGyro()
+        visibility = GONE
         syncDiscordClientPage()
     }
 
