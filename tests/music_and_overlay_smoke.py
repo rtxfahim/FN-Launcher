@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke checks for Music's page, Audius client, offline musics/ storage, Discord RPC, and in-game overlay fixes."""
+"""Smoke checks for FN LAUNCHER local music library and in-game entry points."""
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -15,6 +15,7 @@ for name in (
     'AerixMusicController.kt',
     'MusicArtworkImage.kt',
     'InGameMusicPanel.kt',
+    'LocalMusicLibraryPanel.kt',
 ):
     assert (music_dir / name).is_file(), f'Missing {name}'
 
@@ -31,7 +32,7 @@ for tab in ('SONGS', 'PLAYLISTS', 'DOWNLOADED', 'EXPORTED'):
 
 storage = (music_dir / 'AerixMusicStorage.kt').read_text()
 assert 'musics' in storage
-assert 'Exported Music\'s' in storage or 'Exported Music' in storage
+assert 'Exported Music' in storage
 assert 'MusicPlaylist.ID_DOWNLOADED' in storage
 assert 'MusicPlaylist.ID_EXPORTED' in storage
 
@@ -41,21 +42,35 @@ assert 'searchQuery' in controller
 assert 'soundCategory_music' in controller
 assert 'AerixDiscordPresence.updateMusicState' in controller
 
+# The launcher screen now delegates to the shared local-file library panel.
 musics_screen = (main / 'java/net/kdt/pojavlaunch/aerix/ui/screens/MusicsScreen.kt').read_text()
+assert 'LocalMusicLibraryPanel(' in musics_screen
+assert 'AerixThemeManager.currentAccent()' in musics_screen
+assert 'Modifier.fillMaxSize()' in musics_screen
+assert 'Switch(' not in musics_screen
+
+local_panel = (music_dir / 'LocalMusicLibraryPanel.kt').read_text()
 for expected in (
-    'Sort by',
+    'FN MUSIC',
+    'Your device · private music library',
+    'Import music',
+    'My Music',
+    'Playlists',
     'Downloads',
-    'Previous',
-    'Next',
-    'Make new playlist',
-    'MusicArtworkImage',
-    'AerixMusicController.selectedTab = tab',
-    'NOW PLAYING',
-    'LauncherNowPlayingSeekBar',
-    'Arrangement.spacedBy(6.dp, Alignment.Start)',
+    'PREV',
+    'NEXT',
+    '+ Create playlist',
+    'Edit music details',
+    'Song name',
+    'Artist',
+    'AerixMusicStorage.importLocalAudio',
+    'AerixMusicStorage.renameLocalTrack',
+    'playbackPositionMs',
+    'does not upload your audio',
 ):
-    assert expected in musics_screen, expected
-assert 'Switch(' not in musics_screen, 'Bottom switch in launcher MusicsScreen must stay removed'
+    assert expected in local_panel, expected
+assert 'OpenMultipleDocuments()' in local_panel, 'Local library must support importing audio files'
+assert 'Slider(' in local_panel, 'Local library must expose playback seeking'
 
 artwork = (music_dir / 'MusicArtworkImage.kt').read_text()
 assert 'remember(cacheKey)' in artwork and 'LaunchedEffect(cacheKey)' in artwork
@@ -65,12 +80,9 @@ assert 'ACTION_MUSIC_POSITION_TICK' in service
 assert 'playbackPositionMs' in controller
 
 in_game_panel = (music_dir / 'InGameMusicPanel.kt').read_text()
-assert 'Dialog(' not in in_game_panel, 'InGameMusicPanel must use inline sheets, not Dialog windows'
-assert 'OverlayMusicSubSheet' in in_game_panel
-assert 'Mute Vanilla Music' in in_game_panel
-assert 'MusicArtworkImage' in in_game_panel
-assert 'OverlayNowPlayingSeekBar' in in_game_panel
-assert '+10s' in in_game_panel
+assert 'LocalMusicLibraryPanel(' in in_game_panel
+assert 'onBack = onBack' in in_game_panel
+assert 'Dialog(' not in in_game_panel
 
 client_overlay = (main / 'java/net/kdt/pojavlaunch/aerix/client/AerixClientOverlayView.kt').read_text()
 assert 'ClientMenuSubPage.MUSIC' in client_overlay
@@ -100,4 +112,4 @@ assert 'activeMusicLine' in discord
 assert 'const val MUSICS' in discord
 assert '"MUSICS" -> MUSICS' in discord
 
-print('Music + overlay focus/ESC smoke checks passed')
+print('FN LAUNCHER local music + in-game overlay smoke checks passed')
