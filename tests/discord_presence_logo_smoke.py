@@ -16,7 +16,8 @@ activity_end = source.index("\n    private fun send(frame:", activity_start)
 activity = source[activity_start:activity_end]
 assert 'val cardName = if (usingGamePresence) gameCardName else "FN LAUNCHER"' in activity
 assert 'usingFastClient -> "Fast Client"' in activity
-assert '"Minecraft in FN LAUNCHER"' in activity
+assert 'else -> "Minecraft"' in activity
+assert '"Minecraft in FN LAUNCHER"' not in activity
 assert 'val usingFastClient =' in activity
 assert 'selectedModpackName?.equals("Fast Client", ignoreCase = true)' in activity
 assert 'val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL' in activity
