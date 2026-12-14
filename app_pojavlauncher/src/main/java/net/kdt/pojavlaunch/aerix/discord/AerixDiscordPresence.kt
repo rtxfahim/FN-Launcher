@@ -87,10 +87,12 @@ object AerixDiscordPresence {
 
     private const val CLEAR_FLUSH_DELAY_MS = 400L
     private const val CLEAR_BIND_TIMEOUT_MS = 5_500L
-    internal const val LAUNCHER_EXIT_GRACE_MS = 5 * 60_000L
-    internal const val GAME_EXIT_GRACE_MS = 5 * 60_000L
-    private const val RECONNECT_DELAY_MS = 5_000L
-    private const val MAX_RECONNECT_ATTEMPTS = 2
+    // Keep a just-exited session visible for 5½ minutes. Returning to the launcher/game
+    // reclaims ownership and cancels this timer before it can clear the card.
+    internal const val LAUNCHER_EXIT_GRACE_MS = 5 * 60_000L + 30_000L
+    internal const val GAME_EXIT_GRACE_MS = 5 * 60_000L + 30_000L
+    private const val RECONNECT_DELAY_MS = 3_000L
+    private const val MAX_RECONNECT_DELAY_MS = 60_000L
     private const val PENDING_INTENT_REQUEST_CLEAR = 94120
     private const val STATE_FILE_NAME = "aerix_discord_presence.json"
 
@@ -241,6 +243,14 @@ object AerixDiscordPresence {
                 clearOnlyMode = false
                 pendingClearAppId = 0L
                 finishPendingClearCallbacks()
+                return
+            }
+
+            // Discord can restart its RPC service while Minecraft is still running. Do not
+            // abandon the card after one Binder disconnect: reconnect for as long as our
+            // launcher/game session still owns presence.
+            appContext?.let { app ->
+                if (readDiskState(app)?.owner != "none") scheduleReconnect(app)
             }
         }
     }
@@ -366,10 +376,10 @@ object AerixDiscordPresence {
                     AerixPreferences.discordPresenceEnabled &&
                     code != 1000 &&
                     code != CLOSE_INVALID_CLIENT_ID &&
-                    readDiskState(ctx)?.owner != "none" &&
-                    reconnectAttempts < MAX_RECONNECT_ATTEMPTS
+                    readDiskState(ctx)?.owner != "none"
                 ) {
-                    reconnectAttempts++
+                    // A transient Discord restart must not permanently remove presence from
+                    // long-running sessions. scheduleReconnect applies a capped backoff.
                     scheduleReconnect(ctx)
                 }
             }
@@ -431,6 +441,12 @@ object AerixDiscordPresence {
             pendingClearAppId = 0L
             unbind()
             finishPendingClearCallbacks()
+        } else {
+            appContext?.let { app ->
+                if (AerixPreferences.discordPresenceEnabled && readDiskState(app)?.owner != "none") {
+                    scheduleReconnect(app)
+                }
+            }
         }
     }
 
@@ -768,8 +784,18 @@ object AerixDiscordPresence {
     /** Called from GameActivity.onStop() in `:game`. */
     @JvmStatic
     fun onGameStopped(context: Context?) {
-        val isFinishingOrDestroyed = (context as? Activity)?.let { it.isFinishing || it.isDestroyed } == true
-        onGameStoppedInternal(context, immediate = isFinishingOrDestroyed)
+        val app = context?.applicationContext ?: appContext ?: return
+        appContext = app
+        GameDiscordPresenceMonitor.pause()
+
+        // onStop is NOT a game exit. Android calls it as soon as the player opens Discord,
+        // notifications, or any other app. Keep owner="game" and exitedAtElapsedMs=0 so no
+        // grace timer can clear a still-running Minecraft session, regardless of how long
+        // Discord remains in the foreground.
+        val disk = readDiskState(app) ?: return
+        if (disk.owner == "game" && disk.exitedAtElapsedMs != 0L) {
+            writeDiskState(app, disk.copy(exitedAtElapsedMs = 0L))
+        }
     }
 
     private fun onGameStoppedInternal(context: Context?, immediate: Boolean) {
@@ -805,7 +831,9 @@ object AerixDiscordPresence {
     @JvmStatic
     fun onGameDestroyed(context: Context?) {
         GameDiscordPresenceMonitor.stop()
-        onGameStoppedInternal(context, immediate = true)
+        // Only a destroyed game Activity starts the exit grace timer. If the launcher is
+        // returning to the foreground, onLauncherStarted takes ownership and cancels it.
+        onGameStoppedInternal(context, immediate = false)
     }
 
     /**
@@ -815,7 +843,10 @@ object AerixDiscordPresence {
     @JvmStatic
     fun onProcessExiting(context: Context? = null) {
         val app = context?.applicationContext ?: appContext ?: resolveAnyContext() ?: return
-        onGameStoppedInternal(app, immediate = true)
+        GameDiscordPresenceMonitor.stop()
+        // The foreground game service calls this when the task is removed. Preserve the last
+        // card for the same 5½-minute exit grace instead of clearing it during task teardown.
+        onGameStoppedInternal(app, immediate = false)
     }
 
     /**
@@ -827,12 +858,20 @@ object AerixDiscordPresence {
         val app = context?.applicationContext ?: appContext ?: resolveAnyContext() ?: return
         appContext = app
         cancelGraceClear()
-        cancelPendingReconnect()
         cancelClearAlarm(app)
-        // Preserve the ID that actually published the card for a cold Discord bind.
+
+        // Removing the task counts as leaving the launcher, not as an immediate clear. Keep the
+        // last published card through the same grace window; the timer only clears if no activity
+        // has reclaimed launcher/game ownership in the meantime.
         val disk = readDiskState(app)
-        if (disk != null) writeDiskState(app, disk.copy(owner = "none", exitedAtElapsedMs = SystemClock.elapsedRealtime()))
-        clearAndDetach(app, onComplete)
+        if (disk == null || disk.owner == "none") {
+            clearAndDetach(app, onComplete, onlyIfExited = true)
+            return
+        }
+        val delayMs = if (disk.owner == "game") GAME_EXIT_GRACE_MS else LAUNCHER_EXIT_GRACE_MS
+        writeDiskState(app, disk.copy(exitedAtElapsedMs = SystemClock.elapsedRealtime().coerceAtLeast(1L)))
+        scheduleGraceClear(app, expectedOwner = disk.owner, delayMs = delayMs)
+        onComplete?.invoke()
     }
 
     /** Invoked in `:launcher` when SocialNotificationReceiver receives ACTION_DISCORD_GAME_STARTED or UPDATE. */
@@ -997,6 +1036,9 @@ object AerixDiscordPresence {
 
     private fun scheduleReconnect(app: Context) {
         cancelPendingReconnect()
+        val exponent = reconnectAttempts.coerceAtMost(5)
+        val delayMs = (RECONNECT_DELAY_MS * (1L shl exponent)).coerceAtMost(MAX_RECONNECT_DELAY_MS)
+        reconnectAttempts = (reconnectAttempts + 1).coerceAtMost(6)
         val runnable = Runnable {
             reconnectRunnable = null
             if (!AerixPreferences.discordPresenceEnabled) return@Runnable
@@ -1005,7 +1047,8 @@ object AerixDiscordPresence {
             attach(app)
         }
         reconnectRunnable = runnable
-        main.postDelayed(runnable, RECONNECT_DELAY_MS)
+        main.postDelayed(runnable, delayMs)
+        Log.i(TAG, "Discord RPC reconnect scheduled in ${delayMs}ms while session remains active")
     }
 
     private fun scheduleGraceClear(app: Context, expectedOwner: String, delayMs: Long) {
@@ -1078,7 +1121,10 @@ object AerixDiscordPresence {
         bound = runCatching {
             appContext!!.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
         }.getOrDefault(false)
-        if (!bound) Log.w(TAG, "Could not bind to Discord's RPC service")
+        if (!bound) {
+            Log.w(TAG, "Could not bind to Discord's RPC service")
+            scheduleReconnect(appContext!!)
+        }
     }
 
     /** Drop the connection immediately (internal helper; use [clearAndDetach] to clear profile first). */
