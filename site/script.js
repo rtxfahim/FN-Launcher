@@ -60,12 +60,12 @@ async function renderReleaseNotes(version,release){
   }catch(_){}
  }
  if(!body)return;
- const changes=body.split(/^##\\s+Changes\\s*$/im).pop();
- const rows=changes.split(/\\r?\\n/).map(line=>line.trim()).filter(line=>/^[-*]\\s+/.test(line));
+ const changes=body.split(/^##\s+Changes\s*$/im).pop();
+ const rows=changes.split(/\r?\n/).map(line=>line.trim()).filter(line=>/^[-*]\s+/.test(line));
  if(!rows.length)return;
  list.replaceChildren();
  rows.forEach((row,index)=>{
-  const plain=row.replace(/^[-*]\\s+/,'').replace(/\\*\\*/g,'').replace(/`/g,'').trim();
+  const plain=row.replace(/^[-*]\s+/,'').replace(/\*\*/g,'').replace(/`/g,'').trim();
   const item=document.createElement('li');
   const number=document.createElement('span');
   number.className='change-no';
@@ -88,12 +88,12 @@ function architecture(asset){
 }
 function deduplicateApks(assets){
  const unique=new Map();
- (assets||[]).filter(asset=>/\\.apk$/i.test(asset.name)).forEach(asset=>{
-  const cleanName=asset.name.replace(/-[0-9a-f]{7,}(?=\\.apk$)/i,'');
+ (assets||[]).filter(asset=>/\.apk$/i.test(asset.name)).forEach(asset=>{
+  const cleanName=asset.name.replace(/-[0-9a-f]{7,}(?=\.apk$)/i,'');
   const key=asset.digest||(cleanName.toLowerCase()+':'+asset.size);
   const previous=unique.get(key);
-  const stamped=/-[0-9a-f]{7,}\\.apk$/i.test(asset.name);
-  const previousStamped=previous&&/-[0-9a-f]{7,}\\.apk$/i.test(previous.name);
+  const stamped=/-[0-9a-f]{7,}\.apk$/i.test(asset.name);
+  const previousStamped=previous&&/-[0-9a-f]{7,}\.apk$/i.test(previous.name);
   if(!previous||(previousStamped&&!stamped))unique.set(key,asset);
  });
  return Array.from(unique.values());
@@ -118,7 +118,7 @@ function setReleasePage(anchor){
 }
 function setDirectDownload(anchor,asset){
  const url=asset&&asset.browser_download_url;
- if(!url||!/^https:\\/\\/github\\.com\\/rtxfahim\\/FN-Launcher\\/releases\\/download\\//i.test(url)){
+ if(!url||!/^https:\/\/github\.com\/rtxfahim\/FN-Launcher\/releases\/download\//i.test(url)){
   setReleasePage(anchor);return;
  }
  anchor.href=url;
