@@ -52,12 +52,11 @@ import java.util.UUID
  *      clickable headline & status links (`details_url`, `state_url`) opening the official FahimNodes
  *      Launcher website and Discord community, action buttons (`About Aerix` + `Join Discord`),
  *      and live Aerix Social party size `(current of max)`.
- * 2. **Official Minecraft Game Profile Mode** (Hybrid in-game option, enabled by default):
- *    - While in-game, switches RPC connection to Minecraft's verified Discord catalog ID
- *      (`1402418491272986635`, with automatic cascade fallback to `356875570916753438` and then
- *      Aerix's ID `1563812135744839771` if a mobile client rejects external catalog IDs) so
- *      tapping the card on Discord opens Minecraft's native full-screen Game Profile sheet while
- *      displaying `"via FN LAUNCHER"` and the Aerix badge.
+ * 2. **Official Minecraft Game Profile Mode** (always used while a game is running):
+ *    - Every Minecraft Java client/modpack connects through Discord's verified Minecraft catalog
+ *      identity (`1402418491272986635`), so the profile reads `Playing Minecraft` and uses the
+ *      official Minecraft artwork. Server favicon art can be shown as the cover, with the
+ *      FahimNodes launcher badge and `via FN LAUNCHER` attribution.
  * 3. **Session ownership & exit cleanup**:
  *    - A game that is merely backgrounded keeps owning Rich Presence indefinitely; opening
  *      Discord or another app never starts an exit timer while the game Activity still exists.
@@ -79,8 +78,10 @@ object AerixDiscordPresence {
     const val FN_LOGO_URL =
         "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/All-fn-logo.png"
 
-    /** Verified Discord catalog IDs for Minecraft's native Game Profile sheet. */
-    /** Uploaded First-client.jpg: the Fast Client/RXT orange brand image (do not use pack artwork). */
+    /** Discord's verified Minecraft game identity used for the native Minecraft profile. */
+    const val OFFICIAL_MINECRAFT_APPLICATION_ID = 1402418491272986635L
+
+    /** Legacy IDs retained only so older saved sessions can be cleared during upgrade. */
     const val FAST_CLIENT_LOGO_URL = "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/First-client.jpg"
     const val FAST_CLIENT_APPLICATION_ID = 1580986405880987853L
     const val FN_MINECRAFT_APPLICATION_ID = 1581222128353808449L
@@ -384,26 +385,25 @@ object AerixDiscordPresence {
     }
 
     private fun isGamePresenceApp(id: Long): Boolean =
-        id == FN_MINECRAFT_APPLICATION_ID || id == FAST_CLIENT_APPLICATION_ID
+        id == OFFICIAL_MINECRAFT_APPLICATION_ID ||
+            id == FN_MINECRAFT_APPLICATION_ID || id == FAST_CLIENT_APPLICATION_ID
 
     private fun resolveDesiredAppId(): Long? {
-        val launcherAppId = DiscordAppId.asLong(appContext) ?: return null
-        if (DiscordAppId.hasCustomOverride() || !inGameMode) return launcherAppId
+        if (!inGameMode) return DiscordAppId.asLong(appContext)
 
-        val gameAppId = if (activeModpackName.equals("Fast Client", ignoreCase = true)) {
-            FAST_CLIENT_APPLICATION_ID
-        } else {
-            FN_MINECRAFT_APPLICATION_ID
-        }
-        // If Discord rejects a configured game application, keep the launcher presence alive.
-        return gameAppId.takeIf { it !in rejectedAppIds } ?: launcherAppId
+        // Use Discord's real Minecraft game identity for every Java client/modpack, including
+        // Fast Client. The launcher app is only the fallback if this Discord client rejects it.
+        return OFFICIAL_MINECRAFT_APPLICATION_ID.takeIf { it !in rejectedAppIds }
+            ?: DiscordAppId.asLong(appContext)
     }
 
     private fun resolveClearTargetAppId(): Long? {
         if (pendingClearAppId > 0L) return pendingClearAppId
         if (connectedAppId > 0L) return connectedAppId
-        val diskId = appContext?.let { readDiskState(it)?.activeAppId } ?: 0L
+        val disk = appContext?.let { readDiskState(it) }
+        val diskId = disk?.activeAppId ?: 0L
         if (diskId > 0L) return diskId
+        if (disk?.owner == "game") return OFFICIAL_MINECRAFT_APPLICATION_ID
         return DiscordAppId.asLong(appContext)
     }
 
@@ -1447,20 +1447,15 @@ object AerixDiscordPresence {
     private fun sendActivity() {
         if (clearOnlyMode || !ready || connection == null) return
         if (appContext?.let { readDiskState(it)?.owner } == "none") return
-        val usingFastClient = connectedAppId == FAST_CLIENT_APPLICATION_ID
-        val usingMinecraftProfile = connectedAppId == FN_MINECRAFT_APPLICATION_ID
-        val usingGamePresence = usingFastClient || usingMinecraftProfile
-        val clickable = AerixPreferences.discordClickableLinks
 
-        val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL
-        val cardName = when {
-            usingFastClient -> "Fast Client"
-            usingMinecraftProfile -> "Minecraft in FN LAUNCHER"
-            else -> "FN LAUNCHER"
-        }
-        // Game sessions use the configured Minecraft/Fast Client applications; launcher browsing uses FN LAUNCHER.
+        // Always identify an active game session as Minecraft, regardless of the selected
+        // client/modpack. The verified catalog profile supplies Minecraft's native artwork.
+        val usingGamePresence = inGameMode || isGamePresenceApp(connectedAppId)
+        val clientLogoUrl = FN_LOGO_URL
+        val cardName = if (usingGamePresence) "Minecraft" else "FN LAUNCHER"
+        val clickable = AerixPreferences.discordClickableLinks
         val statusDisplayType = if (usingGamePresence) 0 else 2
-        val effectiveDetails = if (usingMinecraftProfile && !details.contains("FN", ignoreCase = true)) {
+        val effectiveDetails = if (usingGamePresence && !details.contains("FN", ignoreCase = true)) {
             "$details · via FN LAUNCHER"
         } else {
             details
@@ -1481,7 +1476,7 @@ object AerixDiscordPresence {
             .put("state", effectiveState)
             .put("timestamps", JSONObject().put("start", startedAt.coerceAtLeast(1L)))
 
-        // Live Aerix Social Party size `(current of max)` when in an active party!
+        // Live Aerix Social Party size (current of max) when in an active party.
         if (supportsExtendedFields) {
             val activeParty = runCatching {
                 SocialBackend.parties.firstOrNull { !it.isExpired() }
@@ -1508,36 +1503,28 @@ object AerixDiscordPresence {
         ).joinToString(" · ").ifBlank { state }
 
         when {
-            // A live server favicon has priority; the selected client brand remains the small badge.
+            // Keep a live server favicon as the cover, with the FahimNodes launcher badge.
             validServerIcon != null -> {
                 val serverLabel = activeServerName ?: activeServerAddress ?: "Minecraft Server"
                 val addrNote = activeServerAddress?.takeIf { !it.equals(serverLabel, true) }?.let { " ($it)" } ?: ""
                 assets.put("large_image", validServerIcon)
                 assets.put("large_text", "Server: $serverLabel$addrNote · ${activeActivityLine ?: "Playing Multiplayer"}".take(128))
                 assets.put("small_image", clientLogoUrl)
-                assets.put(
-                    "small_text",
-                    if (usingFastClient) "FAST CLIENT · $stackCaption".take(128)
-                    else "FN LAUNCHER · $stackCaption".take(128)
-                )
+                assets.put("small_text", "via FN LAUNCHER · $stackCaption".take(128))
+            }
+            usingGamePresence -> {
+                // Do not replace Minecraft's official cover art with launcher artwork. Discord uses
+                // the verified game's own art; our logo remains a small "via FN LAUNCHER" badge.
+                assets.put("small_image", clientLogoUrl)
+                assets.put("small_text", "via FN LAUNCHER · $stackCaption".take(128))
             }
             else -> {
-                // Fast Client uses the owner-uploaded First-client.jpg, never the modpack cover.
                 assets.put("large_image", clientLogoUrl)
-                assets.put("large_text", if (usingFastClient) {
-                    "FAST CLIENT · $stackCaption".take(128)
-                } else if (usingGamePresence) {
-                    "FN LAUNCHER · $stackCaption".take(128)
-                } else {
-                    "FN LAUNCHER — FahimNodes Website & Info"
-                })
-                if (usingFastClient) {
-                    assets.put("small_image", FN_LOGO_URL)
-                    assets.put("small_text", "Powered by FN LAUNCHER")
-                }
+                assets.put("large_text", "FN LAUNCHER — FahimNodes Website & Info")
             }
         }
-        val sig = "$cardName|$effectiveDetails|$state|${assets.optString("large_image")}|${assets.optString("small_image")}|${activity.optString("party")}"
+
+        val sig = "$cardName|$effectiveDetails|$effectiveState|${assets.optString("large_image")}|${assets.optString("small_image")}|${activity.optString("party")}"
         if (sig == lastSentSignature) return
         lastSentSignature = sig
 
@@ -1548,7 +1535,7 @@ object AerixDiscordPresence {
             val packUrl = activeModpackPageUrl?.takeIf { isValidHttpAssetUrl(it) }
             activity.put("details_url", packUrl ?: FAHIMNODES_WEBSITE_URL)
             activity.put("state_url", FAHIMNODES_DISCORD_URL)
-            assets.put("large_url", if (usingFastClient) FAHIMNODES_WEBSITE_URL else serverPageUrl ?: packUrl ?: FAHIMNODES_WEBSITE_URL)
+            assets.put("large_url", serverPageUrl ?: packUrl ?: FAHIMNODES_WEBSITE_URL)
             if (validServerIcon != null || usingGamePresence) {
                 assets.put("small_url", packUrl ?: FAHIMNODES_DISCORD_URL)
             }
