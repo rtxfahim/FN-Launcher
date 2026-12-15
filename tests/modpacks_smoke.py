@@ -157,7 +157,6 @@ check("packs.chunked(2)" in screen and "ModpackFolder(pack)" in screen,
 check("COMING SOON" not in screen,
        "the old Coming Soon placeholder must not be shown")
 # Legacy expectations intentionally removed: no ComingSoonFolder or LazyVerticalGrid.
-      "the grid must reserve room for the packs that are still coming")
 check("rememberPackArtwork" in screen, "each folder must show the pack's own artwork")
 
 # The installer must prefer the bundled mark, and only reach for the network when it has none.
