@@ -791,12 +791,39 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         super.onStop();
     }
 
+    /**
+     * Capture the last useful signal Android gives us before it may reclaim the game process.
+     * PSS includes the in-process JVM and native renderer allocations; on 32-bit devices we also
+     * record the largest free virtual-address block to help distinguish RAM pressure from
+     * address-space fragmentation. This diagnostic is small and never records game/account data.
+     */
+    private void recordGameMemoryPressure(int level) {
+        try {
+            android.app.ActivityManager manager =
+                    (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo memory =
+                    new android.app.ActivityManager.MemoryInfo();
+            if (manager != null) manager.getMemoryInfo(memory);
+            long processPssMb = android.os.Debug.getPss() / 1024L;
+            long availableMb = memory.availMem / (1024L * 1024L);
+            String addressSpace = net.kdt.pojavlaunch.Architecture.is32BitsDevice()
+                    ? ", largestFreeAddressBlock=" + Tools.getMaxContinuousAddressSpaceSize() + " MB"
+                    : "";
+            LaunchDiagnostics.mark(this, "Android memory pressure level=" + level
+                    + ", gameProcessPss=" + processPssMb + " MB"
+                    + ", systemAvailable=" + availableMb + " MB" + addressSpace);
+        } catch (Throwable error) {
+            Log.w("GameActivity", "Could not record memory-pressure diagnostics", error);
+        }
+    }
+
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
         if (level >= TRIM_MEMORY_RUNNING_MODERATE) {
             net.kdt.pojavlaunch.aerix.music.MusicArtworkImageKt.clearMusicArtworkCache();
             net.kdt.pojavlaunch.aerix.loading.AerixLoadingWallpaper.detach();
+            recordGameMemoryPressure(level);
         }
     }
 
@@ -805,6 +832,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         super.onLowMemory();
         net.kdt.pojavlaunch.aerix.music.MusicArtworkImageKt.clearMusicArtworkCache();
         net.kdt.pojavlaunch.aerix.loading.AerixLoadingWallpaper.detach();
+        recordGameMemoryPressure(80);
     }
 
     /**
