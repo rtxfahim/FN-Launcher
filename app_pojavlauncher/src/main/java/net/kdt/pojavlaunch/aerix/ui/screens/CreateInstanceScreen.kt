@@ -420,9 +420,7 @@ fun CreateInstanceScreen(activity: FragmentActivity, onClose: () -> Unit) {
                 ) {
                     // 1. Instance Name & Icon
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .guideAnchor(AerixGuideState.LOADER),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
@@ -473,7 +471,12 @@ fun CreateInstanceScreen(activity: FragmentActivity, onClose: () -> Unit) {
                     HorizontalDivider(color = AerixSurface.borderSoft)
 
                     // 2. Mod Loader Grid
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .guideAnchor(AerixGuideState.LOADER),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         Text(
                             text = stringResource(R.string.aerix_create_loader_heading).uppercase(),
                             color = accent,
