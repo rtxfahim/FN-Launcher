@@ -32,6 +32,7 @@ package net.kdt.pojavlaunch.aerix.ui.screens
 
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import android.widget.Toast
 import android.provider.OpenableColumns
 import androidx.compose.foundation.background
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -161,6 +162,7 @@ internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
                     selectedGameVersion = info.gameVersions.firstOrNull().orEmpty()
                 } catch (failure: Throwable) {
                     importError = failure.message ?: "Could not read this modpack archive."
+                    Toast.makeText(context, importError, Toast.LENGTH_LONG).show()
                 } finally {
                     isInspecting = false
                 }
