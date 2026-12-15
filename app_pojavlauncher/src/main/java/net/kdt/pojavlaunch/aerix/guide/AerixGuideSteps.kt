@@ -68,6 +68,11 @@ object AerixGuideState {
         AerixPreferences.saveGuidePlayed(true)
     }
 
+    /** Compatibility for older entry points; new installs use the explicit Start/Skip dialog. */
+    fun startOnFirstRun() = start()
+
+    fun replay() = start()
+
     /** Skip is a persisted choice; the offer is not shown again on this installation. */
     fun skip() {
         running = false
