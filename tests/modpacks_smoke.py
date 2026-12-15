@@ -137,27 +137,36 @@ check("aerixPackId" in pathlib.Path(
     APP / "instances/Instance.java").read_text(),
     "Instance must carry the catalogue pack id")
 
-# ---------------------------------------------------------------- screen wiring
+# ---------------------------------------------------------------- live browser wiring
 screen = SCREEN.read_text()
-check("AerixModpackInstaller.install(context, pack, selected)" in screen,
-      "the button must install the build the version picker has selected")
-check('onClearError = { importError = null }' in screen and 'TextButton(onClick = onClearError) { Text("Dismiss") }' in screen,
-      "a failed local archive inspection must let the player dismiss the import error")
-check("sizeBytes" in screen, "the screen reports the download size when the catalogue has one")
-check("ModpackPage" in screen, "tapping a pack folder must open the pack's own page")
-check("VersionRow" in screen, "the pack page must list its builds as a choice")
-check("AerixModpackCatalog.load()" in screen,
-       "the screen must load the remote FN modpack catalogue")
-check("packs = AerixModpackCatalog.packs" in screen,
-       "the catalogue results must be passed into the screen")
-check("onOpenPack = { selectedPack = it }" in screen,
-       "tapping a catalogue folder must open its selected modpack")
-check("packs.chunked(2)" in screen and "ModpackFolder(pack)" in screen,
-       "available packs must be rendered as selectable folder cards")
-check("COMING SOON" not in screen,
-       "the old Coming Soon placeholder must not be shown")
-# Legacy expectations intentionally removed: no ComingSoonFolder or LazyVerticalGrid.
-check("rememberPackArtwork" in screen, "each folder must show the pack's own artwork")
+active_screen = screen[screen.index("internal fun ModpacksScreen"):screen.index("/** Curated catalogue")]
+browser = (AERIX / "ui/screens/ModpackBrowserScreen.kt").read_text()
+common_api = (APP / "modloaders/modpacks/api/CommonApi.java").read_text()
+
+check("ModpackBrowserScreen(" in active_screen,
+      "the Modpacks page must render the screenshot-style live browser")
+check("CommonApi(context.getString(R.string.curseforge_api_key))" in active_screen,
+      "the live browser must use the combined Modrinth + CurseForge API")
+check("AerixModpackCatalog.load()" not in active_screen,
+      "the old two-pack fixed catalogue must not be loaded into the screen")
+check("ModpackFolders(" not in active_screen and "packs = AerixModpackCatalog.packs" not in active_screen,
+      "the old two-entry folder grid must no longer be the visible Modpacks page")
+check("VersionSelectorDialog.open(context, true)" in active_screen,
+      "Minecraft version selection must still be wired into the live browser")
+check("AerixModpackInstaller.inspectLocalArchive(copied)" in active_screen and
+      "AerixModpackInstaller.installLocalArchive(" in active_screen,
+      "Import Local must keep its real archive inspection and installation flow")
+check("ModpackBrowserScreen(" in browser and "ModpackCard(" in browser,
+      "the live browser must render its remote search results as cards")
+check("ModpackSourceFilter.ALL" in browser and "MODRINTH" in browser and "CURSEFORGE" in browser,
+      "the browser must retain All / Modrinth / CurseForge filters")
+check("GridCells.Adaptive(minSize = 310.dp)" in browser,
+      "the screenshot-style responsive card grid must be used")
+check("ModpackDetailDialog(" in browser and "onInstall = { detail, versionIdx" in browser,
+      "choosing a remote card must open version selection and the real installer")
+check("mModrinthApi = ModrinthApi()" in common_api and
+      "mCurseforgeApi = CurseforgeApi(curseforgeApiKey)" in common_api,
+      "the browser API must combine both live providers")
 
 # The installer must prefer the bundled mark, and only reach for the network when it has none.
 check("AerixModpackIcons.writeOnto(context, instance, pack.id)" in installer,
