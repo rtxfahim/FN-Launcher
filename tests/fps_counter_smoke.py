@@ -160,6 +160,15 @@ check("aerix_ingame_menu_fps_counter" in screen,
 check("override fun isFpsCounterOn()" in menu_view and "override fun onToggleFpsCounter(" in menu_view,
       "the placeholder callbacks must satisfy the interface, or the menu cannot compile")
 
+# The native swap counter is shared with bundled GLFW. It must not depend on a
+# particular Java Platform backend class, because renderer wrappers may replace that type.
+check("long count = NativeFrameCounter.read();" in view,
+      "FpsView must always try the native bundled-GLFW counter")
+check("GLFWBackend" not in view and "Platform.PLATFORM instanceof" not in view,
+      "FPS sampling must not be disabled by a Java backend type check")
+check("ClientFpsProbe.read()" in view,
+      "the bundled client telemetry source must remain as the non-GLFW fallback")
+
 activity = (JAVA / "game/GameActivity.java").read_text()
 check("public boolean isFpsCounterOn()" in activity,
       "the activity is where the per-instance answer lives")
