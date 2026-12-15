@@ -146,9 +146,18 @@ check('onClearError = { importError = null }' in screen and 'TextButton(onClick 
 check("sizeBytes" in screen, "the screen reports the download size when the catalogue has one")
 check("ModpackPage" in screen, "tapping a pack folder must open the pack's own page")
 check("VersionRow" in screen, "the pack page must list its builds as a choice")
-check("ComingSoonFolder" in screen,
+check("AerixModpackCatalog.load()" in screen,
+       "the screen must load the remote FN modpack catalogue")
+check("packs = AerixModpackCatalog.packs" in screen,
+       "the catalogue results must be passed into the screen")
+check("onOpenPack = { selectedPack = it }" in screen,
+       "tapping a catalogue folder must open its selected modpack")
+check("packs.chunked(2)" in screen and "ModpackFolder(pack)" in screen,
+       "available packs must be rendered as selectable folder cards")
+check("COMING SOON" not in screen,
+       "the old Coming Soon placeholder must not be shown")
+# Legacy expectations intentionally removed: no ComingSoonFolder or LazyVerticalGrid.
       "the grid must reserve room for the packs that are still coming")
-check("LazyVerticalGrid" in screen, "packs are drawn as a grid of folders, not a column of cards")
 check("rememberPackArtwork" in screen, "each folder must show the pack's own artwork")
 
 # The installer must prefer the bundled mark, and only reach for the network when it has none.
