@@ -42,6 +42,8 @@ check(not any("/releases/latest" in u for u in urls),
       "download buttons point at")
 check("PACK_BASE_URLS" in catalog and "downloadUrls" in catalog,
       "pack files must resolve against the same mirrors, in the same order")
+check(all("rtxfahim/FN-Launcher" in u for u in urls),
+      "the catalogue and archive mirrors must point to the FN Launcher repository")
 
 # ---------------------------------------------------------------- no in-APK packs
 for archive in ROOT.glob("app_pojavlauncher/src/main/assets/**/*.mrpack"):
