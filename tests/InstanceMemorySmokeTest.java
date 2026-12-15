@@ -44,8 +44,13 @@ public final class InstanceMemorySmokeTest {
             if (safe < previous) throw new AssertionError("went backwards at " + device);
             previous = safe;
         }
-        // A 32-bit device keeps Pojav's stricter limit of 1 GB.
-        equal(1024, InstanceMemory.safeMb(4096, true));
+        // 32-bit processes have less contiguous virtual address space for the VM and native
+        // renderer. The Java heap is capped at 768 MB and scales down on smaller devices.
+        equal(768, InstanceMemory.safeMb(4096, true));
+        equal(768, InstanceMemory.safeMb(3072, true));
+        equal(768, InstanceMemory.safeMb(2048, true));
+        equal(600, InstanceMemory.safeMb(1600, true));
+        equal(384, InstanceMemory.safeMb(1024, true));
         equal(800, InstanceMemory.safeMb(1600, false));
         System.out.println("Instance memory smoke tests passed");
     }
