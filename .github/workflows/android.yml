@@ -59,6 +59,9 @@ jobs:
           gradle :app_pojavlauncher:bundleFullGplay
           mv app_pojavlauncher/build/outputs/bundle/fullGplay/app_pojavlauncher-full-gplay.aab out/app-gplay.aab
 
+      - name: Run FN tutorial guide smoke
+        run: python3 tests/tutorial_guide_smoke.py
+
       - name: Run Microsoft account security smoke
         run: python3 tests/microsoft_account_storage_smoke.py
 
