@@ -64,7 +64,7 @@ check('"Start Tutorial"' in dialogs and '"Skip Tutorial"' in dialogs,
       "first-run dialog must have Start Tutorial and Skip Tutorial actions")
 check('"Tutorial Completed!"' in dialogs and '"ready to use"' in dialogs,
       "completion dialog must confirm the launcher is ready")
-check("!AerixPreferences.guidePlayed" in shell and "notificationPromptAnswered" in shell,
+check("!AerixPreferences.guideV107ChoiceSaved" in shell and "notificationPromptAnswered" in shell,
       "show the tutorial offer only once, after the notification prompt")
 check("FirstRunTutorialOfferDialog(" in shell and "AerixGuideState.skip()" in shell,
       "the shell must wire Start and Skip to the persisted guide state")
