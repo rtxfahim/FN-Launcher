@@ -68,6 +68,11 @@ jobs:
       - name: Run low-end animated wallpaper smoke
         run: python3 tests/low_end_wallpaper_smoke.py
 
+      - name: Verify FN Launcher 1.0.7 demo metadata
+        run: |
+          python3 tests/release_100_smoke.py
+          python3 tests/release_signing_smoke.py
+
       - name: Verify modpack archives
         run: python3 tests/modpack_archives_test.py
 
