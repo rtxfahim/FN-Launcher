@@ -22,6 +22,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.graphics.Matrix
+import android.graphics.Movie
 import android.graphics.SurfaceTexture
 import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.BitmapDrawable
@@ -29,8 +30,10 @@ import android.graphics.drawable.Drawable
 import android.media.MediaMetadataRetriever
 import android.media.MediaPlayer
 import android.os.Build
+import android.os.SystemClock
 import android.view.Surface
 import android.view.TextureView
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.compose.runtime.Composable
@@ -49,6 +52,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileInputStream
+import kotlin.math.max
 
 /** Video containers the platform can decode. Anything else is treated as an animated image. */
 private val VIDEO_EXTENSIONS = setOf("mp4", "webm", "mkv", "m4v", "mov", "3gp")
@@ -232,6 +237,13 @@ fun AnimatedImageWallpaper(
     modifier: Modifier = Modifier,
     onError: () -> Unit = {}
 ) {
+    // ImageDecoder/AnimatedImageDrawable arrived in Android 9. Keep GIFs animated on the
+    // launcher's API 23-27 devices too, rather than silently showing BitmapFactory's first frame.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P && file.extension.equals("gif", ignoreCase = true)) {
+        LegacyGifWallpaper(file = file, motion = motion, modifier = modifier, onError = onError)
+        return
+    }
+
     val drawable = remember(file.absolutePath) { decodeWallpaperImage(file, onError) }
 
     AndroidView(
@@ -249,10 +261,111 @@ fun AnimatedImageWallpaper(
             view.setImageDrawable(drawable)
             val animated = drawable as? AnimatedImageDrawable
             if (animated != null) {
+                animated.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE
                 if (motion) animated.start() else animated.stop()
             }
         }
     )
+}
+
+/**
+ * Android 6-8 GIF playback. android.graphics.Movie is available on the launcher's full API range,
+ * unlike AnimatedImageDrawable (API 28). Draw one cropped frame at 25 fps and stop invalidating
+ * while the user's global motion switch or fullscreen intro pauses wallpaper playback.
+ */
+@Composable
+private fun LegacyGifWallpaper(
+    file: File,
+    motion: Boolean,
+    modifier: Modifier,
+    onError: () -> Unit
+) {
+    var loadComplete by remember(file.absolutePath) { mutableStateOf(false) }
+    val movie by produceState<Movie?>(initialValue = null, key1 = file.absolutePath) {
+        val decoded = withContext(Dispatchers.IO) {
+            runCatching { FileInputStream(file).use { Movie.decodeStream(it) } }.getOrNull()
+        }
+        value = decoded
+        loadComplete = true
+    }
+
+    LaunchedEffect(file.absolutePath, loadComplete, movie) {
+        if (loadComplete && movie == null) onError()
+    }
+
+    AndroidView(
+        modifier = modifier,
+        factory = { GifMovieView(it) },
+        update = { view ->
+            if (loadComplete) view.setMovie(movie)
+            view.setPlaying(motion && movie != null)
+        }
+    )
+}
+
+/** Small software-rendered GIF surface for pre-Android-9 devices. */
+private class GifMovieView(context: android.content.Context) : View(context) {
+    private var movie: Movie? = null
+    private var playing = false
+    private var startedAt = 0L
+    private var elapsedBeforePause = 0L
+
+    init {
+        setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+    }
+
+    fun setMovie(value: Movie?) {
+        if (movie === value) return
+        movie = value
+        elapsedBeforePause = 0L
+        startedAt = SystemClock.uptimeMillis()
+        invalidate()
+    }
+
+    fun setPlaying(value: Boolean) {
+        if (playing == value) return
+        if (value) {
+            startedAt = SystemClock.uptimeMillis() - elapsedBeforePause
+            playing = true
+            postInvalidateOnAnimation()
+        } else {
+            elapsedBeforePause = (SystemClock.uptimeMillis() - startedAt).coerceAtLeast(0L)
+            playing = false
+            invalidate()
+        }
+    }
+
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        super.onDraw(canvas)
+        val current = movie ?: return
+        val sourceWidth = current.width()
+        val sourceHeight = current.height()
+        if (sourceWidth <= 0 || sourceHeight <= 0 || width <= 0 || height <= 0) return
+
+        val duration = current.duration().coerceAtLeast(100)
+        val elapsed = if (playing) {
+            (SystemClock.uptimeMillis() - startedAt).coerceAtLeast(0L)
+        } else {
+            elapsedBeforePause
+        }
+        current.setTime((elapsed % duration).toInt())
+
+        val scale = max(width.toFloat() / sourceWidth, height.toFloat() / sourceHeight)
+        val drawWidth = sourceWidth * scale
+        val drawHeight = sourceHeight * scale
+        canvas.save()
+        canvas.translate((width - drawWidth) * 0.5f, (height - drawHeight) * 0.5f)
+        canvas.scale(scale, scale)
+        current.draw(canvas, 0f, 0f)
+        canvas.restore()
+
+        if (playing) postInvalidateDelayed(40L)
+    }
+
+    override fun onDetachedFromWindow() {
+        setPlaying(false)
+        super.onDetachedFromWindow()
+    }
 }
 
 private fun decodeWallpaperImage(file: File, onError: () -> Unit): Drawable? = runCatching {
