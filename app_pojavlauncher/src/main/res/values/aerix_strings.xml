@@ -46,7 +46,7 @@
     <string name="aerix_ingame_menu_keycode">Send custom keycode</string>
     <string name="aerix_ingame_menu_quick_settings">Quick settings</string>
     <string name="aerix_ingame_menu_controls">Custom controls</string>
-    <string name="aerix_ingame_menu_downloads">In-Game Downloads</string>
+    <string name="aerix_ingame_menu_downloads">Shaders &amp; Resource Packs</string>
     <string name="aerix_ingame_menu_close">Close the menu</string>
     <string name="aerix_ingame_menu_no_account">No account</string>
 
