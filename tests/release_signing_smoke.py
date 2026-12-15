@@ -3,6 +3,7 @@
 from pathlib import Path
 import subprocess
 import sys
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 GRADLE = (ROOT / "app_pojavlauncher/build.gradle").read_text()
@@ -35,7 +36,11 @@ check("LEGACY=true" not in WF and "--next-signer" not in WF,
       "FN LAUNCHER release must be single-signed")
 check("Verify release signing on every APK" in WF and "exactly one signer" in WF,
       "workflow must verify exactly one signer on all APKs")
-check("# RELEASE_MARK=1.0.6" in WF, "release marker must match the new version")
+version_text = (ROOT / "version.properties").read_text()
+version_match = re.search(r"^versionName=(\d+\.\d+\.\d+)$", version_text, re.MULTILINE)
+version_name = version_match.group(1) if version_match else ""
+check(bool(version_name) and f"# RELEASE_MARK={version_name}" in WF,
+      "release marker must match version.properties")
 if errors:
     print("release signing smoke: FAILED")
     for error in errors: print(" -", error)

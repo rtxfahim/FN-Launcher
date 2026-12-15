@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FN LAUNCHER 1.0.6 package, updater and release workflow smoke test."""
+"""FN LAUNCHER package, updater and release workflow smoke test."""
 from pathlib import Path
 import sys
 import re
@@ -16,7 +16,9 @@ errors = []
 def check(ok, message):
     if not ok: errors.append(message)
 
-check(re.search(r"^versionName=\d+\.\d+\.\d+$", version, re.MULTILINE) is not None, "version.properties must contain a semantic version")
+version_match = re.search(r"^versionName=(\d+\.\d+\.\d+)$", version, re.MULTILINE)
+version_name = version_match.group(1) if version_match else ""
+check(bool(version_name), "version.properties must contain a semantic version")
 check('applicationId "file.fnlaunchr.top"' in gradle, "release applicationId must be file.fnlaunchr.top")
 check("applicationIdSuffix '.debug'" in gradle, "debug must be a separate app ID")
 check("versionCode AERIX_VERSION_CODE" in gradle, "versionCode must derive from version.properties")
@@ -26,15 +28,17 @@ check("/rtxfahim/FN-Launcher/releases/download/" in policy, "updater must trust 
 check("api.github.com/repos/rtxfahim/FN-Launcher/releases/latest" in updater,
       "updater must read the FN LAUNCHER repository")
 check("file.fnlaunchr.top" in updater, "updater must validate the new package ID")
-check("# RELEASE_MARK=1.0.6" in workflow, "release marker must be 1.0.6")
+check(bool(version_name) and f"# RELEASE_MARK={version_name}" in workflow,
+      "release marker must match version.properties")
 check('"fahimnodes-branding"' in workflow, "release workflow must trigger on the current branch")
 check("assembleFullRelease" in workflow and "assembleNoruntimeRelease" in workflow,
       "release workflow must create full-runtime and no-runtime editions")
 check("app-release-full" in workflow and "FN-LAUNCHER-*.apk" in workflow,
       "full release APKs must be uploaded as artifacts")
-check((ROOT / "docs/releases/v1.0.6.md").is_file(), "v1.0.6 release notes must exist")
+check(bool(version_name) and (ROOT / f"docs/releases/v{version_name}.md").is_file(),
+      "release notes for the version in version.properties must exist")
 if errors:
-    print("FN LAUNCHER 1.0.6 smoke test: FAILED")
+    print("FN LAUNCHER release smoke test: FAILED")
     for error in errors: print(" -", error)
     sys.exit(1)
-print("FN LAUNCHER 1.0.6: identity, updater and release workflow aligned")
+print(f"FN LAUNCHER {version_name}: identity, updater and release workflow aligned")
