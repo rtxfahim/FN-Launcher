@@ -55,10 +55,9 @@ object ThemeMotion {
      * animations to be removed. Both are read as state, so a change applies immediately.
      */
     @Composable
-    fun rememberEnabled(): Boolean {
+    private fun rememberSystemAllowsMotion(): Boolean {
         val context = LocalContext.current
-        val preference = AerixPreferences.themeMotion
-        val systemAllows = remember(context) {
+        return remember(context) {
             runCatching {
                 Settings.Global.getFloat(
                     context.contentResolver,
@@ -67,7 +66,23 @@ object ThemeMotion {
                 ) > 0f
             }.getOrDefault(true)
         }
-        return preference && systemAllows && !AerixPreferences.lowEndDevice
+    }
+
+    /** UI-only decorative motion. Keep this off on constrained devices to save battery and redraws. */
+    @Composable
+    fun rememberEnabled(): Boolean {
+        val preference = AerixPreferences.themeMotion
+        return preference && rememberSystemAllowsMotion() && !AerixPreferences.lowEndDevice
+    }
+
+    /**
+     * Wallpaper playback is a selected feature, not a decorative UI effect. Low-end devices use
+     * a reduced-cost renderer, but still play the chosen GIF, video or procedural wallpaper.
+     */
+    @Composable
+    fun rememberWallpaperEnabled(): Boolean {
+        val preference = AerixPreferences.themeMotion
+        return preference && rememberSystemAllowsMotion()
     }
 
     /**
