@@ -149,8 +149,8 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
     val guideRegistry = remember { GuideRegistry() }
     val guideSteps = rememberGuideSteps()
     val notificationPromptAnswered = AerixPreferences.notificationPromptShown
-    LaunchedEffect(notificationPromptAnswered, introPlaying, AerixPreferences.guidePlayed) {
-        if (introPlaying || !notificationPromptAnswered || AerixPreferences.guidePlayed) {
+    LaunchedEffect(notificationPromptAnswered, introPlaying, AerixPreferences.guideV107ChoiceSaved) {
+        if (introPlaying || !notificationPromptAnswered || AerixPreferences.guideV107ChoiceSaved) {
             return@LaunchedEffect
         }
         if (AerixNav.section != LauncherSection.HOME) {
