@@ -16,8 +16,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import net.kdt.pojavlaunch.R;
-import net.kdt.pojavlaunch.game.platform.Platform;
-import net.kdt.pojavlaunch.game.platform.backend.GLFWBackend;
 
 /** Draggable game-render FPS readout. Android UI vsync is deliberately not a frame source. */
 public class FpsView extends View {
@@ -50,8 +48,10 @@ public class FpsView extends View {
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             if (!running) return;
-            // Backends that bypass GLFW swaps must not substitute UI refresh rate for game FPS.
-            long count = Platform.PLATFORM instanceof GLFWBackend ? NativeFrameCounter.read() : -1;
+            // The native counter is attached to the bundled GLFW swap entry point itself.
+            // Do not gate it on Platform.PLATFORM's Java type: alternate Android backends and
+            // renderer wrappers can still render through the same GLFW hook.
+            long count = NativeFrameCounter.read();
             if (count < 0) {
                 // No GLFW swap count. The bundled client mod publishes the game's own FPS through
                 // the telemetry file, which is a real render-loop number and works on every renderer,
