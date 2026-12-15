@@ -137,6 +137,8 @@ import net.kdt.pojavlaunch.aerix.theme.AerixRadii
 import net.kdt.pojavlaunch.aerix.theme.AerixSpacing
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 import net.kdt.pojavlaunch.aerix.theme.AerixThemeManager
+import net.kdt.pojavlaunch.aerix.guide.AerixGuideState
+import net.kdt.pojavlaunch.aerix.guide.guideAnchor
 import net.kdt.pojavlaunch.aerix.ui.AerixNav
 import net.kdt.pojavlaunch.aerix.ui.LauncherSection
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension
@@ -209,7 +211,15 @@ fun SettingsScreen(activity: FragmentActivity, tabKey: String, onTabChanged: (St
                 val selected = activeKey == item.key
                 AerixPillTab(
                     selected = selected,
-                    onClick = { onTabChanged(item.key) }
+                    modifier = if (item.key == AerixNav.TAB_ABOUT) {
+                        Modifier.guideAnchor(AerixGuideState.ABOUT_TAB)
+                    } else Modifier,
+                    onClick = {
+                        if (item.key == AerixNav.TAB_ABOUT) {
+                            AerixGuideState.onTargetTapped(AerixGuideState.ABOUT_TAB)
+                        }
+                        onTabChanged(item.key)
+                    }
                 ) {
                     Icon(
                         painter = painterResource(item.iconRes),
@@ -1680,7 +1690,8 @@ private fun AboutInfoTabContent(activity: FragmentActivity) {
                     LauncherUpdateCheckButton(
                         activity = activity,
                         modifier = Modifier.fillMaxWidth(),
-                        label = "Check Updates"
+                        label = "Check Updates",
+                        guideKey = AerixGuideState.UPDATES_CHECK
                     )
                 }
             }
