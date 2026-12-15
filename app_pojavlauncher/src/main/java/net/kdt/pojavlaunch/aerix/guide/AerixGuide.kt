@@ -21,8 +21,6 @@ package net.kdt.pojavlaunch.aerix.guide
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -64,13 +62,12 @@ import net.kdt.pojavlaunch.aerix.theme.AerixSpacing
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 import net.kdt.pojavlaunch.aerix.theme.AerixThemeManager
 
-/** One step of the tour. A null [anchor] shows the card centred, with nothing highlighted. */
+/** One real launcher control that must be tapped to advance the guide. */
 data class GuideStep(
+    val key: String,
     val anchor: String?,
     val title: String,
-    val body: String,
-    /** Last step: the button says "Start". */
-    val isLast: Boolean = false
+    val body: String
 )
 
 /**
@@ -108,20 +105,18 @@ private fun Rect.isUsable(): Boolean =
 
 /**
  * The tour itself: a dark scrim with a cut-out around the current step's component, and a card
- * explaining it. Tapping anywhere advances; the last step closes it.
+ * explaining it. Touches pass through the overlay so only the highlighted launcher control
+ * can advance the current step.
  *
  * The cut-out is made by drawing the scrim and then punching a rounded hole through it with
  * [BlendMode.Clear] on an offscreen layer - the same approach as Zalith's GuideOverlay, and the
  * reason the highlighted component shows through at full brightness while everything else dims.
  */
 @Composable
-fun AerixGuideOverlay(
-    steps: List<GuideStep>,
-    onFinished: () -> Unit
-) {
-    if (steps.isEmpty()) return
-    var index by remember { mutableStateOf(0) }
-    val step = steps[index.coerceIn(0, steps.lastIndex)]
+fun AerixGuideOverlay(steps: List<GuideStep>) {
+    if (steps.isEmpty() || !AerixGuideState.running) return
+    val index = AerixGuideState.stepIndex.coerceIn(0, steps.lastIndex)
+    val step = steps[index]
     val registry = LocalGuideRegistry.current
     val anchor = step.anchor?.let { registry?.anchors?.get(it) }
     val accent = AerixThemeManager.currentAccent()
@@ -138,28 +133,16 @@ fun AerixGuideOverlay(
         }
     }
 
-    val next: () -> Unit = {
-        if (index >= steps.lastIndex) {
-            onFinished()
-        } else {
-            index++
-        }
-    }
-
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
+            // Deliberately no pointer input here: taps must reach the highlighted control.
             .onGloballyPositioned { coordinates ->
                 // Where this overlay starts in the window, so anchor bounds can be expressed
                 // relative to it: the overlay lives inside the window insets, the anchors do not.
                 val inWindow = coordinates.localToWindow(Offset.Zero)
                 if (inWindow != origin) origin = inWindow
             }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = next
-            )
     ) {
         // Bounded sizes only: an unbounded pass would make every "is there room" test meaningless.
         val width = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else 0f
@@ -316,7 +299,7 @@ private fun GuideCard(
                 horizontalArrangement = Arrangement.spacedBy(AerixSpacing.xs)
             ) {
                 Text(
-                    text = if (step.isLast) "Tap to start" else "Tap anywhere to continue",
+                    text = if (step.key == AerixGuideState.HOME_RETURN) "Tap the highlighted Home control" else "Tap the highlighted control",
                     color = accent,
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold
