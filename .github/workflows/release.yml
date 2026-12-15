@@ -4,7 +4,7 @@ name: FN LAUNCHER Release CI
 # The release package is file.fnlaunchr.top; debug builds remain a separate package.
 # A release needs an explicit confirmation marker in the commit that touches this workflow.
 #
-# RELEASE_MARK=1.0.7 — prepared for the 1.0.7 demo; public release remains approval-gated.
+# RELEASE_MARK=1.0.7 — public release is started only by the explicit [build-release] merge commit.
 #
 # The release is signed only with the current private key stored in GitHub Actions secrets.
 # No retired/public signing key is used for this new package identity.
