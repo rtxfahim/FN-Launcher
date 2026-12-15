@@ -259,6 +259,7 @@ fun CreateInstanceScreen(activity: FragmentActivity, onClose: () -> Unit) {
                         else R.string.aerix_create_install
                     ),
                     iconRes = R.drawable.aerix_ic_download,
+                    modifier = Modifier.guideAnchor(AerixGuideState.INSTALL_VERSION),
                     enabled = canInstall,
                     onClick = {
                         AerixGuideState.onTargetTapped(AerixGuideState.INSTALL_VERSION)
