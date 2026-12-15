@@ -15,19 +15,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
+import net.kdt.pojavlaunch.aerix.guide.AerixGuideState
+import net.kdt.pojavlaunch.aerix.guide.guideAnchor
 
 /** Reuses the verified release updater for both Settings and FahimNodes Services. */
 @Composable
 internal fun LauncherUpdateCheckButton(
     activity: FragmentActivity,
     modifier: Modifier = Modifier,
-    label: String = "Check Updates"
+    label: String = "Check Updates",
+    guideKey: String? = null
 ) {
     var showDialog by remember(activity) { mutableStateOf(false) }
 
     OutlinedButton(
-        onClick = { showDialog = true },
-        modifier = modifier,
+        onClick = {
+            guideKey?.let { AerixGuideState.onTargetTapped(it) }
+            showDialog = true
+        },
+        modifier = modifier.then(
+            if (guideKey != null) Modifier.guideAnchor(guideKey) else Modifier
+        ),
         shape = RoundedCornerShape(999.dp),
         border = BorderStroke(1.dp, AerixSurface.borderSoft),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = AerixSurface.textPrimary)

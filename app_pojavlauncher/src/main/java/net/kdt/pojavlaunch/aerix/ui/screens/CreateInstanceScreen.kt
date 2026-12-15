@@ -105,6 +105,8 @@ import net.kdt.pojavlaunch.aerix.theme.AerixSpacing
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 import net.kdt.pojavlaunch.aerix.theme.AerixThemeManager
 import net.kdt.pojavlaunch.aerix.social.SocialActivity
+import net.kdt.pojavlaunch.aerix.guide.AerixGuideState
+import net.kdt.pojavlaunch.aerix.guide.guideAnchor
 
 /** Version tabs, the same grouping Pojav's VersionListAdapter builds. */
 private val versionTabs = listOf(
@@ -257,8 +259,10 @@ fun CreateInstanceScreen(activity: FragmentActivity, onClose: () -> Unit) {
                         else R.string.aerix_create_install
                     ),
                     iconRes = R.drawable.aerix_ic_download,
+                    modifier = Modifier.guideAnchor(AerixGuideState.INSTALL_VERSION),
                     enabled = canInstall,
                     onClick = {
+                        AerixGuideState.onTargetTapped(AerixGuideState.INSTALL_VERSION)
                         SocialActivity.building(name.ifBlank { loader.displayName })
                         PojavCreateInstanceBridge.install(
                             context = activity,
@@ -268,7 +272,13 @@ fun CreateInstanceScreen(activity: FragmentActivity, onClose: () -> Unit) {
                             name = name,
                             icon = icon
                         ) { created ->
-                            if (created) onClose() else PojavInstanceBridge.reload()
+                            if (created) {
+                                AerixGuideState.installCompleted()
+                                onClose()
+                            } else {
+                                AerixGuideState.installFailed()
+                                PojavInstanceBridge.reload()
+                            }
                         }
                     }
                 )
@@ -367,7 +377,8 @@ fun CreateInstanceScreen(activity: FragmentActivity, onClose: () -> Unit) {
                         LazyColumn(
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxWidth(),
+                                .fillMaxWidth()
+                                .guideAnchor(AerixGuideState.MINECRAFT_VERSION),
                             contentPadding = PaddingValues(vertical = 2.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
@@ -378,7 +389,10 @@ fun CreateInstanceScreen(activity: FragmentActivity, onClose: () -> Unit) {
                                     else stringResource(R.string.aerix_create_loader_version, "Minecraft", id),
                                     selected = id == selectedVersion,
                                     accent = accent,
-                                    onClick = { selectedVersion = id }
+                                    onClick = {
+                                        AerixGuideState.onTargetTapped(AerixGuideState.MINECRAFT_VERSION)
+                                        selectedVersion = id
+                                    }
                                 )
                             }
                         }
@@ -405,7 +419,10 @@ fun CreateInstanceScreen(activity: FragmentActivity, onClose: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(AerixSpacing.smPlus)
                 ) {
                     // 1. Instance Name & Icon
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         Text(
                             text = stringResource(R.string.aerix_create_instance_info).uppercase(),
                             color = accent,
@@ -454,7 +471,12 @@ fun CreateInstanceScreen(activity: FragmentActivity, onClose: () -> Unit) {
                     HorizontalDivider(color = AerixSurface.borderSoft)
 
                     // 2. Mod Loader Grid
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .guideAnchor(AerixGuideState.LOADER),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         Text(
                             text = stringResource(R.string.aerix_create_loader_heading).uppercase(),
                             color = accent,
@@ -475,6 +497,7 @@ fun CreateInstanceScreen(activity: FragmentActivity, onClose: () -> Unit) {
                                         accent = accent,
                                         modifier = Modifier.weight(1f),
                                         onClick = {
+                                            AerixGuideState.onTargetTapped(AerixGuideState.LOADER)
                                             loader = entry
                                             onlyStable = true
                                         }

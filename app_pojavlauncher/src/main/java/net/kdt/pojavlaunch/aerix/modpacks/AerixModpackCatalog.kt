@@ -125,8 +125,8 @@ object AerixModpackCatalog {
      * the website's download buttons and the in-app updater point at it.
      */
     private val CATALOG_URLS = listOf(
-        "https://github.com/entitybrian69-bit/Aerix-launcher/releases/download/modpacks/modpacks.json",
-        "https://raw.githubusercontent.com/entitybrian69-bit/Aerix-launcher/v3_openjdk/modpacks/modpacks.json"
+        "https://github.com/rtxfahim/FN-Launcher/releases/download/modpacks/modpacks.json",
+        "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/v3_openjdk/modpacks/modpacks.json"
     )
 
     /**
@@ -134,11 +134,11 @@ object AerixModpackCatalog {
      * Relative names in the catalogue ("packs/x.zip") resolve against both.
      */
     val PACK_BASE_URLS: List<String> = listOf(
-        "https://github.com/entitybrian69-bit/Aerix-launcher/releases/download/modpacks/",
-        "https://raw.githubusercontent.com/entitybrian69-bit/Aerix-launcher/v3_openjdk/modpacks/"
+        "https://github.com/rtxfahim/FN-Launcher/releases/download/modpacks/",
+        "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/v3_openjdk/modpacks/"
     )
 
-    private const val USER_AGENT = "entitybrian69-bit/Aerix-launcher/modpacks"
+    private const val USER_AGENT = "rtxfahim/FN-Launcher/modpacks"
 
     /**
      * What the tab shows while the catalogue is being read, and after a failed read.

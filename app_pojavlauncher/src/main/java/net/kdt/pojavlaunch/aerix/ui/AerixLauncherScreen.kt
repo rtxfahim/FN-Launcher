@@ -72,6 +72,8 @@ import net.kdt.pojavlaunch.aerix.festivals.FestivalTitleText
 import net.kdt.pojavlaunch.aerix.festivals.rememberTodayFestivals
 import net.kdt.pojavlaunch.aerix.guide.AerixGuideOverlay
 import net.kdt.pojavlaunch.aerix.guide.AerixGuideState
+import net.kdt.pojavlaunch.aerix.guide.FirstRunTutorialOfferDialog
+import net.kdt.pojavlaunch.aerix.guide.GuideSuccessDialog
 import net.kdt.pojavlaunch.aerix.guide.GuideRegistry
 import net.kdt.pojavlaunch.aerix.guide.LocalGuideRegistry
 import net.kdt.pojavlaunch.aerix.guide.rememberGuideSteps
@@ -115,6 +117,7 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
     }
     val section = AerixNav.section
     var clientOwnerPage by rememberSaveable { mutableStateOf(ClientOwnerPage.OWNERS) }
+    var showTutorialOffer by rememberSaveable { mutableStateOf(false) }
     val navigate: (LauncherSection) -> Unit = { target ->
         when (target) {
             LauncherSection.SETTINGS -> AerixNav.navigate(LauncherSection.SETTINGS)
@@ -142,19 +145,18 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
     val extent = AerixPreferences.extentScale()
     val detectedFestivals = rememberTodayFestivals()
     val festivals = if (lowEnd) emptyList() else detectedFestivals
-    // The first-run tour: components register where they are, the overlay highlights them.
-    // Wait until the first-time Notification ON/OFF popup has been answered so they never overlap.
+    // Offer the tutorial only after the separate first-run notification choice has been answered.
     val guideRegistry = remember { GuideRegistry() }
     val guideSteps = rememberGuideSteps()
     val notificationPromptAnswered = AerixPreferences.notificationPromptShown
-    LaunchedEffect(notificationPromptAnswered, introPlaying) {
-        if (introPlaying || !notificationPromptAnswered) return@LaunchedEffect
-        AerixGuideState.startOnFirstRun()
-        // The steps highlight things on the home page, so the tour brings you there rather than
-        // starting on whichever section the launcher was left on.
-        if (AerixGuideState.running && AerixNav.section != LauncherSection.HOME) {
+    LaunchedEffect(notificationPromptAnswered, introPlaying, AerixPreferences.guideV107ChoiceSaved) {
+        if (introPlaying || !notificationPromptAnswered || AerixPreferences.guideV107ChoiceSaved) {
+            return@LaunchedEffect
+        }
+        if (AerixNav.section != LauncherSection.HOME) {
             AerixNav.navigate(LauncherSection.HOME)
         }
+        showTutorialOffer = true
     }
 
     // Discord Rich Presence: the launcher is on screen, and it says which page you are on.
@@ -299,15 +301,30 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
                 }
             }
 
-            // Drawn last so it sits above the rail, the pages and the install panel. Only on the
-            // home page: the steps highlight things that live there.
-            if (AerixGuideState.running && section == LauncherSection.HOME) {
-                key(AerixGuideState.runId) {
-                    AerixGuideOverlay(
-                        steps = guideSteps,
-                        onFinished = { AerixGuideState.finish() }
-                    )
+            // Drawn above every launcher page. The spotlight follows the guide across screens;
+            // its transparent area lets taps reach the actual highlighted control.
+            if (AerixGuideState.running) {
+                key(AerixGuideState.stepIndex) {
+                    AerixGuideOverlay(steps = guideSteps)
                 }
+            }
+
+            if (showTutorialOffer) {
+                FirstRunTutorialOfferDialog(
+                    onStart = {
+                        showTutorialOffer = false
+                        AerixGuideState.start()
+                        AerixNav.navigate(LauncherSection.HOME)
+                    },
+                    onSkip = {
+                        showTutorialOffer = false
+                        AerixGuideState.skip()
+                    }
+                )
+            }
+
+            if (AerixGuideState.showSuccess) {
+                GuideSuccessDialog(onDismiss = { AerixGuideState.dismissSuccess() })
             }
         }
       }

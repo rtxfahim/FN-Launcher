@@ -118,6 +118,8 @@ import net.kdt.pojavlaunch.aerix.bridge.AerixOwnedCape
 import net.kdt.pojavlaunch.aerix.bridge.AerixSkinPreset
 import net.kdt.pojavlaunch.aerix.bridge.PojavAccountBridge
 import net.kdt.pojavlaunch.aerix.bridge.PojavAuthBridge
+import net.kdt.pojavlaunch.aerix.guide.AerixGuideState
+import net.kdt.pojavlaunch.aerix.guide.guideAnchor
 import net.kdt.pojavlaunch.aerix.components.AerixImageWell
 import net.kdt.pojavlaunch.aerix.components.AerixPrimaryButton
 import net.kdt.pojavlaunch.aerix.components.AerixSkinPreview3D
@@ -308,6 +310,7 @@ fun AccountsScreen(activity: FragmentActivity) {
                         if (PojavAccountBridge.createOfflineAccount(offlineUsername)) {
                             offlineUsername = ""
                             showOfflineDialog = false
+                            AerixGuideState.onTargetTapped(AerixGuideState.ACCOUNT_METHODS)
                         }
                     }
                 ) {
@@ -418,13 +421,17 @@ fun AccountsScreen(activity: FragmentActivity) {
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = 4.dp)
+                    .guideAnchor(AerixGuideState.ACCOUNT_METHODS),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 MiraiTopAccountPill(
                     text = "Microsoft",
-                    onClick = { AerixNav.navigate(LauncherSection.ADD_ACCOUNT) }
+                    onClick = {
+                        AerixGuideState.onTargetTapped(AerixGuideState.ACCOUNT_METHODS)
+                        AerixNav.navigate(LauncherSection.ADD_ACCOUNT)
+                    }
                 )
                 MiraiTopAccountPill(
                     text = "Offline",
@@ -432,7 +439,10 @@ fun AccountsScreen(activity: FragmentActivity) {
                 )
                 MiraiTopAccountPill(
                     text = "Auth Server",
-                    onClick = { AerixNav.navigate(LauncherSection.ADD_ACCOUNT) }
+                    onClick = {
+                        AerixGuideState.onTargetTapped(AerixGuideState.ACCOUNT_METHODS)
+                        AerixNav.navigate(LauncherSection.ADD_ACCOUNT)
+                    }
                 )
                 MiraiTopAccountPill(
                     text = "Equip Cape",

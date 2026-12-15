@@ -59,6 +59,41 @@ jobs:
           gradle :app_pojavlauncher:bundleFullGplay
           mv app_pojavlauncher/build/outputs/bundle/fullGplay/app_pojavlauncher-full-gplay.aab out/app-gplay.aab
 
+      - name: Run FN tutorial guide smoke
+        run: python3 tests/tutorial_guide_smoke.py
+
+      - name: Run FN live modpack browser smoke
+        run: python3 tests/modpacks_smoke.py
+
+      - name: Run in-game FPS counter smoke
+        run: python3 tests/fps_counter_smoke.py
+
+      - name: Run in-game menu feature smoke
+        run: python3 tests/game_menu_feature_smoke.py
+
+      - name: Run low-end animated wallpaper smoke
+        run: python3 tests/low_end_wallpaper_smoke.py
+
+      - name: Run low-end runtime stability smoke
+        run: |
+          mkdir -p /tmp/fn-runtime-smoke
+          javac -d /tmp/fn-runtime-smoke \
+            app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/utils/jre/InstanceMemory.java \
+            app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/utils/jre/JvmGcTuning.java \
+            tests/InstanceMemorySmokeTest.java \
+            tests/JvmGcTuningSmokeTest.java
+          java -cp /tmp/fn-runtime-smoke InstanceMemorySmokeTest
+          java -cp /tmp/fn-runtime-smoke net.kdt.pojavlaunch.utils.jre.JvmGcTuningSmokeTest
+          python3 tests/low_end_runtime_stability_smoke.py
+
+      - name: Verify FN Launcher 1.0.7 demo metadata
+        run: |
+          python3 tests/release_100_smoke.py
+          python3 tests/release_signing_smoke.py
+
+      - name: Verify modpack archives
+        run: python3 tests/modpack_archives_test.py
+
       - name: Run Microsoft account security smoke
         run: python3 tests/microsoft_account_storage_smoke.py
 

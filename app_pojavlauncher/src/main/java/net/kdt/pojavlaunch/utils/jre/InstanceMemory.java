@@ -49,7 +49,15 @@ public final class InstanceMemory {
      * @param deviceRamMb total device memory in MiB
      */
     public static int safeMb(long deviceRamMb, boolean is32Bit) {
-        if (deviceRamMb < 2048 || is32Bit) {
+        if (is32Bit) {
+            // A 32-bit game process shares a narrow virtual address space with ART, LWJGL,
+            // renderer libraries, audio buffers and mapped game assets. Keep the Java heap
+            // below 768 MiB and reserve at least five eighths of physical RAM for those
+            // native allocations and Android. This also clamps old per-instance -Xmx values.
+            long conservativeBudget = deviceRamMb * 3 / 8;
+            return (int) Math.max(MIN_MB, Math.min(768, Math.max(MIN_MB, conservativeBudget)));
+        }
+        if (deviceRamMb < 2048) {
             return (int) Math.max(MIN_MB, Math.min(1024, Math.max(MIN_MB, deviceRamMb / 2)));
         }
         // Two fifths of the device, with a floor low enough that a 2 GB phone is not pushed below

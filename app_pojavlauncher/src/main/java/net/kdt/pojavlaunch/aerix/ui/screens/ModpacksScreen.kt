@@ -32,6 +32,7 @@ package net.kdt.pojavlaunch.aerix.ui.screens
 
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import android.widget.Toast
 import android.provider.OpenableColumns
 import androidx.compose.foundation.background
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -104,6 +105,8 @@ import net.kdt.pojavlaunch.aerix.modpacks.AerixModpack
 import net.kdt.pojavlaunch.aerix.modpacks.AerixModpackCatalog
 import net.kdt.pojavlaunch.aerix.modpacks.AerixModpackInstaller
 import net.kdt.pojavlaunch.aerix.modpacks.AerixModpackVersion
+import net.kdt.pojavlaunch.modloaders.modpacks.api.CommonApi
+import net.kdt.pojavlaunch.profiles.VersionSelectorDialog
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 import net.kdt.pojavlaunch.aerix.theme.AerixThemeManager
 import net.kdt.pojavlaunch.aerix.ui.LauncherSection
@@ -123,6 +126,11 @@ internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
     var isInspecting by remember { mutableStateOf(false) }
     var importError by remember { mutableStateOf<String?>(null) }
     var showVersionMenu by remember { mutableStateOf(false) }
+    // Live Modrinth + CurseForge catalogue. The old two-entry FN showcase remains available
+    // only as legacy source data; it is not the Modpacks page anymore.
+    val liveModpackApi = remember {
+        CommonApi(context.getString(R.string.curseforge_api_key))
+    }
 
     val archivePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -154,6 +162,7 @@ internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
                     selectedGameVersion = info.gameVersions.firstOrNull().orEmpty()
                 } catch (failure: Throwable) {
                     importError = failure.message ?: "Could not read this modpack archive."
+                    Toast.makeText(context, importError, Toast.LENGTH_LONG).show()
                 } finally {
                     isInspecting = false
                 }
@@ -161,10 +170,10 @@ internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
         }
     }
 
-    ModpackFolders(
-        isBusy = isInspecting || AerixModpackInstaller.isInstalling,
-        error = importError,
-        onUpload = {
+    ModpackBrowserScreen(
+        modpackApi = liveModpackApi,
+        tasksRunning = isInspecting || AerixModpackInstaller.isInstalling,
+        onImportLocal = {
             importError = null
             archivePicker.launch(arrayOf(
                 "application/zip",
@@ -173,7 +182,10 @@ internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
                 "*/*"
             ))
         },
-        onClearError = { importError = null }
+        onPickMcVersion = { current, onPicked ->
+            VersionSelectorDialog.open(context, true) { version, _ -> onPicked(version) }
+        },
+        onHome = { navigate(LauncherSection.HOME) }
     )
 
     val info = archiveInfo
@@ -315,11 +327,16 @@ internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
     }
 }
 
-/** FahimNodes modpack page: no legacy catalogue cards, just the next-pack slot and local ZIP import. */
+/** Curated catalogue with selectable pack versions, plus optional local ZIP import. */
 @Composable
 private fun ModpackFolders(
+    packs: List<AerixModpack>,
+    isLoading: Boolean,
+    catalogueError: String?,
     isBusy: Boolean,
     error: String?,
+    onRetry: () -> Unit,
+    onOpenPack: (AerixModpack) -> Unit,
     onUpload: () -> Unit,
     onClearError: () -> Unit
 ) {
@@ -348,45 +365,43 @@ private fun ModpackFolders(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    "Bring your own modpack ZIP. FN LAUNCHER reads its manifest, confirms the Minecraft version, and creates a separate playable profile.",
+                    "Browse available modpacks, choose a Minecraft version, and install it as a separate playable profile.",
                     color = AerixSurface.textSecondary,
                     style = MaterialTheme.typography.bodyMedium
                 )
+            }
+
+            when {
+                isLoading -> LoadingCard()
+                catalogueError != null -> CatalogueErrorCard(catalogueError, onRetry)
+                packs.isEmpty() -> CatalogueErrorCard("No modpacks are available right now.", onRetry)
+                else -> {
+                    Text(
+                        "AVAILABLE MODPACKS",
+                        color = AerixSurface.textPrimary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    packs.chunked(2).forEach { rowPacks ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            rowPacks.forEach { pack ->
+                                Box(Modifier.weight(1f)) {
+                                    ModpackFolder(pack) { onOpenPack(pack) }
+                                }
+                            }
+                            if (rowPacks.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(20.dp),
-                    color = AerixSurface.panel.copy(alpha = 0.70f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, AerixSurface.borderSoft)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.aerix_ic_package_2_outlined),
-                            contentDescription = null,
-                            tint = AerixSurface.textSecondary,
-                            modifier = Modifier.size(30.dp)
-                        )
-                        Text(
-                            "COMING SOON",
-                            color = AerixSurface.textPrimary,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "FahimNodes curated modpacks will appear here in a future release.",
-                            color = AerixSurface.textSecondary,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
                 Surface(
                     modifier = Modifier.weight(1f).clickable(enabled = !isBusy, onClick = onUpload),
                     shape = RoundedCornerShape(20.dp),
@@ -513,47 +528,6 @@ private fun ModpackFolder(pack: AerixModpack, onClick: () -> Unit) {
                         fontSize = 11.sp
                     )
                 }
-            }
-        }
-    }
-}
-
-/** The reserved tile: space held for the packs that are still being built. */
-@Composable
-private fun ComingSoonFolder() {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = AerixSurface.panel.copy(alpha = 0.55f),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(11.dp)
-        ) {
-            Box(
-                Modifier.size(60.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.aerix_ic_package_2_outlined),
-                    contentDescription = null,
-                    tint = AerixSurface.textSecondary.copy(alpha = 0.5f),
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
-                    "More packs coming",
-                    color = AerixSurface.textSecondary,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1
-                )
-                Text(
-                    "The next Team Aerix pack lands here.",
-                    color = AerixSurface.textSecondary.copy(alpha = 0.7f),
-                    fontSize = 11.sp
-                )
             }
         }
     }

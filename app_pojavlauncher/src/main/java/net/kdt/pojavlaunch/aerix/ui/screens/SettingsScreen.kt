@@ -137,6 +137,8 @@ import net.kdt.pojavlaunch.aerix.theme.AerixRadii
 import net.kdt.pojavlaunch.aerix.theme.AerixSpacing
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 import net.kdt.pojavlaunch.aerix.theme.AerixThemeManager
+import net.kdt.pojavlaunch.aerix.guide.AerixGuideState
+import net.kdt.pojavlaunch.aerix.guide.guideAnchor
 import net.kdt.pojavlaunch.aerix.ui.AerixNav
 import net.kdt.pojavlaunch.aerix.ui.LauncherSection
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension
@@ -209,7 +211,23 @@ fun SettingsScreen(activity: FragmentActivity, tabKey: String, onTabChanged: (St
                 val selected = activeKey == item.key
                 AerixPillTab(
                     selected = selected,
-                    onClick = { onTabChanged(item.key) }
+                    modifier = when (item.key) {
+                        AerixNav.TAB_WALLPAPERS -> Modifier.guideAnchor(AerixGuideState.WALLPAPERS_TAB)
+                        AerixNav.TAB_GAME -> Modifier.guideAnchor(AerixGuideState.GAME_TAB)
+                        AerixNav.TAB_ABOUT -> Modifier.guideAnchor(AerixGuideState.ABOUT_TAB)
+                        else -> Modifier
+                    },
+                    onClick = {
+                        when (item.key) {
+                            AerixNav.TAB_WALLPAPERS ->
+                                AerixGuideState.onTargetTapped(AerixGuideState.WALLPAPERS_TAB)
+                            AerixNav.TAB_GAME ->
+                                AerixGuideState.onTargetTapped(AerixGuideState.GAME_TAB)
+                            AerixNav.TAB_ABOUT ->
+                                AerixGuideState.onTargetTapped(AerixGuideState.ABOUT_TAB)
+                        }
+                        onTabChanged(item.key)
+                    }
                 ) {
                     Icon(
                         painter = painterResource(item.iconRes),
@@ -589,7 +607,7 @@ private fun RendererTabContent(activity: FragmentActivity) {
 
 
 // ============================================================================================
-// 2. Game tab (Mirai GameSettingsScreen.kt: integrity checks, Java memory/args, log settings, experimental)
+// 2. Game tab (Mirai GameSettingsScreen.kt: memory allocation, integrity, game args, logs and experimental options)
 // ============================================================================================
 
 @Composable
@@ -648,7 +666,9 @@ private fun GameTabContent(activity: FragmentActivity) {
 
         item {
             val maxRam = remember { PojavSettingsBridge.safeMaxRam(activity) }
-            SettingsCardColumn(modifier = Modifier.fillMaxWidth()) {
+            SettingsCardColumn(
+                modifier = Modifier.fillMaxWidth().guideAnchor(AerixGuideState.RAM_ALLOCATION)
+            ) {
                 MiraiSliderSettingsCard(
                     position = CardPosition.Top,
                     title = stringResource(R.string.mcl_memory_allocation),
@@ -657,7 +677,10 @@ private fun GameTabContent(activity: FragmentActivity) {
                     range = 256..maxRam,
                     step = 8,
                     suffix = " MB",
-                    onValueChange = { PojavSettingsBridge.writeInt(activity, "allocation", it) }
+                    onValueChange = {
+                        PojavSettingsBridge.writeInt(activity, "allocation", it)
+                        AerixGuideState.onTargetTapped(AerixGuideState.RAM_ALLOCATION)
+                    }
                 )
                 MiraiTextSettingsCard(
                     position = CardPosition.Middle,
@@ -1680,7 +1703,8 @@ private fun AboutInfoTabContent(activity: FragmentActivity) {
                     LauncherUpdateCheckButton(
                         activity = activity,
                         modifier = Modifier.fillMaxWidth(),
-                        label = "Check Updates"
+                        label = "Check Updates",
+                        guideKey = AerixGuideState.UPDATES_CHECK
                     )
                 }
             }

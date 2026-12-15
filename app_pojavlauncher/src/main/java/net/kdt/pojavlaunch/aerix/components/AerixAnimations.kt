@@ -19,18 +19,15 @@
 
 package net.kdt.pojavlaunch.aerix.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.delay
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -143,39 +140,49 @@ fun isAnimationId(id: String): Boolean = id.startsWith("anim_")
  * recomposition.
  */
 @Composable
-fun AnimatedScene(animation: AerixAnimation, motion: Boolean, modifier: Modifier = Modifier) {
+fun AnimatedScene(
+    animation: AerixAnimation,
+    motion: Boolean,
+    modifier: Modifier = Modifier,
+    lowEnd: Boolean = false
+) {
     if (!motion) {
-        // A truly static frame: do not keep an infinite transition invalidating this Canvas.
+        // A truly static frame: do not keep an animation clock invalidating this Canvas.
         Canvas(modifier) {
             drawScene(animation, 0f)
         }
         return
     }
 
-    val transition = rememberInfiniteTransition(label = "scene")
-    val time by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 40_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "sceneTime"
-    )
+    // A low-end phone still gets a moving wallpaper, but at 25 fps and with one scene Canvas.
+    // Normal devices keep the smooth 60 fps clock and the particle/light overlays.
+    val frameIntervalMs = if (lowEnd) 40L else 16L
+    val time by produceState(initialValue = 0f, animation.id, frameIntervalMs) {
+        val startedAt = SystemClock.uptimeMillis()
+        val durationMs = 40_000L
+        while (true) {
+            value = ((SystemClock.uptimeMillis() - startedAt) % durationMs)
+                .toFloat() / durationMs.toFloat()
+            delay(frameIntervalMs)
+        }
+    }
+
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
             drawScene(animation, time)
         }
-        WallpaperParticleLayer(
-            effect = animation.particles,
-            accent = animation.accent,
-            modifier = Modifier.fillMaxSize()
-        )
-        WallpaperLightLayer(
-            accent = animation.accent,
-            effect = animation.particles,
-            modifier = Modifier.fillMaxSize()
-        )
+        if (!lowEnd) {
+            WallpaperParticleLayer(
+                effect = animation.particles,
+                accent = animation.accent,
+                modifier = Modifier.fillMaxSize()
+            )
+            WallpaperLightLayer(
+                accent = animation.accent,
+                effect = animation.particles,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
     }
 }
 

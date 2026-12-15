@@ -111,15 +111,20 @@ fun AerixBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
     // One switch for the whole launcher: the accent motion and everything on this page obey it.
     // Also pause background video/animation decoders while the fullscreen intro splash plays so
     // the intro owns full hardware video decode bandwidth without contention.
-    val motion = !lowEnd && ThemeMotion.rememberEnabled() && !net.kdt.pojavlaunch.aerix.ui.AerixIntroState.active
+    // Motion is a user-facing wallpaper feature, not a high-end-only effect. Low-end mode
+    // reduces redraw cost below, but must never replace a selected animation or clip with a still.
+    val motion = ThemeMotion.rememberWallpaperEnabled() &&
+        !net.kdt.pojavlaunch.aerix.ui.AerixIntroState.active
     val animation = animationById(id)
+    var bundledVideoFailed by remember(id) { mutableStateOf(false) }
+    var importedMediaFailed by remember(id) { mutableStateOf(false) }
     Box(modifier.fillMaxSize().background(AerixSurface.canvas)) {
         // Footage that ships with the launcher: played straight from the APK, no bitmap involved.
         if (AerixThemeManager.isBundledClipId(id)) {
             val clip = bundledClipById(id.removePrefix(AerixThemeManager.WALLPAPER_CLIP_ASSET_PREFIX))
             if (clip != null) {
-                if (lowEnd) {
-                    // Prefer the shipped poster over allocating a video decoder on constrained devices.
+                if (bundledVideoFailed) {
+                    // A poster is a decoder-failure fallback only, never a low-end mode.
                     Image(
                         painter = painterResource(clip.poster),
                         contentDescription = null,
@@ -127,7 +132,12 @@ fun AerixBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
                         contentScale = ContentScale.Crop
                     )
                 } else {
-                    RawVideoWallpaper(resId = clip.rawRes, motion = motion, modifier = Modifier.fillMaxSize())
+                    RawVideoWallpaper(
+                        resId = clip.rawRes,
+                        motion = motion,
+                        modifier = Modifier.fillMaxSize(),
+                        onError = { bundledVideoFailed = true }
+                    )
                 }
                 Box(Modifier.fillMaxSize().background(AerixThemeManager.screenScrim()))
                 content()
@@ -138,7 +148,24 @@ fun AerixBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
         if (AerixThemeManager.isClipId(id)) {
             val file = AerixThemeManager.clipFile(context, id)
             if (file != null && file.isFile) {
-                MediaWallpaper(file = file, motion = motion, modifier = Modifier.fillMaxSize())
+                if (importedMediaFailed) {
+                    val still = rememberClipThumbnail(file)
+                    if (still != null) {
+                        Image(
+                            bitmap = still,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+                } else {
+                    MediaWallpaper(
+                        file = file,
+                        motion = motion,
+                        modifier = Modifier.fillMaxSize(),
+                        onError = { importedMediaFailed = true }
+                    )
+                }
                 Box(Modifier.fillMaxSize().background(AerixThemeManager.screenScrim()))
                 content()
                 return@Box
@@ -146,19 +173,14 @@ fun AerixBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
         }
         // An animated wallpaper is drawn, not decoded: it needs no bitmap and no asset.
         if (animation != null) {
-            if (lowEnd) {
-                // Keep the selected animated wallpaper's artwork, but paint one still frame:
-                // no infinite transition, particle Canvas or light-sweep redraws.
-                Canvas(Modifier.fillMaxSize()) {
-                    paintScenePreview(animation, moment = 0.18f)
+            AnimatedScene(
+                animation = animation,
+                motion = motion,
+                lowEnd = lowEnd,
+                modifier = Modifier.fillMaxSize().let {
+                    if (renderBlur) it.blur(blurDp.dp * 0.5f) else it
                 }
-            } else {
-                AnimatedScene(
-                    animation = animation,
-                    motion = motion,
-                    modifier = Modifier.fillMaxSize().let { if (renderBlur) it.blur(blurDp.dp * 0.5f) else it }
-                )
-            }
+            )
             Box(Modifier.fillMaxSize().background(AerixThemeManager.screenScrim()))
             content()
             return@Box

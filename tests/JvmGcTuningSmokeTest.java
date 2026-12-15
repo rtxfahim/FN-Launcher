@@ -40,7 +40,20 @@ public class JvmGcTuningSmokeTest {
         check(!custom.contains("-XX:MaxGCPauseMillis=50"), "does not overwrite user pause target");
         check(!custom.contains("-XX:+PerfDisableSharedMem"), "respects -XX:-PerfDisableSharedMem");
 
-        // 5. Client VM skips G1GC flags safely.
+        // 5. The 32-bit profile uses Serial GC to reduce G1's native bookkeeping and
+        // concurrent-worker overhead while keeping explicit user collector choices intact.
+        List<String> serial = new ArrayList<>();
+        JvmGcTuning.appendDefaultGcArgs(serial, 640, true, true);
+        check(serial.contains("-XX:+UseSerialGC"), "32-bit profile must use Serial GC");
+        check(!serial.contains("-XX:+UseG1GC"), "32-bit profile must not also enable G1GC");
+        check(serial.contains("-XX:+PerfDisableSharedMem"), "Serial GC profile keeps mmap workaround");
+
+        List<String> customGc = new ArrayList<>(Arrays.asList("-XX:+UseG1GC"));
+        JvmGcTuning.appendDefaultGcArgs(customGc, 640, true, true);
+        check(customGc.contains("-XX:+UseG1GC"), "explicit user collector must be preserved");
+        check(!customGc.contains("-XX:+UseSerialGC"), "must not override explicit GC choice");
+
+        // 6. Client VM skips G1GC flags safely.
         List<String> clientVm = new ArrayList<>();
         JvmGcTuning.appendDefaultGcArgs(clientVm, 512, false);
         check(!clientVm.contains("-XX:+UseG1GC"), "client VM must not receive G1GC");
