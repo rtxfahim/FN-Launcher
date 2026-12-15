@@ -65,6 +65,7 @@ object AerixGuideState {
         installPending = false
         showSuccess = false
         running = true
+        AerixPreferences.saveGuideV107ChoiceSaved(true)
         AerixPreferences.saveGuidePlayed(true)
     }
 
@@ -78,6 +79,7 @@ object AerixGuideState {
         running = false
         installPending = false
         showSuccess = false
+        AerixPreferences.saveGuideV107ChoiceSaved(true)
         AerixPreferences.saveGuidePlayed(true)
     }
 
@@ -112,6 +114,7 @@ object AerixGuideState {
     fun finish() {
         running = false
         installPending = false
+        AerixPreferences.saveGuideV107ChoiceSaved(true)
         AerixPreferences.saveGuidePlayed(true)
         showSuccess = true
     }
