@@ -113,7 +113,7 @@ fun AerixBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
     // the intro owns full hardware video decode bandwidth without contention.
     // Motion is a user-facing wallpaper feature, not a high-end-only effect. Low-end mode
     // reduces redraw cost below, but must never replace a selected animation or clip with a still.
-    val motion = ThemeMotion.rememberEnabled() &&
+    val motion = ThemeMotion.rememberWallpaperEnabled() &&
         !net.kdt.pojavlaunch.aerix.ui.AerixIntroState.active
     val animation = animationById(id)
     var bundledVideoFailed by remember(id) { mutableStateOf(false) }
