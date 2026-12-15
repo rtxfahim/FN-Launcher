@@ -104,6 +104,8 @@ import net.kdt.pojavlaunch.aerix.modpacks.AerixModpack
 import net.kdt.pojavlaunch.aerix.modpacks.AerixModpackCatalog
 import net.kdt.pojavlaunch.aerix.modpacks.AerixModpackInstaller
 import net.kdt.pojavlaunch.aerix.modpacks.AerixModpackVersion
+import net.kdt.pojavlaunch.modloaders.modpacks.api.CommonApi
+import net.kdt.pojavlaunch.profiles.VersionSelectorDialog
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 import net.kdt.pojavlaunch.aerix.theme.AerixThemeManager
 import net.kdt.pojavlaunch.aerix.ui.LauncherSection
