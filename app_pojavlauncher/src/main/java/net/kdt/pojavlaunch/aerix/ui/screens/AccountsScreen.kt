@@ -310,6 +310,7 @@ fun AccountsScreen(activity: FragmentActivity) {
                         if (PojavAccountBridge.createOfflineAccount(offlineUsername)) {
                             offlineUsername = ""
                             showOfflineDialog = false
+                            AerixGuideState.onTargetTapped(AerixGuideState.ACCOUNT_METHODS)
                         }
                     }
                 ) {
@@ -438,7 +439,10 @@ fun AccountsScreen(activity: FragmentActivity) {
                 )
                 MiraiTopAccountPill(
                     text = "Auth Server",
-                    onClick = { AerixNav.navigate(LauncherSection.ADD_ACCOUNT) }
+                    onClick = {
+                        AerixGuideState.onTargetTapped(AerixGuideState.ACCOUNT_METHODS)
+                        AerixNav.navigate(LauncherSection.ADD_ACCOUNT)
+                    }
                 )
                 MiraiTopAccountPill(
                     text = "Equip Cape",
