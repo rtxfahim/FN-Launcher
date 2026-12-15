@@ -14,10 +14,23 @@ public final class JvmGcTuning {
     private JvmGcTuning() { }
 
     public static void appendDefaultGcArgs(List<String> args, int memoryMb, boolean allowG1Gc) {
+        appendDefaultGcArgs(args, memoryMb, allowG1Gc, false);
+    }
+
+    /**
+     * On 32-bit devices, Serial GC avoids G1's remembered-set and concurrent-worker overhead.
+     * It is only selected when the user has not supplied an explicit collector.
+     */
+    public static void appendDefaultGcArgs(List<String> args, int memoryMb,
+                                           boolean allowG1Gc, boolean preferSerialGc) {
         if (args == null) return;
         // Avoid /tmp/hsperfdata_* mmap writes on safepoints and GC cycles across all HotSpot VMs.
         addIfUnset(args, "-XX:+PerfDisableSharedMem");
         if (!allowG1Gc || hasExplicitGcArg(args)) return;
+        if (preferSerialGc) {
+            args.add("-XX:+UseSerialGC");
+            return;
+        }
 
         String regionSize = memoryMb >= 1024 ? "8M" : "4M";
         boolean lowMemHeap = memoryMb <= 1280;
