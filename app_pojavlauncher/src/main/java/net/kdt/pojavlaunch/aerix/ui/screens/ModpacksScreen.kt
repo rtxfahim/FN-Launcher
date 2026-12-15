@@ -333,7 +333,7 @@ internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
     }
 }
 
-/** FahimNodes modpack page: no legacy catalogue cards, just the next-pack slot and local ZIP import. */
+/** Curated catalogue with selectable pack versions, plus optional local ZIP import. */
 @Composable
 private fun ModpackFolders(
     packs: List<AerixModpack>,
@@ -534,47 +534,6 @@ private fun ModpackFolder(pack: AerixModpack, onClick: () -> Unit) {
                         fontSize = 11.sp
                     )
                 }
-            }
-        }
-    }
-}
-
-/** The reserved tile: space held for the packs that are still being built. */
-@Composable
-private fun ComingSoonFolder() {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = AerixSurface.panel.copy(alpha = 0.55f),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(11.dp)
-        ) {
-            Box(
-                Modifier.size(60.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.aerix_ic_package_2_outlined),
-                    contentDescription = null,
-                    tint = AerixSurface.textSecondary.copy(alpha = 0.5f),
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
-                    "More packs coming",
-                    color = AerixSurface.textSecondary,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1
-                )
-                Text(
-                    "The next Team Aerix pack lands here.",
-                    color = AerixSurface.textSecondary.copy(alpha = 0.7f),
-                    fontSize = 11.sp
-                )
             }
         }
     }
