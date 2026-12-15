@@ -41,7 +41,7 @@ check("callbacks.onSwitchAccount(picked)" in menu,
 check("private void switchAccount(AerixAccount account)" in activity and
       "Tools.restartLauncherActivityAndLaunch(this, account.getKey())" in activity,
       "the game activity must request a restart using the chosen account key")
-check("override fun onSwitchAccount(account: AerixAccount)" in activity,
+check("public void onSwitchAccount(AerixAccount account)" in activity,
       "the floating menu must be wired to the account-switch handler")
 check("private void relaunchGameIfRequested()" in launcher and
       "Accounts.setCurrent(candidate)" in launcher,
