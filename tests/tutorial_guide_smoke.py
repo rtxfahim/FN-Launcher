@@ -81,8 +81,9 @@ check("if (AerixGuideState.running)" in shell,
 # Every guide target is attached to a real interactive control.
 check("guideKey = AerixGuideState.HOME_SETTINGS" in home,
       "Home Settings must be the first real target")
-check("guideKey = AerixGuideState.ACCOUNTS_OPEN" in home,
-      "Home Add Account must be highlighted as the account entry")
+check("guideAnchor(AerixGuideState.ACCOUNTS_OPEN)" in nav and
+      "onTargetTapped(AerixGuideState.ACCOUNTS_OPEN)" in nav,
+      "the persistent Accounts rail button must be the highlighted account entry")
 check("guideAnchor(AerixGuideState.WALLPAPERS_TAB)" in settings and
       "onTargetTapped(AerixGuideState.WALLPAPERS_TAB)" in settings,
       "Wallpapers tab must be a highlighted, tappable target")
