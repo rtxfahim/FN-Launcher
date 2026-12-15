@@ -5,7 +5,7 @@ name: FN LAUNCHER Release CI
 # A release needs an explicit confirmation marker in the commit that touches this workflow.
 #
 # RELEASE_MARK=1.0.7 — public release is started only by the explicit [build-release] merge commit.
-# Release smoke assertions read the version from version.properties.
+# Branding identity smoke now validates the semantic version from version.properties.
 #
 # The release is signed only with the current private key stored in GitHub Actions secrets.
 # No retired/public signing key is used for this new package identity.
