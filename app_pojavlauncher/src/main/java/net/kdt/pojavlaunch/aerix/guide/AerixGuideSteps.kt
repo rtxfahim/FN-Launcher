@@ -8,8 +8,10 @@
  */
 package net.kdt.pojavlaunch.aerix.guide
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import net.kdt.pojavlaunch.aerix.bridge.AerixPreferences
 
 /**
