@@ -1,6 +1,7 @@
 """Verify FN LAUNCHER package identity, app icon and visible branding."""
 from pathlib import Path
 import unittest
+import re
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +21,9 @@ class BrandingIdentitySmoke(unittest.TestCase):
             self.assertIn("'application_package', '" + package + "'", gradle)
         self.assertIn("'storageProviderAuthorities', 'file.fnlaunchr.top.scoped.gamefolder'", gradle)
         self.assertIn("namespace 'net.kdt.pojavlaunch'", gradle)
-        self.assertIn("versionName=1.0.6", (ROOT / "version.properties").read_text())
+        version_text = (ROOT / "version.properties").read_text()
+        self.assertRegex(version_text, r"(?m)^versionName=\\d+\\.\\d+\\.\\d+$")
+        self.assertIn("versionName AERIX_VERSION_NAME", gradle)
 
     def test_legacy_ids_are_discoverable_only_for_migration(self):
         manifest = ET.parse(APP / "src/main/AndroidManifest.xml").getroot()
