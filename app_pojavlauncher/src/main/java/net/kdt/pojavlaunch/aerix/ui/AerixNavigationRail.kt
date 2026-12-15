@@ -288,8 +288,7 @@ fun AerixHomeUtilityRail(
             RailIconItem(
                 R.drawable.aerix_ic_settings_filled,
                 stringResource(R.string.aerix_nav_settings),
-                settingsSelected(selectedSection), activeAccent, expandedRail, compactRail,
-                guideKey = AerixGuideState.SETTINGS
+                settingsSelected(selectedSection), activeAccent, expandedRail, compactRail
             ) { onNavigate(LauncherSection.SETTINGS) }
             AccountAvatarRailButton(
                 account = account,
@@ -322,8 +321,7 @@ fun AerixHomeUtilityRail(
                 R.drawable.aerix_ic_videogame_asset_outlined,
                 "Instances",
                 selectedSection == LauncherSection.INSTANCE_SELECTOR || librarySelected(selectedSection),
-                activeAccent, expandedRail, compactRail,
-                guideKey = AerixGuideState.LIBRARY
+                activeAccent, expandedRail, compactRail
             ) { onInstances() }
             RailIconItem(
                 R.drawable.aerix_ic_music_note,
