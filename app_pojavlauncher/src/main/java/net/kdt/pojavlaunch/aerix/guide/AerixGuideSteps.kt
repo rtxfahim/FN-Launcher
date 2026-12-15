@@ -20,8 +20,14 @@ import net.kdt.pojavlaunch.aerix.bridge.AerixPreferences
  */
 object AerixGuideState {
     const val HOME_SETTINGS = "home_settings"
+    const val WALLPAPERS_TAB = "wallpapers_tab"
+    const val WALLPAPER_PICK = "wallpaper_pick"
+    const val JAVA_TAB = "java_tab"
+    const val RAM_ALLOCATION = "ram_allocation"
     const val ABOUT_TAB = "about_tab"
     const val UPDATES_CHECK = "updates_check"
+    const val ACCOUNTS_OPEN = "accounts_open"
+    const val ACCOUNT_METHODS = "account_methods"
     const val CREATE_INSTANCE = "create_instance"
     const val MINECRAFT_VERSION = "minecraft_version"
     const val LOADER = "loader"
@@ -40,8 +46,14 @@ object AerixGuideState {
 
     private val targetOrder = listOf(
         HOME_SETTINGS,
+        WALLPAPERS_TAB,
+        WALLPAPER_PICK,
+        JAVA_TAB,
+        RAM_ALLOCATION,
         ABOUT_TAB,
         UPDATES_CHECK,
+        ACCOUNTS_OPEN,
+        ACCOUNT_METHODS,
         CREATE_INSTANCE,
         MINECRAFT_VERSION,
         LOADER,
@@ -126,19 +138,43 @@ object AerixGuideState {
     }
 }
 
-/** Eight beginner actions, each anchored to the real control the player must tap. */
+/** Fourteen beginner actions, each anchored to a real launcher control. */
 fun rememberGuideSteps(): List<GuideStep> = listOf(
     GuideStep(
         key = AerixGuideState.HOME_SETTINGS,
         anchor = AerixGuideState.HOME_SETTINGS,
         title = "Open Settings",
-        body = "Tap Settings on the Home screen to open the launcher's configuration."
+        body = "Tap Settings on Home to open the launcher's configuration."
+    ),
+    GuideStep(
+        key = AerixGuideState.WALLPAPERS_TAB,
+        anchor = AerixGuideState.WALLPAPERS_TAB,
+        title = "Find Wallpapers",
+        body = "Open the Wallpapers tab in Settings. This is where you change the launcher's background."
+    ),
+    GuideStep(
+        key = AerixGuideState.WALLPAPER_PICK,
+        anchor = AerixGuideState.WALLPAPER_PICK,
+        title = "Choose a Wallpaper",
+        body = "Tap a wallpaper card to apply it. You can also import your own image, GIF or video from this page."
+    ),
+    GuideStep(
+        key = AerixGuideState.JAVA_TAB,
+        anchor = AerixGuideState.JAVA_TAB,
+        title = "Open Java Settings",
+        body = "Open the Java tab. Memory allocation and Java runtime options are managed here."
+    ),
+    GuideStep(
+        key = AerixGuideState.RAM_ALLOCATION,
+        anchor = AerixGuideState.RAM_ALLOCATION,
+        title = "Adjust Memory Allocation",
+        body = "Move the RAM allocation slider to lower the memory assigned to Minecraft. Leave enough memory for Android and the launcher."
     ),
     GuideStep(
         key = AerixGuideState.ABOUT_TAB,
         anchor = AerixGuideState.ABOUT_TAB,
         title = "Find About",
-        body = "Open the About tab. This page contains launcher information and the update checker."
+        body = "The About tab contains FN Launcher information and its update checker."
     ),
     GuideStep(
         key = AerixGuideState.UPDATES_CHECK,
@@ -147,10 +183,22 @@ fun rememberGuideSteps(): List<GuideStep> = listOf(
         body = "Tap Check Updates to look for a newer FN Launcher version. Close the update window to continue."
     ),
     GuideStep(
+        key = AerixGuideState.ACCOUNTS_OPEN,
+        anchor = AerixGuideState.ACCOUNTS_OPEN,
+        title = "Open Accounts",
+        body = "Tap Add Account on Home to open the Accounts page. This is where saved Minecraft accounts are managed."
+    ),
+    GuideStep(
+        key = AerixGuideState.ACCOUNT_METHODS,
+        anchor = AerixGuideState.ACCOUNT_METHODS,
+        title = "Create or Add an Account",
+        body = "Choose Microsoft or Auth Server to open sign-in options, or choose Offline to create a local account."
+    ),
+    GuideStep(
         key = AerixGuideState.CREATE_INSTANCE,
         anchor = AerixGuideState.CREATE_INSTANCE,
-        title = "Install a Minecraft Version",
-        body = "Open Create Instance from the navigation rail. This is where game versions are installed."
+        title = "Create a Minecraft Instance",
+        body = "Open Create Instance from the navigation rail. This is where separate game profiles are created."
     ),
     GuideStep(
         key = AerixGuideState.MINECRAFT_VERSION,
@@ -174,6 +222,6 @@ fun rememberGuideSteps(): List<GuideStep> = listOf(
         key = AerixGuideState.HOME_RETURN,
         anchor = AerixGuideState.HOME_RETURN,
         title = "Return to Home",
-        body = "Tap the FN Home icon in the navigation rail. Your basic setup guide will then be complete."
+        body = "Tap the FN Home icon in the navigation rail to finish the setup tour."
     )
 )
