@@ -75,6 +75,7 @@ object AerixPreferences {
     const val KEY_THEME_MOTION = "launcherThemeMotion"
     /** True once the first-run guide has been completed or skipped. */
     const val KEY_GUIDE_PLAYED = "launcherGuidePlayed"
+    const val KEY_GUIDE_V107_CHOICE_SAVED = "fnLauncherV107GuideChoiceSaved"
     /** True once the first-run Notification ON/OFF popup window has been answered. */
     const val KEY_NOTIFICATION_PROMPT_SHOWN = "aerixFirstRunNotificationPromptShown"
     /** True when the launcher's wallpaper is drawn behind the controls while the game starts. */
@@ -165,6 +166,9 @@ object AerixPreferences {
         private set
     /** Set once the first-run tour has been shown, so it never appears again on its own. */
     var guidePlayed by mutableStateOf(false)
+        private set
+    /** Versioned first-run tutorial choice so older guide preferences do not suppress this tour. */
+    var guideV107ChoiceSaved by mutableStateOf(false)
         private set
     /** Set once the first-time app open Notification ON/OFF popup has been answered. */
     var notificationPromptShown by mutableStateOf(false)
@@ -264,6 +268,7 @@ object AerixPreferences {
         festivalEffects = p.getBoolean(KEY_FESTIVAL_EFFECTS, false)
         themeMotion = p.getBoolean(KEY_THEME_MOTION, true)
         guidePlayed = p.getBoolean(KEY_GUIDE_PLAYED, false)
+        guideV107ChoiceSaved = p.getBoolean(KEY_GUIDE_V107_CHOICE_SAVED, false)
         notificationPromptShown = p.getBoolean(KEY_NOTIFICATION_PROMPT_SHOWN, false)
         loadingWallpaper = p.getBoolean(KEY_LOADING_WALLPAPER, false)
         logTextSize = p.getInt(KEY_LOG_TEXT_SIZE, 15).coerceIn(5, 20)
@@ -405,6 +410,11 @@ object AerixPreferences {
     fun saveGuidePlayed(value: Boolean) {
         guidePlayed = value
         edit { putBoolean(KEY_GUIDE_PLAYED, value) }
+    }
+
+    fun saveGuideV107ChoiceSaved(value: Boolean) {
+        guideV107ChoiceSaved = value
+        edit { putBoolean(KEY_GUIDE_V107_CHOICE_SAVED, value) }
     }
 
     fun saveNotificationPromptShown(value: Boolean) {
