@@ -898,6 +898,14 @@ private fun AccountStage(
             )
         }
 
+        Text(
+            text = stringResource(R.string.aerix_ingame_menu_switch_account),
+            color = accent.copy(alpha = 0.86f),
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = AerixSpacing.xxs)
+        )
+
         // How this account signed in: Microsoft, Ely.by or offline.
         Row(
             verticalAlignment = Alignment.CenterVertically,
