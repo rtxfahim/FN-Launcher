@@ -22,7 +22,7 @@ class BrandingIdentitySmoke(unittest.TestCase):
         self.assertIn("'storageProviderAuthorities', 'file.fnlaunchr.top.scoped.gamefolder'", gradle)
         self.assertIn("namespace 'net.kdt.pojavlaunch'", gradle)
         version_text = (ROOT / "version.properties").read_text()
-        self.assertRegex(version_text, r"(?m)^versionName=\\d+\\.\\d+\\.\\d+$")
+        self.assertRegex(version_text, r"(?m)^versionName=\d+\.\d+\.\d+$")
         self.assertIn("versionName AERIX_VERSION_NAME", gradle)
 
     def test_legacy_ids_are_discoverable_only_for_migration(self):
