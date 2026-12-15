@@ -1,4 +1,4 @@
-# Our modpacks — the catalogue behind the "Our modpacks" tab
+# FN Launcher modpacks — the catalogue behind the Modpacks tab
 
 The launcher reads one small JSON file over the network; the pack archives stay on GitHub Releases,
 so **a modpack never increases the APK size**.
@@ -7,11 +7,11 @@ so **a modpack never increases the APK size**.
 
 `modpacks.json` is read from the first of two mirrors that answers:
 
-1. `https://github.com/.../releases/download/modpacks/modpacks.json` — a **dedicated tag named
+1. `https://github.com/rtxfahim/FN-Launcher/releases/download/modpacks/modpacks.json` — a **dedicated tag named
    `modpacks`**, deliberately not `releases/latest`. "Latest" on this repository is the launcher's
    own APK release: the website's primary download buttons and the in-app updater both point at it,
    and `pages.yml` asserts that they do. Publishing a modpack release as latest would break both.
-2. `https://raw.githubusercontent.com/.../v3_openjdk/modpacks/modpacks.json` — the copy committed in
+2. `https://raw.githubusercontent.com/rtxfahim/FN-Launcher/v3_openjdk/modpacks/modpacks.json` — the copy committed in
    this folder.
 
 Pack files *and pack artwork* resolve against the same two roots, in the same order, so
@@ -47,8 +47,8 @@ gh release create modpacks --title "Modpacks" --notes "The Team Aerix modpack ca
 
 ## How the tab is laid out
 
-The tab is a **grid of folders**, one per pack, plus a reserved tile for the packs that are still
-coming. Tapping a folder opens that pack's page, which is where the decision to install happens:
+The tab shows the available FN modpacks as selectable folder cards. Tapping a folder opens that
+pack's page, which is where the player chooses the version and starts installation:
 
 1. the pack's artwork, name and summary;
 2. **every Minecraft version the pack offers**, as a list you pick one from;
@@ -132,7 +132,7 @@ instead of reaching the mods folder.
 
 Two layouts install in one press:
 
-* **A Team Aerix instance export** — how these packs are built. A folder containing
+* **An FN team instance export** — how these packs are built. A folder containing
   `mojo_instance.json`, `mods/`, `config/`, `shaderpacks/` and `icon.webp`. The installer reads the
   game version and Fabric loader version out of `mojo_instance.json`
   (`"versionId": "fabric-loader-0.14.25-1.20.1"`), copies the whole folder into a new instance, and
