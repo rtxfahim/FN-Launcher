@@ -65,6 +65,9 @@ jobs:
       - name: Run FN modpack catalogue smoke
         run: python3 tests/modpacks_smoke.py
 
+      - name: Run low-end animated wallpaper smoke
+        run: python3 tests/low_end_wallpaper_smoke.py
+
       - name: Verify modpack archives
         run: python3 tests/modpack_archives_test.py
 
