@@ -22,7 +22,7 @@ object AerixGuideState {
     const val HOME_SETTINGS = "home_settings"
     const val WALLPAPERS_TAB = "wallpapers_tab"
     const val WALLPAPER_PICK = "wallpaper_pick"
-    const val JAVA_TAB = "java_tab"
+    const val GAME_TAB = "game_tab"
     const val RAM_ALLOCATION = "ram_allocation"
     const val ABOUT_TAB = "about_tab"
     const val UPDATES_CHECK = "updates_check"
@@ -48,7 +48,7 @@ object AerixGuideState {
         HOME_SETTINGS,
         WALLPAPERS_TAB,
         WALLPAPER_PICK,
-        JAVA_TAB,
+        GAME_TAB,
         RAM_ALLOCATION,
         ABOUT_TAB,
         UPDATES_CHECK,
@@ -159,10 +159,10 @@ fun rememberGuideSteps(): List<GuideStep> = listOf(
         body = "Tap a wallpaper card to apply it. You can also import your own image, GIF or video from this page."
     ),
     GuideStep(
-        key = AerixGuideState.JAVA_TAB,
-        anchor = AerixGuideState.JAVA_TAB,
-        title = "Open Java Settings",
-        body = "Open the Java tab. Memory allocation and Java runtime options are managed here."
+        key = AerixGuideState.GAME_TAB,
+        anchor = AerixGuideState.GAME_TAB,
+        title = "Open Game Settings",
+        body = "Open the Game tab. Memory Allocation and game-related settings are managed here."
     ),
     GuideStep(
         key = AerixGuideState.RAM_ALLOCATION,
