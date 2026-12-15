@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke checks for the eight-step tap-the-control first-run guide."""
+"""Smoke checks for the expanded, tap-the-control first-run guide."""
 
 from pathlib import Path
 import sys
@@ -15,6 +15,8 @@ NAV = SRC / "ui/AerixNavigationRail.kt"
 SETTINGS = SRC / "ui/screens/SettingsScreen.kt"
 UPDATER = SRC / "ui/screens/LauncherUpdateCheckButton.kt"
 CREATE = SRC / "ui/screens/CreateInstanceScreen.kt"
+WALLPAPERS = SRC / "ui/screens/WallpapersScreen.kt"
+ACCOUNTS = SRC / "ui/screens/AccountsScreen.kt"
 
 problems = []
 
@@ -33,15 +35,20 @@ nav = NAV.read_text()
 settings = SETTINGS.read_text()
 updater = UPDATER.read_text()
 create = CREATE.read_text()
+wallpapers = WALLPAPERS.read_text()
+accounts = ACCOUNTS.read_text()
 
-# Exactly eight user-facing guide targets.
+# Fourteen user-facing guide targets cover launcher setup, game memory, accounts and installation.
 expected = (
-    "HOME_SETTINGS", "ABOUT_TAB", "UPDATES_CHECK", "CREATE_INSTANCE",
-    "MINECRAFT_VERSION", "LOADER", "INSTALL_VERSION", "HOME_RETURN",
+    "HOME_SETTINGS", "WALLPAPERS_TAB", "WALLPAPER_PICK", "JAVA_TAB",
+    "RAM_ALLOCATION", "ABOUT_TAB", "UPDATES_CHECK", "ACCOUNTS_OPEN",
+    "ACCOUNT_METHODS", "CREATE_INSTANCE", "MINECRAFT_VERSION", "LOADER",
+    "INSTALL_VERSION", "HOME_RETURN",
 )
 for target in expected:
     check(f"const val {target}" in guide, f"missing tutorial target {target}")
-check(guide.count("GuideStep(") == 8, "the beginner guide must contain exactly eight steps")
+check(guide.count("GuideStep(") == len(expected),
+      f"the beginner guide must contain exactly {len(expected)} steps")
 
 # A tap advances only the currently expected target. Installation waits for real success.
 check("currentTarget != key" in guide, "unrelated taps must not advance the guide")
@@ -74,6 +81,23 @@ check("if (AerixGuideState.running)" in shell,
 # Every guide target is attached to a real interactive control.
 check("guideKey = AerixGuideState.HOME_SETTINGS" in home,
       "Home Settings must be the first real target")
+check("guideKey = AerixGuideState.ACCOUNTS_OPEN" in home,
+      "Home Add Account must be highlighted as the account entry")
+check("guideAnchor(AerixGuideState.WALLPAPERS_TAB)" in settings and
+      "onTargetTapped(AerixGuideState.WALLPAPERS_TAB)" in settings,
+      "Wallpapers tab must be a highlighted, tappable target")
+check("guideAnchor(AerixGuideState.JAVA_TAB)" in settings and
+      "onTargetTapped(AerixGuideState.JAVA_TAB)" in settings,
+      "Java tab must be a highlighted, tappable target")
+check("guideAnchor(AerixGuideState.RAM_ALLOCATION)" in settings and
+      "onTargetTapped(AerixGuideState.RAM_ALLOCATION)" in settings,
+      "RAM allocation must be highlighted and advance on slider changes")
+check("guideAnchor(AerixGuideState.WALLPAPER_PICK)" in wallpapers and
+      "onTargetTapped(AerixGuideState.WALLPAPER_PICK)" in wallpapers,
+      "choosing a wallpaper must be a real highlighted tutorial action")
+check("guideAnchor(AerixGuideState.ACCOUNT_METHODS)" in accounts and
+      "onTargetTapped(AerixGuideState.ACCOUNT_METHODS)" in accounts,
+      "account creation methods must be highlighted and actionable")
 check("guideAnchor(AerixGuideState.ABOUT_TAB)" in settings and
       "onTargetTapped(AerixGuideState.ABOUT_TAB)" in settings,
       "About tab must be a highlighted, tappable target")
@@ -98,4 +122,4 @@ if problems:
         print("  -", problem)
     sys.exit(1)
 
-print("tutorial guide smoke: eight real targets, persisted skip/start and install-gated completion")
+print("tutorial guide smoke: 14 real targets, persisted skip/start and install-gated completion")
