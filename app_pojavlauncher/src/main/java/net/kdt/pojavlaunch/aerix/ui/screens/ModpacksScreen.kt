@@ -123,10 +123,10 @@ internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
     var isInspecting by remember { mutableStateOf(false) }
     var importError by remember { mutableStateOf<String?>(null) }
     var showVersionMenu by remember { mutableStateOf(false) }
-    var selectedPack by remember { mutableStateOf<AerixModpack?>(null) }
-
-    LaunchedEffect(Unit) {
-        AerixModpackCatalog.load()
+    // Live Modrinth + CurseForge catalogue. The old two-entry FN showcase remains available
+    // only as legacy source data; it is not the Modpacks page anymore.
+    val liveModpackApi = remember {
+        CommonApi(context.getString(R.string.curseforge_api_key))
     }
 
     val archivePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -166,16 +166,10 @@ internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
         }
     }
 
-    if (selectedPack == null) {
-    ModpackFolders(
-        packs = AerixModpackCatalog.packs,
-        isLoading = AerixModpackCatalog.isLoading,
-        catalogueError = AerixModpackCatalog.error,
-        isBusy = isInspecting || AerixModpackInstaller.isInstalling,
-        error = importError,
-        onRetry = { scope.launch { AerixModpackCatalog.load(force = true) } },
-        onOpenPack = { selectedPack = it },
-        onUpload = {
+    ModpackBrowserScreen(
+        modpackApi = liveModpackApi,
+        tasksRunning = isInspecting || AerixModpackInstaller.isInstalling,
+        onImportLocal = {
             importError = null
             archivePicker.launch(arrayOf(
                 "application/zip",
@@ -184,15 +178,11 @@ internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
                 "*/*"
             ))
         },
-        onClearError = { importError = null }
+        onPickMcVersion = { current, onPicked ->
+            VersionSelectorDialog.open(context, true) { version, _ -> onPicked(version) }
+        },
+        onHome = { navigate(LauncherSection.HOME) }
     )
-    } else {
-        ModpackPage(
-            pack = selectedPack!!,
-            onBack = { selectedPack = null },
-            navigate = navigate
-        )
-    }
 
     val info = archiveInfo
     val archive = pendingArchive
