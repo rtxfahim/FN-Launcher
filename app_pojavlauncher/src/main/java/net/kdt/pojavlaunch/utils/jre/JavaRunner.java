@@ -112,7 +112,18 @@ public class JavaRunner {
             heapArgs = new String[] { "-Xmx" + memoryMb + "M", "-Xms" + initialMb + "M" };
         }
         userArguments.addAll(0, Arrays.asList(heapArgs));
-        JvmGcTuning.appendDefaultGcArgs(userArguments, memoryMb, allowG1Gc);
+        // A smaller stack for each Minecraft worker thread reduces native address-space
+        // pressure on 32-bit and other low-RAM phones. Keep any instance/user -Xss choice.
+        boolean hasStackSize = false;
+        for (String arg : userArguments) {
+            if (arg != null && arg.startsWith("-Xss")) {
+                hasStackSize = true;
+                break;
+            }
+        }
+        if (sLowRamDevice && !hasStackSize) userArguments.add("-Xss768k");
+        JvmGcTuning.appendDefaultGcArgs(userArguments, memoryMb, allowG1Gc,
+                Architecture.is32BitsDevice());
 
         ArrayList<String> overridableArguments = new ArrayList<>(Arrays.asList(
                 "-Djava.home=" + runtimeHome,
@@ -307,7 +318,11 @@ public class JavaRunner {
         vmArgs.clear();
 
 
-        runtimeArgs.add("-XX:ActiveProcessorCount=" + java.lang.Runtime.getRuntime().availableProcessors());
+        int availableProcessors = Math.max(1, java.lang.Runtime.getRuntime().availableProcessors());
+        // Minecraft sizes several worker pools from the visible CPU count. Keeping two workers
+        // on low-memory phones reduces native thread stacks without changing the renderer.
+        int activeProcessors = sLowRamDevice ? Math.min(2, availableProcessors) : availableProcessors;
+        runtimeArgs.add("-XX:ActiveProcessorCount=" + activeProcessors);
         addx86SignalWorkaround(runtimeArgs);
         StringBuilder classpathBuilder = new StringBuilder().append("-Djava.class.path=");
         boolean first = true;
