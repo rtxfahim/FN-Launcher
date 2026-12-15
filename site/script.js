@@ -65,18 +65,24 @@ async function renderReleaseNotes(version,release){
  if(!rows.length)return;
  list.replaceChildren();
  rows.forEach((row,index)=>{
-  const plain=row.replace(/^[-*]\s+/,'').replace(/\*\*/g,'').replace(/`/g,'').trim();
+  const plain=row.replace(/^[-*]\\s+/,'').replace(/`/g,'').trim();
+  const match=/^\\*\\*(.+?)\\*\\*\\s*[—–:-]\\s*(.+)$/.exec(plain);
   const item=document.createElement('li');
   const number=document.createElement('span');
   number.className='change-no';
   number.textContent=String(index+1).padStart(2,'0');
   const content=document.createElement('div');
   const title=document.createElement('b');
-  title.textContent=plain;
+  title.textContent=match?match[1]:plain.replace(/\\*\\*/g,'');
   content.append(title);
+  if(match&&match[2]){
+   const description=document.createElement('p');
+   description.textContent=match[2];
+   content.append(description);
+  }
   item.append(number,content);
   list.append(item);
- });
+ });;
 }
 function isNoRuntime(asset){return /noruntime|no[-_ ]?runtime/i.test(asset.name);}
 function architecture(asset){
