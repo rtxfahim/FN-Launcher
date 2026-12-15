@@ -329,7 +329,13 @@ private fun FahimNodesHomeDashboard(
                     onClick = { navigate(LauncherSection.SETTINGS) },
                     guideKey = AerixGuideState.HOME_SETTINGS
                 )
-                HomeTopAction("ADD ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)
+                HomeTopAction(
+                    "ADD ACCOUNT",
+                    R.drawable.aerix_ic_person_outlined,
+                    accent,
+                    actions.accounts,
+                    guideKey = AerixGuideState.ACCOUNTS_OPEN
+                )
                 HomeTopAction("DISCORD", R.drawable.aerix_ic_link, accent, actions.discord)
             }
             FnHomeHero(
