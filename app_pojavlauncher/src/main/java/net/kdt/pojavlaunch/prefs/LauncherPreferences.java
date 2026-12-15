@@ -264,8 +264,9 @@ public class LauncherPreferences {
         if (deviceRam < 1024) return 296;
         if (deviceRam < 1536) return 448;
         if (deviceRam < 2048) return 656;
-        // Limit the max for 32 bits devices more harshly
-        if (is32BitsDevice()) return 696;
+        // A smaller starting heap leaves more of the 32-bit process address space for
+        // renderer, LWJGL, audio and mapped game assets during long sessions.
+        if (is32BitsDevice()) return 640;
 
         if (deviceRam < 3064) return 936;
         if (deviceRam < 4096) return 1144;
