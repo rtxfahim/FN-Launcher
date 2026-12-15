@@ -40,7 +40,7 @@ accounts = ACCOUNTS.read_text()
 
 # Fourteen user-facing guide targets cover launcher setup, game memory, accounts and installation.
 expected = (
-    "HOME_SETTINGS", "WALLPAPERS_TAB", "WALLPAPER_PICK", "JAVA_TAB",
+    "HOME_SETTINGS", "WALLPAPERS_TAB", "WALLPAPER_PICK", "GAME_TAB",
     "RAM_ALLOCATION", "ABOUT_TAB", "UPDATES_CHECK", "ACCOUNTS_OPEN",
     "ACCOUNT_METHODS", "CREATE_INSTANCE", "MINECRAFT_VERSION", "LOADER",
     "INSTALL_VERSION", "HOME_RETURN",
@@ -87,12 +87,16 @@ check("guideAnchor(AerixGuideState.ACCOUNTS_OPEN)" in nav and
 check("guideAnchor(AerixGuideState.WALLPAPERS_TAB)" in settings and
       "onTargetTapped(AerixGuideState.WALLPAPERS_TAB)" in settings,
       "Wallpapers tab must be a highlighted, tappable target")
-check("guideAnchor(AerixGuideState.JAVA_TAB)" in settings and
-      "onTargetTapped(AerixGuideState.JAVA_TAB)" in settings,
-      "Java tab must be a highlighted, tappable target")
-check("guideAnchor(AerixGuideState.RAM_ALLOCATION)" in settings and
-      "onTargetTapped(AerixGuideState.RAM_ALLOCATION)" in settings,
-      "RAM allocation must be highlighted and advance on slider changes")
+check("guideAnchor(AerixGuideState.GAME_TAB)" in settings and
+      "onTargetTapped(AerixGuideState.GAME_TAB)" in settings,
+      "Game tab must be the highlighted, tappable tutorial target")
+game_tab = settings[settings.index("private fun GameTabContent"):settings.index("// 3. Java tab")]
+java_tab = settings[settings.index("private fun JavaManageTabContent"):settings.index("// 4. Launcher tab")]
+check("guideAnchor(AerixGuideState.RAM_ALLOCATION)" in game_tab and
+      "onTargetTapped(AerixGuideState.RAM_ALLOCATION)" in game_tab,
+      "RAM allocation must be highlighted and advance inside Game settings")
+check("mcl_memory_allocation" in game_tab and "mcl_memory_allocation" not in java_tab,
+      "the RAM tutorial target must resolve to Game settings, not Java settings")
 check("guideAnchor(AerixGuideState.WALLPAPER_PICK)" in wallpapers and
       "onTargetTapped(AerixGuideState.WALLPAPER_PICK)" in wallpapers,
       "choosing a wallpaper must be a real highlighted tutorial action")
