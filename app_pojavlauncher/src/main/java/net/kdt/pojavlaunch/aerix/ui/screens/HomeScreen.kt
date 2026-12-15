@@ -322,9 +322,13 @@ private fun FahimNodesHomeDashboard(
                 Text("FN LAUNCHER", color = Color.White, fontSize = 19.sp,
                     fontWeight = FontWeight.ExtraBold, letterSpacing = 0.2.sp)
                 Spacer(Modifier.weight(1f))
-                HomeTopAction("SETTINGS", R.drawable.aerix_ic_settings_filled, accent) {
-                    navigate(LauncherSection.SETTINGS)
-                }
+                HomeTopAction(
+                    "SETTINGS",
+                    R.drawable.aerix_ic_settings_filled,
+                    accent,
+                    onClick = { navigate(LauncherSection.SETTINGS) },
+                    guideKey = AerixGuideState.HOME_SETTINGS
+                )
                 HomeTopAction("ADD ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)
                 HomeTopAction("DISCORD", R.drawable.aerix_ic_link, accent, actions.discord)
             }
@@ -358,9 +362,21 @@ private fun FahimNodesHomeDashboard(
 }
 
 @Composable
-private fun HomeTopAction(title: String, icon: Int, accent: Color, onClick: () -> Unit) {
+private fun HomeTopAction(
+    title: String,
+    icon: Int,
+    accent: Color,
+    onClick: () -> Unit,
+    guideKey: String? = null
+) {
     Surface(
-        modifier = Modifier.height(38.dp).clickable(onClick = onClick),
+        modifier = Modifier
+            .then(if (guideKey != null) Modifier.guideAnchor(guideKey) else Modifier)
+            .height(38.dp)
+            .clickable {
+                guideKey?.let { AerixGuideState.onTargetTapped(it) }
+                onClick()
+            },
         shape = RoundedCornerShape(10.dp),
         color = Color.Black.copy(alpha = 0.30f),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f))
