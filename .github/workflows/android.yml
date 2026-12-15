@@ -68,6 +68,18 @@ jobs:
       - name: Run low-end animated wallpaper smoke
         run: python3 tests/low_end_wallpaper_smoke.py
 
+      - name: Run low-end runtime stability smoke
+        run: |
+          mkdir -p /tmp/fn-runtime-smoke
+          javac -d /tmp/fn-runtime-smoke \
+            app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/utils/jre/InstanceMemory.java \
+            app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/utils/jre/JvmGcTuning.java \
+            tests/InstanceMemorySmokeTest.java \
+            tests/JvmGcTuningSmokeTest.java
+          java -cp /tmp/fn-runtime-smoke InstanceMemorySmokeTest
+          java -cp /tmp/fn-runtime-smoke net.kdt.pojavlaunch.utils.jre.JvmGcTuningSmokeTest
+          python3 tests/low_end_runtime_stability_smoke.py
+
       - name: Verify FN Launcher 1.0.7 demo metadata
         run: |
           python3 tests/release_100_smoke.py
