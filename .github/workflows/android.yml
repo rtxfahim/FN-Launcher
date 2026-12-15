@@ -62,6 +62,12 @@ jobs:
       - name: Run FN tutorial guide smoke
         run: python3 tests/tutorial_guide_smoke.py
 
+      - name: Run FN modpack catalogue smoke
+        run: python3 tests/modpacks_smoke.py
+
+      - name: Verify modpack archives
+        run: python3 tests/modpack_archives_test.py
+
       - name: Run Microsoft account security smoke
         run: python3 tests/microsoft_account_storage_smoke.py
 
