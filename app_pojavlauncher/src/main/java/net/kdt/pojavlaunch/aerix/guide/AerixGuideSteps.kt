@@ -186,7 +186,7 @@ fun rememberGuideSteps(): List<GuideStep> = listOf(
         key = AerixGuideState.ACCOUNTS_OPEN,
         anchor = AerixGuideState.ACCOUNTS_OPEN,
         title = "Open Accounts",
-        body = "Tap Add Account on Home to open the Accounts page. This is where saved Minecraft accounts are managed."
+        body = "Tap the account avatar in the navigation rail to open Accounts. This is where saved Minecraft accounts are managed."
     ),
     GuideStep(
         key = AerixGuideState.ACCOUNT_METHODS,
