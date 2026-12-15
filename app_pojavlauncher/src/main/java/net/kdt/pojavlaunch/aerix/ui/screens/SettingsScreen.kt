@@ -213,7 +213,7 @@ fun SettingsScreen(activity: FragmentActivity, tabKey: String, onTabChanged: (St
                     selected = selected,
                     modifier = when (item.key) {
                         AerixNav.TAB_WALLPAPERS -> Modifier.guideAnchor(AerixGuideState.WALLPAPERS_TAB)
-                        AerixNav.TAB_JAVA -> Modifier.guideAnchor(AerixGuideState.JAVA_TAB)
+                        AerixNav.TAB_GAME -> Modifier.guideAnchor(AerixGuideState.GAME_TAB)
                         AerixNav.TAB_ABOUT -> Modifier.guideAnchor(AerixGuideState.ABOUT_TAB)
                         else -> Modifier
                     },
@@ -221,8 +221,8 @@ fun SettingsScreen(activity: FragmentActivity, tabKey: String, onTabChanged: (St
                         when (item.key) {
                             AerixNav.TAB_WALLPAPERS ->
                                 AerixGuideState.onTargetTapped(AerixGuideState.WALLPAPERS_TAB)
-                            AerixNav.TAB_JAVA ->
-                                AerixGuideState.onTargetTapped(AerixGuideState.JAVA_TAB)
+                            AerixNav.TAB_GAME ->
+                                AerixGuideState.onTargetTapped(AerixGuideState.GAME_TAB)
                             AerixNav.TAB_ABOUT ->
                                 AerixGuideState.onTargetTapped(AerixGuideState.ABOUT_TAB)
                         }
@@ -607,7 +607,7 @@ private fun RendererTabContent(activity: FragmentActivity) {
 
 
 // ============================================================================================
-// 2. Game tab (Mirai GameSettingsScreen.kt: integrity checks, Java memory/args, log settings, experimental)
+// 2. Game tab (Mirai GameSettingsScreen.kt: memory allocation, integrity, game args, logs and experimental options)
 // ============================================================================================
 
 @Composable
