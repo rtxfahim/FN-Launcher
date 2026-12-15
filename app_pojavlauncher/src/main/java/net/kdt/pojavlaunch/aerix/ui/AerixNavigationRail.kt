@@ -456,9 +456,13 @@ private fun AccountAvatarRailButton(
     val accountsLabel = stringResource(R.string.aerix_nav_accounts)
     Column(
         modifier = Modifier
+            .guideAnchor(AerixGuideState.ACCOUNTS_OPEN)
             .clip(RoundedCornerShape(AerixRadii.panelSmall))
             .bringFocusedItemIntoView()
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(role = Role.Button) {
+                AerixGuideState.onTargetTapped(AerixGuideState.ACCOUNTS_OPEN)
+                onClick()
+            }
             .semantics { contentDescription = account?.username ?: accountsLabel }
             .padding(AerixSpacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
