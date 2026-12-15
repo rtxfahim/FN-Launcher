@@ -211,12 +211,20 @@ fun SettingsScreen(activity: FragmentActivity, tabKey: String, onTabChanged: (St
                 val selected = activeKey == item.key
                 AerixPillTab(
                     selected = selected,
-                    modifier = if (item.key == AerixNav.TAB_ABOUT) {
-                        Modifier.guideAnchor(AerixGuideState.ABOUT_TAB)
-                    } else Modifier,
+                    modifier = when (item.key) {
+                        AerixNav.TAB_WALLPAPERS -> Modifier.guideAnchor(AerixGuideState.WALLPAPERS_TAB)
+                        AerixNav.TAB_JAVA -> Modifier.guideAnchor(AerixGuideState.JAVA_TAB)
+                        AerixNav.TAB_ABOUT -> Modifier.guideAnchor(AerixGuideState.ABOUT_TAB)
+                        else -> Modifier
+                    },
                     onClick = {
-                        if (item.key == AerixNav.TAB_ABOUT) {
-                            AerixGuideState.onTargetTapped(AerixGuideState.ABOUT_TAB)
+                        when (item.key) {
+                            AerixNav.TAB_WALLPAPERS ->
+                                AerixGuideState.onTargetTapped(AerixGuideState.WALLPAPERS_TAB)
+                            AerixNav.TAB_JAVA ->
+                                AerixGuideState.onTargetTapped(AerixGuideState.JAVA_TAB)
+                            AerixNav.TAB_ABOUT ->
+                                AerixGuideState.onTargetTapped(AerixGuideState.ABOUT_TAB)
                         }
                         onTabChanged(item.key)
                     }
@@ -658,7 +666,9 @@ private fun GameTabContent(activity: FragmentActivity) {
 
         item {
             val maxRam = remember { PojavSettingsBridge.safeMaxRam(activity) }
-            SettingsCardColumn(modifier = Modifier.fillMaxWidth()) {
+            SettingsCardColumn(
+                modifier = Modifier.fillMaxWidth().guideAnchor(AerixGuideState.RAM_ALLOCATION)
+            ) {
                 MiraiSliderSettingsCard(
                     position = CardPosition.Top,
                     title = stringResource(R.string.mcl_memory_allocation),
@@ -667,7 +677,10 @@ private fun GameTabContent(activity: FragmentActivity) {
                     range = 256..maxRam,
                     step = 8,
                     suffix = " MB",
-                    onValueChange = { PojavSettingsBridge.writeInt(activity, "allocation", it) }
+                    onValueChange = {
+                        PojavSettingsBridge.writeInt(activity, "allocation", it)
+                        AerixGuideState.onTargetTapped(AerixGuideState.RAM_ALLOCATION)
+                    }
                 )
                 MiraiTextSettingsCard(
                     position = CardPosition.Middle,
