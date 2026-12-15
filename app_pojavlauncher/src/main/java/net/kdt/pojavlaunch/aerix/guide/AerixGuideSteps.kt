@@ -26,6 +26,16 @@ object AerixGuideState {
     const val INSTALL_VERSION = "install_version"
     const val HOME_RETURN = "home_return"
 
+    // Retained aliases for existing launcher components that still publish their legacy anchors.
+    const val CREATE = CREATE_INSTANCE
+    const val SETTINGS = HOME_SETTINGS
+    const val LIBRARY = "library"
+    const val PLAY = "play"
+    const val MODPACKS = "modpacks"
+
+    var runId by mutableIntStateOf(0)
+        private set
+
     private val targetOrder = listOf(
         HOME_SETTINGS,
         ABOUT_TAB,
@@ -50,6 +60,7 @@ object AerixGuideState {
 
     /** Starts after the user explicitly chooses Start Tutorial. */
     fun start() {
+        runId++
         stepIndex = 0
         installPending = false
         showSuccess = false
