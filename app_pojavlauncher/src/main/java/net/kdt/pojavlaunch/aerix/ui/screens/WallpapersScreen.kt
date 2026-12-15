@@ -87,6 +87,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.kdt.pojavlaunch.R
 import net.kdt.pojavlaunch.aerix.bridge.AerixPreferences
+import net.kdt.pojavlaunch.aerix.guide.AerixGuideState
+import net.kdt.pojavlaunch.aerix.guide.guideAnchor
 import net.kdt.pojavlaunch.aerix.components.liquidGlass
 import net.kdt.pojavlaunch.aerix.theme.AerixMetrics
 import net.kdt.pojavlaunch.aerix.theme.AerixRadii
@@ -436,11 +438,23 @@ fun WallpapersScreen(modifier: Modifier = Modifier) {
             if (showAnimations) {
                 // Real recorded footage first: it is what the section is for.
                 items(items = BundledClips, key = { it.id }) { clip ->
-                    BundledClipCard(
-                        clip = clip,
-                        isSelected = selectedId == AerixThemeManager.bundledClipId(clip),
-                        onClick = { AerixThemeManager.applyBundledClip(clip) }
-                    )
+                    val firstGuideWallpaper = clip.id == BundledClips.firstOrNull()?.id
+                    Box(
+                        modifier = if (firstGuideWallpaper) {
+                            Modifier.guideAnchor(AerixGuideState.WALLPAPER_PICK)
+                        } else Modifier
+                    ) {
+                        BundledClipCard(
+                            clip = clip,
+                            isSelected = selectedId == AerixThemeManager.bundledClipId(clip),
+                            onClick = {
+                                if (firstGuideWallpaper) {
+                                    AerixGuideState.onTargetTapped(AerixGuideState.WALLPAPER_PICK)
+                                }
+                                AerixThemeManager.applyBundledClip(clip)
+                            }
+                        )
+                    }
                 }
                 items(items = AerixHdClips.clips, key = { "hd:" + it.id }) { hd ->
                     val saved = AerixHdClips.file(context, hd)
@@ -482,11 +496,23 @@ fun WallpapersScreen(modifier: Modifier = Modifier) {
                     items = AerixThemeManager.wallpapers,
                     key = { it.id }
                 ) { preset ->
-                    WallpaperPresetCard(
-                        preset = preset,
-                        isSelected = selectedId == preset.id,
-                        onClick = { AerixThemeManager.applyPreset(preset) }
-                    )
+                    val firstGuideWallpaper = preset.id == AerixThemeManager.wallpapers.firstOrNull()?.id
+                    Box(
+                        modifier = if (firstGuideWallpaper) {
+                            Modifier.guideAnchor(AerixGuideState.WALLPAPER_PICK)
+                        } else Modifier
+                    ) {
+                        WallpaperPresetCard(
+                            preset = preset,
+                            isSelected = selectedId == preset.id,
+                            onClick = {
+                                if (firstGuideWallpaper) {
+                                    AerixGuideState.onTargetTapped(AerixGuideState.WALLPAPER_PICK)
+                                }
+                                AerixThemeManager.applyPreset(preset)
+                            }
+                        )
+                    }
                 }
             }
         }
