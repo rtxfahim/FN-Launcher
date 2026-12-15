@@ -51,7 +51,7 @@
     <string name="aerix_ingame_menu_no_account">No account</string>
 
     <!-- In game downloader -->
-    <string name="aerix_ingame_download_title">In-Game Downloads</string>
+    <string name="aerix_ingame_download_title">Shaders &amp; Resource Packs</string>
     <string name="aerix_ingame_download_subtitle">Into %1$s, without closing the game</string>
     <string name="aerix_ingame_download_type_resourcepacks">Resource packs</string>
     <string name="aerix_ingame_download_type_shaders">Shaders</string>
