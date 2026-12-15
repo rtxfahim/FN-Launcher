@@ -164,8 +164,8 @@ check("GridCells.Adaptive(minSize = 310.dp)" in browser,
       "the screenshot-style responsive card grid must be used")
 check("ModpackDetailDialog(" in browser and "onInstall = { detail, versionIdx" in browser,
       "choosing a remote card must open version selection and the real installer")
-check("mModrinthApi = ModrinthApi()" in common_api and
-      "mCurseforgeApi = CurseforgeApi(curseforgeApiKey)" in common_api,
+check("mModrinthApi = new ModrinthApi()" in common_api and
+      "mCurseforgeApi = new CurseforgeApi(curseforgeApiKey)" in common_api,
       "the browser API must combine both live providers")
 
 # The installer must prefer the bundled mark, and only reach for the network when it has none.
