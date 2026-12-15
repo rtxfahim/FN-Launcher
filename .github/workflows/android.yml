@@ -68,6 +68,9 @@ jobs:
       - name: Run in-game FPS counter smoke
         run: python3 tests/fps_counter_smoke.py
 
+      - name: Run in-game menu feature smoke
+        run: python3 tests/game_menu_feature_smoke.py
+
       - name: Run low-end animated wallpaper smoke
         run: python3 tests/low_end_wallpaper_smoke.py
 
