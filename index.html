@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.0.7-14">
-<script src="script.js?v=1.0.7-14" defer></script>
+<link rel="stylesheet" href="style.css?v=1.0.7-15">
+<script src="script.js?v=1.0.7-15" defer></script>
 </head>
 <body>
 <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -39,15 +39,16 @@
   <div class="wrap header-in">
     <a class="brand dock-brand" href="#home" aria-label="FN Launcher home"><img src="assets/brand/fn-app-logo.jpg" alt="FN Launcher"></a>
     <nav id="nav" class="dock-nav" aria-label="Quick navigation">
-      <a href="#home" data-nav="home" aria-label="Home"><span class="nav-icon">⌂</span></a>
-      <a href="#gallery" data-nav="gallery" aria-label="App screens"><span class="nav-icon">▦</span></a>
-      <a href="#features" data-nav="features" aria-label="Modules"><span class="nav-icon">◈</span></a>
-      <a href="#fast-client" data-nav="fast-client" aria-label="Fast Client"><span class="nav-icon">⌁</span></a>
-      <a href="#updates" data-nav="updates" aria-label="Changelog"><span class="nav-icon">↻</span></a>
-      <a href="#discord" data-nav="discord" aria-label="Discord"><span class="nav-icon">◉</span></a>
-      <a href="#faq" data-nav="faq" aria-label="FAQ"><span class="nav-icon">?</span></a>
+      <a href="#home" data-nav="home" aria-label="Home"><span class="nav-icon">⌂</span><span class="nav-label">HOME</span></a>
+      <a href="#gallery" data-nav="gallery" aria-label="App screens"><span class="nav-icon">▦</span><span class="nav-label">SCREENS</span></a>
+      <a href="#features" data-nav="features" aria-label="Modules"><span class="nav-icon">◈</span><span class="nav-label">MODULES</span></a>
+      <a href="#fast-client" data-nav="fast-client" aria-label="Fast Client"><span class="nav-icon">⌁</span><span class="nav-label">FAST</span></a>
+      <a href="#updates" data-nav="updates" aria-label="Changelog"><span class="nav-icon">↻</span><span class="nav-label">UPDATES</span></a>
+      <a href="#discord" data-nav="discord" aria-label="Discord"><span class="nav-icon">◉</span><span class="nav-label">DISCORD</span></a>
+      <a href="#faq" data-nav="faq" aria-label="FAQ"><span class="nav-icon">?</span><span class="nav-label">FAQ</span></a>
     </nav>
     <a class="nav-cta" href="#install">DOWNLOAD <b>↓</b></a>
+    <button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </header>
 
@@ -86,23 +87,7 @@
     <div><strong>6</strong><small>HD VIDEO CLIPS</small></div>
   </div>
 </section>
-<section class="showcase-strip" id="overview">
-  <div class="wrap">
-    <div class="showcase-heading">
-      <div>
-        <p class="eyebrow">ONE WINDOW / EVERY TOOL</p>
-        <h2>One window from<br><em>profile to world.</em></h2>
-      </div>
-      <p>Everything you need to prepare your Minecraft session — profiles, instances, renderers, accounts, content and launch controls — in one place.</p>
-    </div>
-    <a class="showcase-screen" href="#gallery" aria-label="Explore FN Launcher screenshots">
-      <span class="showcase-screen-top"><i></i><i></i><i></i><b>FN LAUNCHER / HOME</b><small>REAL APP PREVIEW</small></span>
-      <img src="assets/screenshots/fn-home.jpg" alt="FN Launcher home screen with player preview, selected Minecraft profile and launch controls" loading="lazy">
-      <span class="showcase-screen-caption">FN LAUNCHER <b>·</b> YOUR SPACE. YOUR GAME.</span>
-    </a>
-  </div>
-</section>
-</div>
+<div class="ticker" aria-hidden="true"><div>FAST CLIENT ✳ FPS PROFILES ✳ DISCORD ACTIVITY ✳ INSTANCES ✳ RENDERERS ✳ SKINS & CAPES ✳ WALLPAPERS ✳ MODPACKS ✳ FAST CLIENT ✳ FPS PROFILES ✳ DISCORD ACTIVITY ✳</div></div>
 
 <section class="section gallery-section" id="gallery">
   <div class="wrap">
