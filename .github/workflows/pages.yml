@@ -80,6 +80,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          config=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '{build_type, source, cname}' 2>/dev/null || echo '{}')
+          echo "Pages configuration: $config"
           mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type' 2>/dev/null || echo "off")
           echo "mode=$mode"
           if [ "$mode" = "workflow" ]; then
