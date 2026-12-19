@@ -772,3 +772,80 @@ h1.hero-rotator{font-family:var(--display);font-size:clamp(72px,9.2vw,130px);fon
 h1.hero-rotator .hero-slide em{display:inline;font-style:normal;text-decoration:none;color:#ff7629;text-shadow:0 8px 45px #e8532733}
 @media(max-width:700px){h1.hero-rotator{font-size:clamp(58px,14.7vw,94px);line-height:.83;letter-spacing:-.025em;margin:0 0 16px}}
 @media(max-width:370px){h1.hero-rotator{font-size:56px}}
+
+
+/* ===== HOTFIX 1.0.7-12 · dock positioning, Fast Client logo, chain reveal ===== */
+.header.floating-dock nav.dock-nav,
+.header.floating-dock nav.dock-nav.open{
+ position:static!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ display:flex!important;flex:1 1 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center;
+ width:auto!important;height:auto!important;max-height:none!important;min-width:0;
+ padding:0!important;margin:0!important;gap:clamp(2px,.8vw,10px)!important;
+ overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ transform:none!important;visibility:visible!important;opacity:1!important;
+}
+.header.floating-dock nav.dock-nav a,
+.header.floating-dock nav.dock-nav a:hover,
+.header.floating-dock nav.dock-nav a.is-active{
+ display:flex!important;position:relative;flex:0 0 auto!important;width:auto!important;min-width:44px;height:48px;
+ flex-direction:column!important;align-items:center;justify-content:center;
+ padding:4px 6px!important;margin:0!important;border:0!important;border-radius:15px;
+ background:transparent;color:#aeb5c2;box-shadow:none;font-size:inherit;
+}
+.header.floating-dock nav.dock-nav a.is-active{
+ color:#fff!important;background:radial-gradient(circle at 50% 35%,#ffffff38,transparent 78%)!important;
+}
+.header.floating-dock nav.dock-nav a.is-active:after{
+ opacity:1;transform:scale(1);border-color:#ffffff55;box-shadow:0 0 17px #ffffff1c,inset 0 0 13px #ffffff10;
+}
+.header.floating-dock nav.dock-nav .nav-icon{display:grid!important;position:relative;z-index:1;width:27px;height:27px;flex:none;font-size:21px;line-height:1}
+.header.floating-dock nav.dock-nav .nav-label{display:none!important}
+.header.floating-dock .menu{display:none!important}
+.header.floating-dock .header-in{gap:10px}
+@media(max-width:700px){
+ .header.floating-dock{width:calc(100% - 16px);top:7px;border-radius:17px}
+ .header.floating-dock .header-in{height:58px;padding:0 7px;gap:5px}
+ .header.floating-dock .dock-brand{width:36px;height:36px;flex:0 0 36px}
+ .header.floating-dock nav.dock-nav,
+ .header.floating-dock nav.dock-nav.open{justify-content:space-evenly!important;gap:1px!important}
+ .header.floating-dock nav.dock-nav a,
+ .header.floating-dock nav.dock-nav a:hover,
+ .header.floating-dock nav.dock-nav a.is-active{min-width:27px;height:42px;padding:3px 2px!important;border-radius:11px}
+ .header.floating-dock nav.dock-nav .nav-icon{width:23px;height:23px;font-size:18px}
+ .header.floating-dock .nav-cta{flex:0 0 auto;padding:9px 8px;font-size:5.7px;letter-spacing:.05em}
+ .header.floating-dock .nav-cta b{margin-left:3px}
+}
+@media(max-width:370px){
+ .header.floating-dock .header-in{gap:3px}
+ .header.floating-dock .dock-brand{width:32px;height:32px;flex-basis:32px}
+ .header.floating-dock nav.dock-nav a{min-width:24px}
+ .header.floating-dock nav.dock-nav .nav-icon{font-size:16px}
+ .header.floating-dock .nav-cta{padding:8px 6px;font-size:5.2px}
+}
+.hero-client-chip{display:inline-flex;align-items:center;gap:10px;vertical-align:middle;margin:15px 0 4px;padding:6px 12px 6px 7px;border:1px solid #ffffff30;border-radius:40px;background:#10131ad9;color:#fff;text-decoration:none;backdrop-filter:blur(12px);transition:transform .3s var(--motion-ease),border-color .3s,background .3s}
+.hero-client-chip:hover{transform:translateY(-3px);border-color:#ff824d;background:#18141a}
+.hero-client-chip img{display:block;width:38px;height:38px;flex:0 0 38px;object-fit:contain!important;object-position:center;padding:3px;border-radius:50%;background:#080a0f;border:1px solid #ff8a4b55}
+.hero-client-chip span{display:flex;flex-direction:column;gap:3px}
+.hero-client-chip b{font:8px var(--mono);letter-spacing:.14em}
+.hero-client-chip small{font:6px var(--mono);letter-spacing:.09em;color:#9fa7b5}
+.hero-client-chip i{font:normal 13px var(--mono);color:#ff9764;margin-left:7px}
+.fast-client-art{display:grid;place-items:center;position:relative;grid-column:1/-1;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:16/7;border-radius:12px;overflow:hidden;border:1px solid #ffffff24;background:radial-gradient(ellipse at 50% 50%,#27202a,#08090d 72%)}
+.fast-client-art img{display:block;width:100%;height:100%;min-height:0;max-height:none;object-fit:contain!important;object-position:center;padding:clamp(12px,3vw,28px);background:transparent}
+.fast-client-art span{bottom:12px;left:12px;z-index:2}
+@media(max-width:700px){
+ .hero-client-chip{margin:12px 0 3px;gap:8px;padding:5px 10px 5px 6px}
+ .hero-client-chip img{width:34px;height:34px;flex-basis:34px}
+ .hero-client-chip b{font-size:7px}
+ .fast-client-art{aspect-ratio:16/9;min-height:0;max-height:none}
+ .fast-client-art img{width:100%;height:100%;min-height:0;max-height:none;padding:10px 18px 20px;object-fit:contain!important}
+ .fast-client-art span{left:9px;bottom:8px;padding:6px 8px;font-size:6px}
+}
+.gallery-card,.wallpaper-card,.theme-gallery article,.feature-detail-grid article,.fast-points article,.fast-visuals figure,.fast-client-art,.footer-quick a{
+ transition-property:opacity,transform,filter,border-color,box-shadow;
+ transition-duration:.8s,.9s,.8s,.35s,.35s;
+ transition-timing-function:var(--motion-ease);
+}
+.fast-client-art img{transition:transform .75s var(--motion-ease),filter .75s}
+.fast-client-art:hover img{transform:scale(1.035);filter:drop-shadow(0 8px 22px #ff6a2424)}
+@media(prefers-reduced-motion:reduce){.header.floating-dock,.hero-client-chip,.fast-client-art img{transition:none!important}}
