@@ -1077,3 +1077,103 @@ h1.hero-rotator .hero-slide em{display:inline;font-style:normal;text-decoration:
 @media(prefers-reduced-motion:reduce){
  #home .hero-client-medallion,#home .hero-logo-tether{transition:none!important}
 }
+
+
+/* Smaller floating nav for desktop and phones */
+#site-header.header.floating-dock{
+ width:min(326px,calc(100% - 36px))!important;
+ max-width:326px!important;
+}
+#site-header .header-in{height:39px!important;padding:0 5px!important;gap:3px!important}
+#site-header .dock-brand{flex-basis:23px!important;width:23px!important;height:23px!important}
+#site-header #nav.dock-nav,#site-header #nav.dock-nav.open{height:31px!important;gap:0!important}
+#site-header #nav.dock-nav a,
+#site-header #nav.dock-nav a:hover,
+#site-header #nav.dock-nav a.is-active{
+ flex-basis:21px!important;width:21px!important;min-width:21px!important;max-width:21px!important;height:24px!important;
+}
+#site-header #nav.dock-nav .nav-icon{width:17px!important;height:17px!important;font-size:13px!important}
+#site-header .nav-cta{padding:6px 6px!important;font-size:4.7px!important}
+@media(max-width:700px){
+ #site-header.header.floating-dock{width:min(306px,calc(100% - 34px))!important;max-width:306px!important}
+ #site-header .header-in{height:36px!important;padding:0 4px!important;gap:2px!important}
+ #site-header .dock-brand{flex-basis:21px!important;width:21px!important;height:21px!important}
+ #site-header #nav.dock-nav,#site-header #nav.dock-nav.open{height:29px!important}
+ #site-header #nav.dock-nav a,
+ #site-header #nav.dock-nav a:hover,
+ #site-header #nav.dock-nav a.is-active{
+  flex-basis:19px!important;width:19px!important;min-width:19px!important;max-width:19px!important;height:22px!important;
+ }
+ #site-header #nav.dock-nav .nav-icon{width:16px!important;height:16px!important;font-size:12px!important}
+ #site-header .nav-cta{padding:5px 5px!important;font-size:4.4px!important}
+}
+@media(max-width:360px){
+ #site-header.header.floating-dock{width:calc(100% - 28px)!important}
+ #site-header .header-in{gap:1px!important}
+ #site-header .dock-brand{flex-basis:19px!important;width:19px!important;height:19px!important}
+ #site-header #nav.dock-nav a,
+ #site-header #nav.dock-nav a:hover,
+ #site-header #nav.dock-nav a.is-active{
+  flex-basis:17px!important;width:17px!important;min-width:17px!important;max-width:17px!important;
+ }
+ #site-header #nav.dock-nav .nav-icon{font-size:11px!important}
+ #site-header .nav-cta{padding:4px 4px!important;font-size:4.1px!important}
+}
+
+/* The logo sits BELOW the Discord CTA, but its centre is pinned to the red/dark
+   split. The split itself is drawn as the rope/border; there is no detached string. */
+#home .hero-red-panel{
+ animation:none!important;
+ will-change:clip-path;
+}
+#home .hero-panel-edge{
+ position:absolute!important;z-index:4!important;inset:0!important;
+ width:100%!important;height:100%!important;overflow:visible!important;
+ pointer-events:none!important;
+}
+#home .hero-panel-edge-shadow{
+ stroke:#1b080d!important;stroke-width:1.7!important;fill:none!important;
+ vector-effect:non-scaling-stroke!important;
+}
+#home .hero-panel-edge-highlight{
+ stroke:#ffc7ad!important;stroke-width:.7!important;fill:none!important;
+ opacity:.94!important;vector-effect:non-scaling-stroke!important;
+ filter:drop-shadow(0 0 3px #fff8)!important;
+}
+#home .hero-client-medallion{
+ display:grid!important;position:absolute!important;z-index:7!important;
+ top:82%!important;left:18%!important;
+ width:43px!important;height:43px!important;
+ place-items:center!important;padding:3px!important;
+ border:1px solid #ffffffa8!important;border-radius:50%!important;
+ background:#090a0e!important;
+ box-shadow:0 5px 18px #000b,0 0 0 4px #ffffff14,0 0 16px #ffffff2b!important;
+ transform:translate(-50%,-50%)!important;
+ text-decoration:none!important;animation:none!important;
+}
+#home .hero-client-medallion:before{
+ content:"";position:absolute;inset:4px;border:1px solid #ff936c88;border-radius:50%;pointer-events:none;
+}
+#home .hero-client-medallion img{
+ display:block!important;width:100%!important;height:100%!important;padding:4px!important;
+ border-radius:50%!important;object-fit:contain!important;object-position:center!important;background:#08090d!important;
+}
+#home .hero-logo-tether{display:none!important}
+#home .hero-fn-logo{display:none!important}
+@media(max-width:700px){
+ #home .hero-client-medallion{width:36px!important;height:36px!important}
+ #home .hero-client-medallion img{padding:3px!important}
+}
+.community-card-icon{
+ display:grid!important;place-items:center!important;
+}
+.community-card-icon .discord-svg{
+ display:block!important;width:64px!important;height:64px!important;flex:none!important;
+ color:#fff!important;filter:drop-shadow(0 9px 18px #07114466)!important;
+}
+@media(max-width:700px){
+ .community-card-icon .discord-svg{width:54px!important;height:54px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #home .hero-red-panel{animation:none!important}
+}
