@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.0.7-7">
-<script src="script.js?v=1.0.7-7" defer></script>
+<link rel="stylesheet" href="style.css?v=1.0.7-8">
+<script src="script.js?v=1.0.7-8" defer></script>
 </head>
 <body>
 <div class="announcement"><i></i> FN LAUNCHER · OFFICIAL WEBSITE <a href="#install">GET THE APK ↓</a></div>
@@ -39,7 +39,7 @@
   <div class="wrap header-in">
     <a class="brand" href="#home" aria-label="FN Launcher home"><img src="assets/brand/fn-app-logo.jpg" alt="FN Launcher"></a>
     <nav id="nav" aria-label="Main navigation">
-      <a href="#home">HOME</a><a href="#gallery">GALLERY</a><a href="#fast-client">FAST CLIENT</a><a href="#wallpapers">WALLPAPERS</a><a href="#themes">CONTROL THEMES</a><a href="#install">INSTALL</a>
+      <a href="#home">HOME</a><a href="#gallery">GALLERY</a><a href="#fast-client">FAST CLIENT</a><a href="#wallpapers">WALLPAPERS</a><a href="#themes">CONTROL THEMES</a><a href="#discord">DISCORD</a><a href="#install">INSTALL</a>
     </nav>
     <a class="nav-cta" href="#install">DOWNLOAD <b>↓</b></a>
     <button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -54,11 +54,16 @@
       <p class="eyebrow">YOUR NEXT WORLD STARTS HERE</p>
       <h1>Minecraft: Java Edition,<br><em>made for your phone.</em></h1>
       <p class="intro">A custom Android launcher built around the way you play. Create Minecraft instances, choose your renderer, manage accounts and capes, browse content, tune controls and launch Fast Client from one place.</p>
-      <div class="actions">
-        <a class="button primary" id="hero-download" href="https://github.com/rtxfahim/FN-Launcher/releases/latest/download/FN-LAUNCHER.apk" data-primary-download>
-          <span data-download-label>VIEW RELEASE STATUS</span><span id="hero-size">—</span>
+      <div class="actions hero-actions">
+        <a class="button discord-button" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">
+          <span class="discord-mark">●</span><span>JOIN DISCORD</span><b>↗</b>
         </a>
-        <a class="button secondary" href="#gallery">EXPLORE THE LAUNCHER ↓</a>
+        <a class="button secondary" href="#gallery">EXPLORE LAUNCHER <b>↓</b></a>
+      </div>
+      <div class="hero-download-row">
+        <a class="hero-download-inline" id="hero-download" href="https://github.com/rtxfahim/FN-Launcher/releases/latest/download/FN-LAUNCHER.apk" data-primary-download>
+          <span data-download-label>DOWNLOAD THE LATEST APK</span><span id="hero-size">CHECK RELEASE ↗</span>
+        </a>
       </div>
       <div class="meta"><span>ANDROID 6.0+</span><i></i><span>MINECRAFT JAVA EDITION</span><i></i><span>FAHIM NODES</span></div>
       <p class="hero-note" id="hero-release-state">FN LAUNCHER reads its version and release notes from GitHub. The signed stable APK will appear here automatically when published.</p>
@@ -292,6 +297,21 @@
   </div>
 </section>
 
+<section class="community-section" id="discord">
+  <div class="community-glow"></div>
+  <div class="wrap community-wrap">
+    <p class="eyebrow">FAHIMNODES COMMUNITY / DISCORD</p>
+    <div class="community-mark">FN<span>×</span>DISCORD</div>
+    <h2>PLAY TOGETHER.<br><em>STAY CONNECTED.</em></h2>
+    <p class="community-copy">Join the FahimNodes community for FN Launcher updates, community support, announcements and conversations with other players.</p>
+    <div class="community-actions">
+      <a class="button community-primary" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">JOIN THE DISCORD <b>↗</b></a>
+      <a class="button secondary" href="#install">GET FN LAUNCHER <b>↓</b></a>
+    </div>
+    <div class="community-foot"><span>COMMUNITY</span><i></i><span>SUPPORT</span><i></i><span>UPDATES</span></div>
+  </div>
+</section>
+
 <section class="section faq-section" id="faq">
   <div class="wrap">
     <div class="section-heading">
@@ -304,6 +324,7 @@
       <details><summary>Will the Download button open another GitHub page?<span>+</span></summary><p>No. The download buttons link directly to the APK asset. Tapping one starts the file download without sending you to the release webpage.</p></details>
       <details><summary>How will FN LAUNCHER updates work?<span>+</span></summary><p>The launcher checks for new stable releases automatically while it is open. You can also use Settings → About → Check Updates. The APK is downloaded and verified in the launcher, then Android shows its normal install confirmation.</p></details>
       <details><summary>Can the website install the app without asking?<span>+</span></summary><p>No. Android requires its normal package installer confirmation. This page starts the APK download directly, then Android handles the installation.</p></details>
+      <details><summary>Where can I get FN Launcher news and community support?<span>+</span></summary><p>Join the FahimNodes Discord community for launcher updates, announcements and community support. <a href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">Join the Discord ↗</a></p></details>
     </div>
   </div>
 </section>

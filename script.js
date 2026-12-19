@@ -273,7 +273,7 @@ function setupReveal(){
    if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
   });
  },{threshold:.1,rootMargin:'0px 0px -24px 0px'});
- document.querySelectorAll('.hero-copy,.hero-visual,.stats>div,.gallery-card,.fast-panel,.wallpaper-card,.changelog,.theme-gallery article,.feature-detail-grid article,.team-person,.project-card,.download-box,.download-option').forEach((element,index)=>{
+ document.querySelectorAll('.hero-copy,.hero-visual,.stats>div,.gallery-card,.fast-panel,.wallpaper-card,.changelog,.theme-gallery article,.feature-detail-grid article,.team-person,.project-card,.download-box,.download-option,.community-wrap').forEach((element,index)=>{
   element.classList.add('reveal');
   element.style.setProperty('--reveal-delay',(index%4)*45+'ms');
   observer.observe(element);
