@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="application-id" content="file.fnlaunchr.top">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fffaf5">
+<meta name="theme-color" content="#08090d">
 <meta name="description" content="FN Launcher is a Minecraft Java Edition launcher for Android with Fast Client setup, performance profiles, 11 renderers, skins, capes, animated control themes and HD wallpapers.">
 <title>FN Launcher — Minecraft Java Edition for Android</title>
 <link rel="icon" href="assets/brand/fn-app-logo.jpg" type="image/jpeg">
@@ -26,8 +30,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<script src="script.js" defer></script>
+<link rel="stylesheet" href="style.css?v=1.0.7-7">
+<script src="script.js?v=1.0.7-7" defer></script>
 </head>
 <body>
 <div class="announcement"><i></i> FN LAUNCHER · OFFICIAL WEBSITE <a href="#install">GET THE APK ↓</a></div>
@@ -46,13 +50,13 @@
 <section class="hero grid-bg" id="home">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <div class="version-pill"><i></i><span>FN LAUNCHER · ANDROID</span><b>v1.0.6</b></div>
+      <div class="version-pill"><i></i><span id="hero-version">FN LAUNCHER · ANDROID</span><b>v1.0.7</b></div>
       <p class="eyebrow">YOUR NEXT WORLD STARTS HERE</p>
       <h1>Minecraft: Java Edition,<br><em>made for your phone.</em></h1>
       <p class="intro">A custom Android launcher built around the way you play. Create Minecraft instances, choose your renderer, manage accounts and capes, browse content, tune controls and launch Fast Client from one place.</p>
       <div class="actions">
-        <a class="button primary" id="hero-download" href="#install">
-          <span data-download-label>GET DOWNLOAD LAUNCHER</span><span id="hero-size">CHECKING SIZE</span>
+        <a class="button primary" id="hero-download" href="https://github.com/rtxfahim/FN-Launcher/releases/latest/download/FN-LAUNCHER.apk" data-primary-download>
+          <span data-download-label>VIEW RELEASE STATUS</span><span id="hero-size">—</span>
         </a>
         <a class="button secondary" href="#gallery">EXPLORE THE LAUNCHER ↓</a>
       </div>
@@ -172,18 +176,22 @@
 <section class="changelog-section grid-bg" id="updates">
   <div class="wrap">
     <div class="section-heading">
-      <div><p class="eyebrow">THE LATEST APP CHANGES / 03</p><h2>What <span>1.0.6</span> includes</h2></div>
-      <p>Version 1.0.6 finishes the FN branding in the Modpacks browser and makes Discord activity names consistent for regular Minecraft clients.</p>
+      <div><p class="eyebrow">THE LATEST APP CHANGES / 03</p><h2>What <span>1.0.7</span> includes</h2></div>
+      <p>FN LAUNCHER 1.0.7 brings live Modrinth and CurseForge discovery, in-game account switching and pack downloads, a guided setup tour, an FPS-counter correction, and stability improvements for low-end and 32-bit phones.</p>
     </div>
     <div class="changelog">
-      <div class="changelog-top"><span class="lights"><i></i><i></i><i></i></span><code>fn-launcher / release-notes / 1.0.6</code><span class="release-version">v1.0.6</span></div>
+      <div class="changelog-top"><span class="lights"><i></i><i></i><i></i></span><code>fn-launcher / release-notes / 1.0.7</code><span class="release-version">v1.0.7</span></div>
       <ol>
-        <li><span class="change-no">01</span><div><b>FN LAUNCHER branding in Modpacks</b><p>The Modpacks browser header now displays FN LAUNCHER instead of the remaining Aerix title.</p></div></li>
-        <li><span class="change-no">02</span><div><b>Clearer Discord game activity</b><p>Regular launchers, clients and modpacks show Minecraft as the activity name. Fast Client keeps its own name.</p></div></li>
-        <li><span class="change-no">03</span><div><b>Minecraft identity retained</b><p>The Discord game identity remains Minecraft, with FN LAUNCHER artwork and attribution retained in the activity.</p></div></li>
-        <li><span class="change-no">04</span><div><b>Updater version advanced</b><p>The launcher, stable release metadata and in-app update discovery are aligned on version 1.0.6.</p></div></li>
-      </ol>>
-      <div class="changelog-bottom"><span>FN LAUNCHER · CHANGELOG</span><a href="https://github.com/rtxfahim/FN-Launcher/blob/v3_openjdk/docs/releases/v1.0.6.md" target="_blank" rel="noopener">READ SOURCE NOTES ↗</a></div>
+        <li><span class="change-no">01</span><div><b>Live Modpacks catalogue</b><p>Browse a dynamic catalogue with Modrinth and CurseForge sources, search, Minecraft-version filters, pack details, version selection and local archive import. The old fixed two-pack list is gone.</p></div></li>
+        <li><span class="change-no">02</span><div><b>In-game Shaders & Resource Packs</b><p>Open the FN floating menu while playing, browse supported Modrinth or CurseForge projects, and install selected shader or resource-pack files into the active game instance.</p></div></li>
+        <li><span class="change-no">03</span><div><b>In-game account switching</b><p>Choose a saved account from the in-game FN menu. The launcher selects that account and relaunches Minecraft with the new profile.</p></div></li>
+        <li><span class="change-no">04</span><div><b>FPS counter correction</b><p>Restore the in-game FPS display using the frame-timing path rather than relying on a restricted native counter.</p></div></li>
+        <li><span class="change-no">05</span><div><b>14-step interactive tutorial</b><p>Learn wallpaper changes, Settings → Game → Memory Allocation, update checks, account creation, instance setup, Minecraft version and loader selection, and installation.</p></div></li>
+        <li><span class="change-no">06</span><div><b>Animated wallpapers on low-end phones</b><p>Keep selected GIF and video wallpapers moving when motion is enabled, including a legacy GIF playback path for Android 6–8 and a lighter procedural renderer for constrained devices.</p></div></li>
+        <li><span class="change-no">07</span><div><b>32-bit and low-memory runtime tuning</b><p>Use safer memory allocation plus lighter garbage-collection and thread settings to reduce memory pressure during longer game sessions.</p></div></li>
+        <li><span class="change-no">08</span><div><b>Memory tutorial navigation corrected</b><p>The guide now points to Settings → Game → Memory Allocation, not the Java tab.</p></div></li>
+      </ol>
+      <div class="changelog-bottom"><span>FN LAUNCHER · CHANGELOG</span><a href="https://github.com/rtxfahim/FN-Launcher/blob/v3_openjdk/docs/releases/v1.0.7.md" target="_blank" rel="noopener">READ SOURCE NOTES ↗</a></div>
     </div>
   </div>
 </section>
@@ -261,26 +269,26 @@
       <div>
         <p class="eyebrow">GET FN LAUNCHER / 07</p>
         <h2>Choose your build.<br><span>Download directly.</span></h2>
-        <p>Get the latest official stable FN Launcher APK in one tap. The recommended Android build and its file size are loaded directly from the official GitHub release.</p>
+        <p>Tap the recommended APK to start the download from this page. When a stable release is published, the available 64-bit, 32-bit and universal builds will appear here automatically.</p>
       </div>
       <div class="download-action">
-        <small id="download-version">VERSION 1.0.6 · RELEASE PREPARATION</small>
-        <a class="button primary" id="download-button" href="https://github.com/rtxfahim/FN-Launcher/releases/tag/v1.0.6?utm_source=chatgpt.com" target="_blank" rel="noopener">
-          <span data-download-label>VIEW RELEASES PAGE ↗</span><span id="download-size">CHECKING SIZE</span>
+        <small id="download-version">VERSION 1.0.7 · STABLE RELEASE</small>
+        <a class="button primary" id="download-button" href="https://github.com/rtxfahim/FN-Launcher/releases/latest/download/FN-LAUNCHER.apk" data-primary-download>
+          VIEW RELEASES PAGE ↗
         </a>
-        <small id="download-hint">Your stable APK will download here. Open the downloaded file and tap Install when Android prompts you.</small>
+        <small id="download-hint">The signed stable APK download will appear automatically once the release has been published.</small>
       </div>
     </div>
-    <div class="download-status" id="download-status" role="status">FN LAUNCHER 1.0.6 is the current release target. The signed stable APK will be listed here automatically after publication.</div>
+    <div class="download-status" id="download-status" role="status">FN LAUNCHER 1.0.7 is the current release target. The signed stable APK will appear here after publication.</div>
     <div class="download-options" id="download-assets" aria-live="polite">
       <a class="download-option recommended" href="https://github.com/rtxfahim/FN-Launcher/releases">
         <span class="option-badge">WAITING FOR SIGNED RELEASE</span>
-        <strong class="option-title">FN LAUNCHER 1.0.6</strong>
+        <strong class="option-title">FN LAUNCHER 1.0.7</strong>
         <small class="option-detail">The stable APK will appear here automatically after the signed release is published.</small>
         <span class="option-download"><span>VIEW RELEASES</span><span aria-hidden="true">↗</span></span>
       </a>
     </div>
-    <p class="install-note">A website can start the APK download in one tap, but Android keeps its normal installer confirmation for your safety. No website can silently install an APK.</p>
+    <p class="install-note">A website can start the APK download in one tap, but Android keeps its normal installer confirmation for your safety. No website can silently install an APK. Application ID: <code>file.fnlaunchr.top</code>.</p>
   </div>
 </section>
 
