@@ -1220,3 +1220,31 @@ h1.hero-rotator .hero-slide em{display:inline;font-style:normal;text-decoration:
 #home .hero-panel-edge-shadow{
  display:none!important;
 }
+
+
+/* Restore the original #53 crest alignment; remove only the extra static diagonal layers. */
+#home .hero-panel-edge-blend,
+#home .hero-panel-edge-glow,
+#home .hero-panel-edge-shadow{
+ display:none!important;
+}
+#home .hero-panel-edge-highlight{
+ stroke:#ffc7ad!important;
+ stroke-width:.7!important;
+ opacity:.94!important;
+ vector-effect:non-scaling-stroke!important;
+ filter:drop-shadow(0 0 3px #fff8)!important;
+}
+#home .hero-client-medallion{
+ top:82%!important;
+ border:1px solid #ffffffa8!important;
+ background:#090a0e!important;
+ backdrop-filter:none!important;
+ box-shadow:0 5px 18px #000b,0 0 0 4px #ffffff14,0 0 16px #ffffff2b!important;
+}
+#home .hero-client-medallion:before{
+ border-color:#ff936c88!important;
+}
+@media(max-width:700px){
+ #home .hero-client-medallion{width:36px!important;height:36px!important;top:82%!important}
+}
