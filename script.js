@@ -273,7 +273,7 @@ function setupReveal(){
    if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
   });
  },{threshold:.1,rootMargin:'0px 0px -24px 0px'});
- document.querySelectorAll('.hero-copy,.hero-visual,.stats>div,.gallery-card,.fast-panel,.wallpaper-card,.changelog,.theme-gallery article,.feature-detail-grid article,.team-person,.project-card,.download-box,.download-option,.community-wrap').forEach((element,index)=>{
+ document.querySelectorAll('.hero-copy,.hero-visual,.stats>div,.gallery-card,.fast-panel,.wallpaper-card,.changelog,.theme-gallery article,.feature-detail-grid article,.team-person,.project-card,.download-box,.download-option,.community-wrap,.community-card,.footer-quick,.footer-community,.section-heading,.gallery-grid,.theme-gallery,.feature-detail-grid,.faq-list,.footer-grid').forEach((element,index)=>{
   element.classList.add('reveal');
   element.style.setProperty('--reveal-delay',(index%4)*45+'ms');
   observer.observe(element);
@@ -289,5 +289,62 @@ menu.addEventListener('click',()=>{
 nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
  nav.classList.remove('open');menu.setAttribute('aria-expanded','false');
 }));
+
+// Hero headline loop: timed transitions, paused while hidden or reduced motion is enabled.
+function initHeroSlides(){
+ const root=$('hero-rotator');if(!root)return;
+ const slides=Array.from(root.querySelectorAll('.hero-slide'));
+ const bars=Array.from(document.querySelectorAll('.hero-slide-progress span'));
+ if(slides.length<2)return;
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let current=0,timer=null;
+ function show(next){
+  const old=current;slides[old].classList.remove('is-active');slides[old].classList.add('is-leaving');bars[old]?.classList.remove('is-active');
+  current=(next+slides.length)%slides.length;slides[current].classList.remove('is-leaving');void slides[current].offsetWidth;slides[current].classList.add('is-active');bars[current]?.classList.add('is-active');
+  window.setTimeout(()=>slides[old].classList.remove('is-leaving'),850);
+ }
+ function start(){if(reduce||document.hidden||timer)return;timer=window.setInterval(()=>show(current+1),4600);}
+ function stop(){if(timer){window.clearInterval(timer);timer=null;}}
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);
+ start();
+}
+
+// Floating dock, active section state and top reading progress.
+function initFloatingDock(){
+ const header=$('site-header'),progress=$('scroll-progress'),links=Array.from(document.querySelectorAll('.dock-nav a[data-nav]'));
+ let ticking=false;
+ function update(){
+  const max=document.documentElement.scrollHeight-window.innerHeight,ratio=max>0?window.scrollY/max:0;
+  progress?.style.setProperty('--scroll-progress',String(ratio));
+  header?.classList.toggle('is-scrolled',window.scrollY>28);ticking=false;
+ }
+ window.addEventListener('scroll',()=>{if(!ticking){ticking=true;window.requestAnimationFrame(update);}},{passive:true});update();
+ if('IntersectionObserver'in window){
+  const observer=new IntersectionObserver(entries=>{
+   const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;
+   links.forEach(link=>{const active=link.dataset.nav===visible.target.id;link.classList.toggle('is-active',active);if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+  },{rootMargin:'-22% 0px -60% 0px',threshold:[0,.15,.35,.6]});
+  links.forEach(link=>{const section=$(link.dataset.nav);if(section)observer.observe(section);});
+ }
+}
+
+// Filter module cards by their actual category.
+function initModuleFilters(){
+ const buttons=Array.from(document.querySelectorAll('[data-module-filter]')),cards=Array.from(document.querySelectorAll('[data-module]'));
+ if(!buttons.length||!cards.length)return;
+ buttons.forEach(button=>button.addEventListener('click',()=>{
+  const filter=button.dataset.moduleFilter;
+  buttons.forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));});
+  cards.forEach((card,index)=>{
+   const show=filter==='all'||card.dataset.module===filter;card.hidden=!show;card.classList.toggle('is-filtering-out',!show);
+   if(show){card.style.animation='none';void card.offsetWidth;card.style.animation='moduleIn .55s cubic-bezier(.22,.72,.18,1) '+(index*45)+'ms both';}
+  });
+ }));
+}
+
 setupReveal();
+initHeroSlides();
+initFloatingDock();
+initModuleFilters();
 loadReleases();

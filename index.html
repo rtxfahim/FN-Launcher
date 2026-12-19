@@ -30,16 +30,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.0.7-8">
-<script src="script.js?v=1.0.7-8" defer></script>
+<link rel="stylesheet" href="style.css?v=1.0.7-9">
+<script src="script.js?v=1.0.7-9" defer></script>
 </head>
 <body>
-<div class="announcement"><i></i> FN LAUNCHER · OFFICIAL WEBSITE <a href="#install">GET THE APK ↓</a></div>
-<header class="header">
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+<header class="header floating-dock" id="site-header">
   <div class="wrap header-in">
-    <a class="brand" href="#home" aria-label="FN Launcher home"><img src="assets/brand/fn-app-logo.jpg" alt="FN Launcher"></a>
-    <nav id="nav" aria-label="Main navigation">
-      <a href="#home">HOME</a><a href="#gallery">GALLERY</a><a href="#fast-client">FAST CLIENT</a><a href="#wallpapers">WALLPAPERS</a><a href="#themes">CONTROL THEMES</a><a href="#discord">DISCORD</a><a href="#install">INSTALL</a>
+    <a class="brand dock-brand" href="#home" aria-label="FN Launcher home"><img src="assets/brand/fn-app-logo.jpg" alt="FN Launcher"></a>
+    <nav id="nav" class="dock-nav" aria-label="Quick navigation">
+      <a href="#home" data-nav="home" aria-label="Home"><span class="nav-icon">⌂</span><span class="nav-label">HOME</span></a>
+      <a href="#gallery" data-nav="gallery" aria-label="App screens"><span class="nav-icon">▦</span><span class="nav-label">SCREENS</span></a>
+      <a href="#features" data-nav="features" aria-label="Modules"><span class="nav-icon">◈</span><span class="nav-label">MODULES</span></a>
+      <a href="#fast-client" data-nav="fast-client" aria-label="Fast Client"><span class="nav-icon">⌁</span><span class="nav-label">FAST</span></a>
+      <a href="#updates" data-nav="updates" aria-label="Changelog"><span class="nav-icon">↻</span><span class="nav-label">UPDATES</span></a>
+      <a href="#discord" data-nav="discord" aria-label="Discord"><span class="nav-icon">◉</span><span class="nav-label">DISCORD</span></a>
+      <a href="#faq" data-nav="faq" aria-label="FAQ"><span class="nav-icon">?</span><span class="nav-label">FAQ</span></a>
     </nav>
     <a class="nav-cta" href="#install">DOWNLOAD <b>↓</b></a>
     <button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -48,16 +54,26 @@
 
 <main>
 <section class="hero grid-bg" id="home">
+  <div class="hero-red-panel" aria-hidden="true"></div>
+  <div class="hero-orbit orbit-one" aria-hidden="true"></div>
+  <div class="hero-orbit orbit-two" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <div class="version-pill"><i></i><span id="hero-version">FN LAUNCHER · ANDROID</span><b>v1.0.7</b></div>
-      <p class="eyebrow">YOUR NEXT WORLD STARTS HERE</p>
-      <h1>Minecraft: Java Edition,<br><em>made for your phone.</em></h1>
-      <p class="intro">A custom Android launcher built around the way you play. Create Minecraft instances, choose your renderer, manage accounts and capes, browse content, tune controls and launch Fast Client from one place.</p>
+      <p class="eyebrow hero-eyebrow">THE ANDROID MINECRAFT EXPERIENCE</p>
+      <div class="hero-heading-wrap">
+        <p class="hero-pretitle">BUILT FOR YOUR NEXT WORLD</p>
+        <h1 class="hero-rotator" id="hero-rotator" aria-live="polite">
+          <span class="hero-slide is-active">YOUR NEXT<br><em>WORLD.</em></span>
+          <span class="hero-slide">MORE CONTROL.<br><em>LESS SETUP.</em></span>
+          <span class="hero-slide">ONE LAUNCHER.<br><em>MORE PLAY.</em></span>
+          <span class="hero-slide">YOUR GAME.<br><em>YOUR RULES.</em></span>
+        </h1>
+        <div class="hero-slide-progress" aria-hidden="true"><span class="is-active"></span><span></span><span></span><span></span></div>
+      </div>
+      <p class="intro">Minecraft: Java Edition on Android. Create instances, choose renderers, manage accounts and capes, explore mods and modpacks, and launch Fast Client — all in one place.</p>
       <div class="actions hero-actions">
-        <a class="button discord-button" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">
-          <span class="discord-mark">●</span><span>JOIN DISCORD</span><b>↗</b>
-        </a>
+        <a class="button discord-button" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener"><span class="discord-mark">●</span><span>JOIN DISCORD</span><b>↗</b></a>
         <a class="button secondary" href="#gallery">EXPLORE LAUNCHER <b>↓</b></a>
       </div>
       <div class="hero-download-row">
@@ -66,15 +82,17 @@
         </a>
       </div>
       <div class="meta"><span>ANDROID 6.0+</span><i></i><span>MINECRAFT JAVA EDITION</span><i></i><span>FAHIM NODES</span></div>
-      <p class="hero-note" id="hero-release-state">FN LAUNCHER reads its version and release notes from GitHub. The signed stable APK will appear here automatically when published.</p>
+      <p class="hero-note" id="hero-release-state">Stable release details update automatically from GitHub.</p>
     </div>
-    <div class="hero-visual">
-      <div class="visual-label"><i></i> THE FN LAUNCHER EXPERIENCE</div>
-      <div class="screen-frame"><img src="assets/screenshots/fn-home.jpg" alt="FN Launcher home screen showing a Minecraft character, selected profiles and game launch controls"></div>
-      <div class="float-tag top-tag"><b>FN</b> YOUR SPACE</div>
-      <div class="float-tag bottom-tag">✳ &nbsp; MADE FOR YOUR GAME</div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-visual-glow"></div>
+      <div class="hero-app-mark"><img src="assets/brand/fn-app-mark.jpg" alt=""><span>FN</span></div>
+      <div class="hero-float-card float-top"><small>MADE FOR ANDROID</small><b>MINECRAFT JAVA</b></div>
+      <div class="hero-float-card float-bottom"><i></i> READY WHEN YOU ARE</div>
+      <div class="hero-visual-caption">FN LAUNCHER <span>·</span> v1.0.7</div>
     </div>
   </div>
+  <a class="scroll-cue" href="#gallery"><span></span> SCROLL TO EXPLORE</a>
 </section>
 
 <section class="stat-band">
@@ -230,13 +248,20 @@
       <div><p class="eyebrow">EVERYTHING IN ONE PLACE / 05</p><h2>Built to be used,<br><span>not configured.</span></h2></div>
       <p>Useful setup tools stay in the launcher, so you can get back to your game instead of hunting through separate screens.</p>
     </div>
+    <div class="module-filters" role="group" aria-label="Filter launcher modules">
+      <button type="button" class="is-active" data-module-filter="all" aria-pressed="true">ALL MODULES</button>
+      <button type="button" data-module-filter="performance" aria-pressed="false">PERFORMANCE</button>
+      <button type="button" data-module-filter="accounts" aria-pressed="false">ACCOUNTS</button>
+      <button type="button" data-module-filter="content" aria-pressed="false">CONTENT</button>
+      <button type="button" data-module-filter="customization" aria-pressed="false">CUSTOMIZATION</button>
+    </div>
     <div class="feature-detail-grid">
-      <article><b>01</b><h3>Separate instances</h3><p>Keep game versions, loaders, mods, configs, renderer choices and memory settings organised per instance.</p></article>
-      <article><b>02</b><h3>Eleven renderers</h3><p>Choose from the available graphics backends, including supported OpenGL and Vulkan-based options.</p></article>
-      <article><b>03</b><h3>Account wardrobe</h3><p>Manage Microsoft, Offline and Auth Server profiles, skin previews and supported cape options.</p></article>
-      <article><b>04</b><h3>Content discovery</h3><p>Browse supported mods, modpacks, shaders, resource packs and worlds from the launcher.</p></article>
-      <article><b>05</b><h3>Custom controls</h3><p>Adjust button placement, sizes, layouts and gamepad controls for your own play style.</p></article>
-      <article><b>06</b><h3>Music & Discord</h3><p>Use local music playback and show launcher or Fast Client activity through Discord Rich Presence.</p></article>
+      <article data-module="performance"><b>01</b><h3>Separate instances</h3><p>Keep game versions, loaders, mods, configs, renderer choices and memory settings organised per instance.</p></article>
+      <article data-module="performance"><b>02</b><h3>Eleven renderers</h3><p>Choose from the available graphics backends, including supported OpenGL and Vulkan-based options.</p></article>
+      <article data-module="accounts"><b>03</b><h3>Account wardrobe</h3><p>Manage Microsoft, Offline and Auth Server profiles, skin previews and supported cape options.</p></article>
+      <article data-module="content"><b>04</b><h3>Content discovery</h3><p>Browse supported mods, modpacks, shaders, resource packs and worlds from the launcher.</p></article>
+      <article data-module="customization"><b>05</b><h3>Custom controls</h3><p>Adjust button placement, sizes, layouts and gamepad controls for your own play style.</p></article>
+      <article data-module="content"><b>06</b><h3>Music & Discord</h3><p>Use local music playback and show launcher or Fast Client activity through Discord Rich Presence.</p></article>
     </div>
   </div>
 </section>
@@ -298,17 +323,29 @@
 </section>
 
 <section class="community-section" id="discord">
+  <div class="community-noise" aria-hidden="true"></div>
   <div class="community-glow"></div>
   <div class="wrap community-wrap">
-    <p class="eyebrow">FAHIMNODES COMMUNITY / DISCORD</p>
-    <div class="community-mark">FN<span>×</span>DISCORD</div>
-    <h2>PLAY TOGETHER.<br><em>STAY CONNECTED.</em></h2>
-    <p class="community-copy">Join the FahimNodes community for FN Launcher updates, community support, announcements and conversations with other players.</p>
-    <div class="community-actions">
-      <a class="button community-primary" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">JOIN THE DISCORD <b>↗</b></a>
-      <a class="button secondary" href="#install">GET FN LAUNCHER <b>↓</b></a>
+    <div class="community-kicker"><span class="live-dot"></span> FAHIMNODES COMMUNITY · OPEN TO EVERY PLAYER</div>
+    <div class="community-layout">
+      <div class="community-main">
+        <div class="community-mark">FN<span>×</span>DISCORD</div>
+        <h2>FIND YOUR<br><em>PEOPLE.</em></h2>
+        <p class="community-copy">Get FN Launcher updates, ask for help, share ideas and connect with the FahimNodes gaming community. Your next world is better with people in it.</p>
+        <div class="community-actions">
+          <a class="button community-primary" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">JOIN THE DISCORD <b>↗</b></a>
+          <a class="button secondary" href="#install">GET FN LAUNCHER <b>↓</b></a>
+        </div>
+      </div>
+      <aside class="community-card">
+        <div class="community-card-top"><span>OFFICIAL COMMUNITY</span><b>FN</b></div>
+        <div class="community-card-icon">◉</div>
+        <h3>FAHIMNODES<br>DISCORD</h3>
+        <p><i></i> Updates · Support · Community</p>
+        <a href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">OPEN DISCORD <span>↗</span></a>
+      </aside>
     </div>
-    <div class="community-foot"><span>COMMUNITY</span><i></i><span>SUPPORT</span><i></i><span>UPDATES</span></div>
+    <div class="community-foot"><span>COMMUNITY</span><i></i><span>SUPPORT</span><i></i><span>UPDATES</span><i></i><span>EVENTS</span></div>
   </div>
 </section>
 
@@ -331,12 +368,26 @@
 </main>
 
 <footer class="footer">
+  <div class="footer-glow" aria-hidden="true"></div>
   <div class="wrap footer-grid">
-    <div><a class="footer-logo" href="#home"><img src="assets/brand/fn-app-logo.jpg" alt="FN Launcher"></a><p>Minecraft: Java Edition on Android — instances, renderers, accounts, controls and Fast Client tools in one place.</p><a class="powered" href="https://fahimnodes.top" target="_blank" rel="noopener">POWERED BY FAHIM NODES ↗</a></div>
-    <div><h4>THE LAUNCHER</h4><a href="#gallery">Gallery</a><a href="#fast-client">Fast Client</a><a href="#themes">Control themes</a><a href="#updates">What's new</a></div>
-    <div><h4>GET IT</h4><a href="#install">Download APK</a><a href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">All releases</a><a href="#faq">FAQ</a></div>
-    <div><h4>PROJECT</h4><a href="https://github.com/rtxfahim/FN-Launcher" target="_blank" rel="noopener">GitHub</a><a href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">Discord</a><a href="https://hub.fahimnodes.top" target="_blank" rel="noopener">FahimNodes</a></div>
+    <div class="footer-brand">
+      <a class="footer-logo" href="#home"><img src="assets/brand/fn-app-logo.jpg" alt="FN Launcher"></a>
+      <p>Minecraft: Java Edition on Android — instances, renderers, accounts, controls and Fast Client tools in one place.</p>
+      <a class="powered" href="https://fahimnodes.top" target="_blank" rel="noopener">POWERED BY FAHIM NODES ↗</a>
+      <div class="footer-socials"><a href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener" aria-label="Discord">◉</a><a href="https://github.com/rtxfahim/FN-Launcher" target="_blank" rel="noopener" aria-label="GitHub">⌘</a></div>
+    </div>
+    <div class="footer-quick">
+      <h4>QUICK NAVIGATION</h4>
+      <a href="#home">Launcher <span>01</span></a><a href="#gallery">App screens <span>02</span></a><a href="#features">Modules <span>03</span></a><a href="#fast-client">Fast Client <span>04</span></a><a href="#updates">Changelog <span>05</span></a><a href="#themes">Control themes <span>06</span></a><a href="#faq">FAQ <span>07</span></a><a href="#install">Download <span>08</span></a>
+    </div>
+    <div class="footer-community">
+      <h4>JOIN THE SERVER</h4>
+      <p>Follow FN Launcher updates, get community help and talk with other FahimNodes players.</p>
+      <a class="footer-discord" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">JOIN DISCORD <b>↗</b></a>
+      <div class="footer-community-card"><span>FAHIMNODES COMMUNITY</span><strong>YOUR NEXT WORLD<br>STARTS HERE.</strong><a href="https://hub.fahimnodes.top" target="_blank" rel="noopener">VISIT FAHIMNODES ↗</a></div>
+    </div>
   </div>
+  <div class="footer-wordmark" aria-hidden="true">FN LAUNCHER</div>
   <div class="wrap footer-bottom"><span>© <span id="year">2026</span> FAHIM NODES · FN LAUNCHER</span><span>MADE FOR YOUR NEXT WORLD.</span></div>
   <div class="wrap credits">Developer / Owner: <a href="https://me.fahimnodes.top" target="_blank" rel="noopener">RTX FAHIM</a> · Idea / Co-owner: <a href="https://sifat.fahimnodes.top" target="_blank" rel="noopener">DERX SIFAT</a></div>
 </footer>
