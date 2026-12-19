@@ -353,86 +353,10 @@ function initScrollChain(){
 }
 
 
-// Keep the FN medallion mathematically attached to the red panel's moving edge.
-// Both positions update in ONE animation frame, with one shared eased progress.
-function initHeroPanelLock(){
- const hero=$('home');
- const panel=hero?.querySelector('.hero-red-panel');
- const badge=hero?.querySelector('.hero-client-medallion');
- const tether=hero?.querySelector('.medallion-tether');
- if(!hero||!panel||!badge)return;
-
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const duration=9200;
- const yBadge=.55;
- const yTether=.42;
- let raf=0,startedAt=performance.now(),visible=true;
-
- function bezierProgress(t){
-  const x1=.68,y1=0,x2=.32,y2=1;
-  const sample=(a,b,u)=>3*a*(1-u)*(1-u)*u+3*b*(1-u)*u*u+u*u*u;
-  const derivative=(a,b,u)=>3*a*(1-u)*(1-u)+6*(b-a)*(1-u)*u+3*(1-b)*u*u;
-  let u=t;
-  for(let i=0;i<7;i++){
-   const dx=sample(x1,x2,u)-t,d=derivative(x1,x2,u);
-   if(Math.abs(dx)<.00001||Math.abs(d)<.00001)break;
-   u=Math.min(1,Math.max(0,u-dx/d));
-  }
-  return sample(y1,y2,u);
- }
- function render(now){
-  const elapsed=(now-startedAt)%(duration*2);
-  const leg=elapsed<=duration?elapsed/duration:1-(elapsed-duration)/duration;
-  const p=reduced?0:bezierProgress(leg);
-  const edgeTop=26+50*p;
-  const edgeBottom=10+79*p;
-  const edgeAtBadge=edgeTop*(1-yBadge)+edgeBottom*yBadge;
-
-  panel.style.clipPath='polygon(0 0, '+edgeTop.toFixed(3)+'% 0, '+edgeBottom.toFixed(3)+'% 100%, 0 100%)';
-  badge.style.setProperty('left',edgeAtBadge.toFixed(3)+'%','important');
-
-  // The tether follows the changing angle of the same diagonal edge.
-  if(tether){
-   const edgeAtTether=edgeTop*(1-yTether)+edgeBottom*yTether;
-   const box=hero.getBoundingClientRect();
-   const dy=Math.max(1,box.height*(yBadge-yTether));
-   const dx=(edgeAtTether-edgeAtBadge)*box.width/100;
-   const angle=Math.atan2(dx,dy)*180/Math.PI;
-   const tetherLength=Math.hypot(dx,dy);
-   badge.style.setProperty('--tether-length',tetherLength.toFixed(2)+'px');
-   tether.style.transform='translateX(-50%) rotate('+angle.toFixed(3)+'deg)';
-  }
- }
- function step(now){
-  raf=0;
-  if(!visible||document.hidden)return;
-  render(now);
-  raf=window.requestAnimationFrame(step);
- }
- function start(){
-  if(reduced){render(startedAt);return;}
-  if(!visible||document.hidden||raf)return;
-  raf=window.requestAnimationFrame(step);
- }
- function stop(){
-  if(raf){window.cancelAnimationFrame(raf);raf=0;}
- }
- document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
- if('IntersectionObserver'in window){
-  const observer=new IntersectionObserver(entries=>{
-   visible=entries.some(entry=>entry.isIntersecting);
-   if(visible)start();else stop();
-  },{threshold:0});
-  observer.observe(hero);
- }
- render(startedAt);
- start();
-}
 
 setupReveal();
 initScrollChain();
 initHeroSlides();
-initHeroPanelLock();
 initFloatingDock();
 initModuleFilters();
 loadReleases();

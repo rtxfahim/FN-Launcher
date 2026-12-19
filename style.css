@@ -953,3 +953,42 @@ h1.hero-rotator .hero-slide em{display:inline;font-style:normal;text-decoration:
  will-change:transform;
 }
 #home .medallion-pin{top:calc(0px - var(--tether-length,56px) - 3px)!important}
+
+
+/* HOME FINISH: FN badge below the Discord and Explore actions. */
+#home .hero-client-medallion{display:none!important}
+#home .medallion-tether,#home .medallion-pin{display:none!important}
+#home .hero-red-panel{
+ animation:redSplitSweep 9.2s cubic-bezier(.68,0,.32,1) infinite alternate!important;
+ will-change:clip-path;
+}
+#home .hero-fn-logo{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:4px!important;width:max-content!important;margin:13px auto 0!important;padding:6px 10px 5px!important;
+ border:1px solid #ffffff40!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#171920c9,#090a0eac)!important;
+ box-shadow:0 8px 22px #0005,inset 0 1px #ffffff16!important;
+ text-decoration:none!important;color:#e8e9ed!important;
+ animation:heroFnLogoFloat 4s ease-in-out infinite;
+ transition:transform .3s,border-color .3s,box-shadow .3s;
+}
+#home .hero-fn-logo:hover{transform:translateY(-3px);border-color:#ff9465!important;box-shadow:0 11px 27px #0008,0 0 16px #ff762922!important}
+#home .hero-fn-logo img{
+ display:block!important;width:39px!important;height:39px!important;object-fit:contain!important;object-position:center!important;
+ padding:3px!important;border-radius:9px!important;background:#07080c!important;
+}
+#home .hero-fn-logo span{font:5px var(--mono)!important;letter-spacing:.16em!important;color:#aab0ba!important}
+@keyframes heroFnLogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.discord-svg{display:inline-block!important;width:17px!important;height:17px!important;flex:0 0 17px!important;vertical-align:middle!important}
+#home .discord-button .discord-svg{width:16px!important;height:16px!important;flex-basis:16px!important;background:#5865f2!important;color:#fff!important;border-radius:5px!important;padding:2px!important}
+#site-header #nav.dock-nav .discord-svg{width:19px!important;height:19px!important;flex-basis:19px!important}
+.community-primary .discord-svg,.footer-discord .discord-svg{width:16px!important;height:16px!important;flex-basis:16px!important}
+.footer-socials .discord-svg{width:20px!important;height:20px!important;flex-basis:20px!important}
+@media(max-width:700px){
+ #home .hero-fn-logo{margin-top:10px!important;padding:5px 8px 4px!important;gap:3px!important}
+ #home .hero-fn-logo img{width:34px!important;height:34px!important}
+ #home .hero-fn-logo span{font-size:4.5px!important}
+ #home .hero-copy .hero-actions{gap:7px!important}
+ #home .discord-button .discord-svg{width:14px!important;height:14px!important;flex-basis:14px!important}
+}
+@media(prefers-reduced-motion:reduce){#home .hero-fn-logo{animation:none!important}}

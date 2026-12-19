@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.0.7-16">
-<script src="script.js?v=1.0.7-16" defer></script>
+<link rel="stylesheet" href="style.css?v=1.0.7-17">
+<script src="script.js?v=1.0.7-17" defer></script>
 </head>
 <body>
 <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -44,7 +44,7 @@
       <a href="#features" data-nav="features" aria-label="Modules"><span class="nav-icon">◈</span><span class="nav-label">MODULES</span></a>
       <a href="#fast-client" data-nav="fast-client" aria-label="Fast Client"><span class="nav-icon">⌁</span><span class="nav-label">FAST</span></a>
       <a href="#updates" data-nav="updates" aria-label="Changelog"><span class="nav-icon">↻</span><span class="nav-label">UPDATES</span></a>
-      <a href="#discord" data-nav="discord" aria-label="Discord"><span class="nav-icon">◉</span><span class="nav-label">DISCORD</span></a>
+      <a href="#discord" data-nav="discord" aria-label="Discord"><span class="nav-icon"><svg class="discord-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.73 5.33A18.3 18.3 0 0 0 15.2 3.9l-.7 1.32a16.6 16.6 0 0 1 4.14 2.01 15.2 15.2 0 0 0-14.23 0A16.6 16.6 0 0 1 8.55 5.22L7.84 3.9a18.3 18.3 0 0 0-4.53 1.43C.9 9.13.12 13.02.5 16.86a18.5 18.5 0 0 0 5.68 2.87l1.23-2.02-1.9-.92.46-.36a13.8 13.8 0 0 0 12.06 0l.46.36-1.9.92 1.23 2.02a18.5 18.5 0 0 0 5.68-2.87c.45-4.42-.76-8.3-3.77-11.53ZM8.5 14.45c-.87 0-1.58-.78-1.58-1.75s.7-1.75 1.58-1.75 1.6.78 1.58 1.75c0 .97-.7 1.75-1.58 1.75Zm7 0c-.87 0-1.58-.78-1.58-1.75s.7-1.75 1.58-1.75 1.6.78 1.58 1.75c0 .97-.7 1.75-1.58 1.75Z"/></svg></span><span class="nav-label">DISCORD</span></a>
       <a href="#faq" data-nav="faq" aria-label="FAQ"><span class="nav-icon">?</span><span class="nav-label">FAQ</span></a>
     </nav>
     <a class="nav-cta" href="#install">DOWNLOAD <b>↓</b></a>
@@ -55,12 +55,7 @@
 <main>
 <section class="hero cinematic-hero" id="home">
   <div class="hero-red-panel" aria-hidden="true"></div>
-  <div class="hero-client-medallion" aria-hidden="true">
-    <span class="medallion-tether"></span>
-    <span class="medallion-pin"></span>
-    <img src="assets/brand/fn-app-mark.jpg" alt="">
-  </div>
-  <div class="hero-grain" aria-hidden="true"></div>
+<div class="hero-grain" aria-hidden="true"></div>
   <div class="wrap hero-stage">
     <div class="hero-copy">
       <div class="version-pill"><i></i><span id="hero-version">FN LAUNCHER · ANDROID</span><b>v1.0.7</b></div>
@@ -71,9 +66,13 @@
       <div class="hero-slide-progress" aria-hidden="true"><span class="is-active"></span><span></span></div>
       <p class="intro">Minecraft: Java Edition on Android. Create instances, manage accounts and capes, explore mods and modpacks, and launch Fast Client — all in one place.</p>
       <div class="actions hero-actions">
-        <a class="button discord-button" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener"><span class="discord-mark">●</span><span>JOIN DISCORD</span><b>↗</b></a>
+        <a class="button discord-button" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener"><svg class="discord-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.73 5.33A18.3 18.3 0 0 0 15.2 3.9l-.7 1.32a16.6 16.6 0 0 1 4.14 2.01 15.2 15.2 0 0 0-14.23 0A16.6 16.6 0 0 1 8.55 5.22L7.84 3.9a18.3 18.3 0 0 0-4.53 1.43C.9 9.13.12 13.02.5 16.86a18.5 18.5 0 0 0 5.68 2.87l1.23-2.02-1.9-.92.46-.36a13.8 13.8 0 0 0 12.06 0l.46.36-1.9.92 1.23 2.02a18.5 18.5 0 0 0 5.68-2.87c.45-4.42-.76-8.3-3.77-11.53ZM8.5 14.45c-.87 0-1.58-.78-1.58-1.75s.7-1.75 1.58-1.75 1.6.78 1.58 1.75c0 .97-.7 1.75-1.58 1.75Zm7 0c-.87 0-1.58-.78-1.58-1.75s.7-1.75 1.58-1.75 1.6.78 1.58 1.75c0 .97-.7 1.75-1.58 1.75Z"/></svg><span>JOIN DISCORD</span><b>↗</b></a>
         <a class="button secondary" href="#gallery">EXPLORE LAUNCHER <b>→</b></a>
       </div>
+      <a class="hero-fn-logo" href="#gallery" aria-label="Explore FN Launcher gallery">
+        <img src="assets/brand/fn-app-mark.jpg" alt="FN Launcher logo">
+        <span>FN LAUNCHER</span>
+      </a>
       <div class="meta"><span>ANDROID 6.0+</span><i></i><span>MINECRAFT JAVA EDITION</span><i></i><span>FAHIM NODES</span></div>
     </div>
   </div>
@@ -317,7 +316,7 @@
         <h2>FIND YOUR<br><em>PEOPLE.</em></h2>
         <p class="community-copy">Get FN Launcher updates, ask for help, share ideas and connect with the FahimNodes gaming community. Your next world is better with people in it.</p>
         <div class="community-actions">
-          <a class="button community-primary" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">JOIN THE DISCORD <b>↗</b></a>
+          <a class="button community-primary" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener"><svg class="discord-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.73 5.33A18.3 18.3 0 0 0 15.2 3.9l-.7 1.32a16.6 16.6 0 0 1 4.14 2.01 15.2 15.2 0 0 0-14.23 0A16.6 16.6 0 0 1 8.55 5.22L7.84 3.9a18.3 18.3 0 0 0-4.53 1.43C.9 9.13.12 13.02.5 16.86a18.5 18.5 0 0 0 5.68 2.87l1.23-2.02-1.9-.92.46-.36a13.8 13.8 0 0 0 12.06 0l.46.36-1.9.92 1.23 2.02a18.5 18.5 0 0 0 5.68-2.87c.45-4.42-.76-8.3-3.77-11.53ZM8.5 14.45c-.87 0-1.58-.78-1.58-1.75s.7-1.75 1.58-1.75 1.6.78 1.58 1.75c0 .97-.7 1.75-1.58 1.75Zm7 0c-.87 0-1.58-.78-1.58-1.75s.7-1.75 1.58-1.75 1.6.78 1.58 1.75c0 .97-.7 1.75-1.58 1.75Z"/></svg> JOIN THE DISCORD <b>↗</b></a>
           <a class="button secondary" href="#install">GET FN LAUNCHER <b>↓</b></a>
         </div>
       </div>
@@ -358,7 +357,7 @@
       <a class="footer-logo" href="#home"><img src="assets/brand/fn-app-logo.jpg" alt="FN Launcher"></a>
       <p>Minecraft: Java Edition on Android — instances, renderers, accounts, controls and Fast Client tools in one place.</p>
       <a class="powered" href="https://fahimnodes.top" target="_blank" rel="noopener">POWERED BY FAHIM NODES ↗</a>
-      <div class="footer-socials"><a href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener" aria-label="Discord">◉</a><a href="https://github.com/rtxfahim/FN-Launcher" target="_blank" rel="noopener" aria-label="GitHub">⌘</a></div>
+      <div class="footer-socials"><a href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener" aria-label="Discord"><svg class="discord-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.73 5.33A18.3 18.3 0 0 0 15.2 3.9l-.7 1.32a16.6 16.6 0 0 1 4.14 2.01 15.2 15.2 0 0 0-14.23 0A16.6 16.6 0 0 1 8.55 5.22L7.84 3.9a18.3 18.3 0 0 0-4.53 1.43C.9 9.13.12 13.02.5 16.86a18.5 18.5 0 0 0 5.68 2.87l1.23-2.02-1.9-.92.46-.36a13.8 13.8 0 0 0 12.06 0l.46.36-1.9.92 1.23 2.02a18.5 18.5 0 0 0 5.68-2.87c.45-4.42-.76-8.3-3.77-11.53ZM8.5 14.45c-.87 0-1.58-.78-1.58-1.75s.7-1.75 1.58-1.75 1.6.78 1.58 1.75c0 .97-.7 1.75-1.58 1.75Zm7 0c-.87 0-1.58-.78-1.58-1.75s.7-1.75 1.58-1.75 1.6.78 1.58 1.75c0 .97-.7 1.75-1.58 1.75Z"/></svg></a><a href="https://github.com/rtxfahim/FN-Launcher" target="_blank" rel="noopener" aria-label="GitHub">⌘</a></div>
     </div>
     <div class="footer-quick">
       <h4>QUICK NAVIGATION</h4>
@@ -367,7 +366,7 @@
     <div class="footer-community">
       <h4>JOIN THE SERVER</h4>
       <p>Follow FN Launcher updates, get community help and talk with other FahimNodes players.</p>
-      <a class="footer-discord" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">JOIN DISCORD <b>↗</b></a>
+      <a class="footer-discord" href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener"><svg class="discord-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.73 5.33A18.3 18.3 0 0 0 15.2 3.9l-.7 1.32a16.6 16.6 0 0 1 4.14 2.01 15.2 15.2 0 0 0-14.23 0A16.6 16.6 0 0 1 8.55 5.22L7.84 3.9a18.3 18.3 0 0 0-4.53 1.43C.9 9.13.12 13.02.5 16.86a18.5 18.5 0 0 0 5.68 2.87l1.23-2.02-1.9-.92.46-.36a13.8 13.8 0 0 0 12.06 0l.46.36-1.9.92 1.23 2.02a18.5 18.5 0 0 0 5.68-2.87c.45-4.42-.76-8.3-3.77-11.53ZM8.5 14.45c-.87 0-1.58-.78-1.58-1.75s.7-1.75 1.58-1.75 1.6.78 1.58 1.75c0 .97-.7 1.75-1.58 1.75Zm7 0c-.87 0-1.58-.78-1.58-1.75s.7-1.75 1.58-1.75 1.6.78 1.58 1.75c0 .97-.7 1.75-1.58 1.75Z"/></svg> JOIN DISCORD <b>↗</b></a>
       <div class="footer-community-card"><span>FAHIMNODES COMMUNITY</span><strong>YOUR NEXT WORLD<br>STARTS HERE.</strong><a href="https://hub.fahimnodes.top" target="_blank" rel="noopener">VISIT FAHIMNODES ↗</a></div>
     </div>
   </div>
