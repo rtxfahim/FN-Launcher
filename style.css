@@ -942,3 +942,14 @@ h1.hero-rotator .hero-slide em{display:inline;font-style:normal;text-decoration:
  #home .hero-client-medallion{left:18%!important}
  #home .hero-slide{transition:none!important}
 }
+
+/* === HOME HERO: ONE MASTER MOTION FOR RED EDGE + FN CREST === */
+#home .hero-red-panel{animation:none!important;will-change:clip-path}
+#home .hero-client-medallion{animation:none!important;left:17.2%!important;will-change:left,transform}
+#home .medallion-tether{
+ top:calc(0px - var(--tether-length,56px))!important;
+ height:var(--tether-length,56px)!important;
+ transform-origin:50% 100%!important;
+ will-change:transform;
+}
+#home .medallion-pin{top:calc(0px - var(--tether-length,56px) - 3px)!important}
