@@ -766,3 +766,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 }
 
 @keyframes moduleIn{from{opacity:0;transform:translateY(18px) scale(.98);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+
+/* Explicit h1 selector wins over the legacy homepage heading rules. */
+h1.hero-rotator{font-family:var(--display);font-size:clamp(72px,9.2vw,130px);font-weight:900;line-height:.82;letter-spacing:-.025em;text-transform:uppercase;margin:0 0 22px}
+h1.hero-rotator .hero-slide em{display:inline;font-style:normal;text-decoration:none;color:#ff7629;text-shadow:0 8px 45px #e8532733}
+@media(max-width:700px){h1.hero-rotator{font-size:clamp(58px,14.7vw,94px);line-height:.83;letter-spacing:-.025em;margin:0 0 16px}}
+@media(max-width:370px){h1.hero-rotator{font-size:56px}}
