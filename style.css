@@ -992,3 +992,88 @@ h1.hero-rotator .hero-slide em{display:inline;font-style:normal;text-decoration:
  #home .discord-button .discord-svg{width:14px!important;height:14px!important;flex-basis:14px!important}
 }
 @media(prefers-reduced-motion:reduce){#home .hero-fn-logo{animation:none!important}}
+
+
+/* NAVBAR COMPACT SIZE · Desktop and mobile */
+#site-header.header.floating-dock{
+ width:min(352px,calc(100% - 34px))!important;
+ max-width:352px!important;
+}
+#site-header .header-in{height:42px!important;padding:0 6px!important;gap:4px!important}
+#site-header .dock-brand{flex-basis:25px!important;width:25px!important;height:25px!important}
+#site-header #nav.dock-nav,#site-header #nav.dock-nav.open{height:34px!important;padding:0 1px!important}
+#site-header #nav.dock-nav a,
+#site-header #nav.dock-nav a:hover,
+#site-header #nav.dock-nav a.is-active{
+ flex-basis:23px!important;width:23px!important;min-width:23px!important;max-width:23px!important;height:26px!important;
+}
+#site-header #nav.dock-nav .nav-icon{width:19px!important;height:19px!important;font-size:15px!important}
+#site-header .nav-cta{padding:7px 7px!important;font-size:5px!important}
+@media(max-width:700px){
+ #site-header.header.floating-dock{width:min(326px,calc(100% - 32px))!important;max-width:326px!important}
+ #site-header .header-in{height:39px!important;padding:0 5px!important;gap:3px!important}
+ #site-header .dock-brand{flex-basis:23px!important;width:23px!important;height:23px!important}
+ #site-header #nav.dock-nav,#site-header #nav.dock-nav.open{height:32px!important}
+ #site-header #nav.dock-nav a,
+ #site-header #nav.dock-nav a:hover,
+ #site-header #nav.dock-nav a.is-active{
+  flex-basis:21px!important;width:21px!important;min-width:21px!important;max-width:21px!important;height:24px!important;
+ }
+ #site-header #nav.dock-nav .nav-icon{width:18px!important;height:18px!important;font-size:14px!important}
+ #site-header .nav-cta{padding:6px 6px!important;font-size:4.7px!important}
+}
+@media(max-width:360px){
+ #site-header.header.floating-dock{width:calc(100% - 28px)!important}
+ #site-header .header-in{gap:2px!important}
+ #site-header .dock-brand{flex-basis:21px!important;width:21px!important;height:21px!important}
+ #site-header #nav.dock-nav a,
+ #site-header #nav.dock-nav a:hover,
+ #site-header #nav.dock-nav a.is-active{
+  flex-basis:19px!important;width:19px!important;min-width:19px!important;max-width:19px!important;
+ }
+ #site-header #nav.dock-nav .nav-icon{font-size:12px!important}
+ #site-header .nav-cta{padding:5px 4px!important;font-size:4.4px!important}
+}
+
+/* FN logo hangs from the red panel boundary on a long, visible thread.
+   The JS controller places the medallion and thread on the exact moving edge. */
+#home .hero-client-medallion{
+ display:grid!important;position:absolute!important;z-index:6!important;
+ top:82%!important;left:18%!important;
+ width:43px!important;height:43px!important;
+ place-items:center!important;padding:3px!important;
+ border:1px solid #ffffff9c!important;border-radius:50%!important;
+ background:#090a0e!important;
+ box-shadow:0 5px 18px #000b,0 0 0 4px #ffffff12,0 0 16px #ffffff20!important;
+ transform:translate(-50%,-50%)!important;
+ text-decoration:none!important;
+ animation:none!important;
+}
+#home .hero-client-medallion:before{
+ content:"";position:absolute;inset:4px;border:1px solid #ff936c88;border-radius:50%;pointer-events:none;
+}
+#home .hero-client-medallion img{
+ display:block!important;width:100%!important;height:100%!important;
+ padding:4px!important;border-radius:50%!important;
+ object-fit:contain!important;object-position:center!important;background:#08090d!important;
+}
+#home .hero-logo-tether{
+ position:absolute!important;z-index:5!important;left:18%!important;top:18%!important;
+ width:1.5px!important;height:64%!important;
+ background:linear-gradient(180deg,#ffffffb0 0%,#ffffff85 70%,#ffb58b 100%)!important;
+ box-shadow:0 0 5px #fff8,1px 0 0 #ffffff28!important;
+ transform-origin:0 0!important;pointer-events:none!important;
+}
+#home .hero-logo-tether:after{
+ content:"";position:absolute;left:-2px;bottom:0;width:5px;height:5px;
+ border-radius:50%;background:#fff;border:1px solid #ff986b;box-shadow:0 0 7px #fff;
+}
+#home .hero-fn-logo{display:none!important}
+@media(max-width:700px){
+ #home .hero-client-medallion{width:36px!important;height:36px!important;top:82%!important}
+ #home .hero-client-medallion img{padding:3px!important}
+ #home .hero-logo-tether{top:18%!important;height:64%!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #home .hero-client-medallion,#home .hero-logo-tether{transition:none!important}
+}

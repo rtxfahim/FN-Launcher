@@ -354,9 +354,73 @@ function initScrollChain(){
 
 
 
+
+// Hang the FN logo below the Discord CTA while keeping it attached to the
+// red panel diagonal. The panel edge, tether anchor and logo share one motion clock.
+function initHeroPanelLogo(){
+ const hero=$('home');
+ const panel=hero?.querySelector('.hero-red-panel');
+ const badge=hero?.querySelector('.hero-client-medallion');
+ const tether=hero?.querySelector('.hero-logo-tether');
+ if(!hero||!panel||!badge||!tether)return;
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const duration=9200, yBadge=.82, yAnchor=.18;
+ let raf=0,started=performance.now(),visible=true;
+
+ function ease(t){
+  const x1=.68,y1=0,x2=.32,y2=1;
+  const sample=(a,b,u)=>3*a*(1-u)*(1-u)*u+3*b*(1-u)*u*u+u*u*u;
+  const deriv=(a,b,u)=>3*a*(1-u)*(1-u)+6*(b-a)*(1-u)*u+3*(1-b)*u*u;
+  let u=t;
+  for(let i=0;i<7;i++){
+   const dx=sample(x1,x2,u)-t,d=deriv(x1,x2,u);
+   if(Math.abs(dx)<1e-5||Math.abs(d)<1e-5)break;
+   u=Math.max(0,Math.min(1,u-dx/d));
+  }
+  return sample(y1,y2,u);
+ }
+ function render(now){
+  const phase=(now-started)%(duration*2);
+  const leg=phase<=duration?phase/duration:1-(phase-duration)/duration;
+  const p=reduce?0:ease(leg);
+  const top=26+50*p,bottom=10+79*p;
+  const xBadge=top*(1-yBadge)+bottom*yBadge;
+  const xAnchor=top*(1-yAnchor)+bottom*yAnchor;
+  const rect=hero.getBoundingClientRect();
+  const dx=(xBadge-xAnchor)*rect.width/100;
+  const dy=(yBadge-yAnchor)*rect.height;
+  const length=Math.hypot(dx,dy);
+  const angle=Math.atan2(dy,dx)*180/Math.PI;
+
+  panel.style.clipPath='polygon(0 0, '+top.toFixed(3)+'% 0, '+bottom.toFixed(3)+'% 100%, 0 100%)';
+  badge.style.setProperty('left',xBadge.toFixed(3)+'%','important');
+  tether.style.left=xAnchor.toFixed(3)+'%';
+  tether.style.top=(yAnchor*100).toFixed(3)+'%';
+  tether.style.width=length.toFixed(2)+'px';
+  tether.style.height='1.5px';
+  tether.style.transform='rotate('+angle.toFixed(3)+'deg)';
+ }
+ function tick(now){
+  raf=0;if(!visible||document.hidden)return;
+  render(now);raf=requestAnimationFrame(tick);
+ }
+ function start(){if(reduce){render(started);return;}if(!visible||document.hidden||raf)return;raf=requestAnimationFrame(tick);}
+ function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ if('IntersectionObserver'in window){
+  const observer=new IntersectionObserver(entries=>{
+   visible=entries.some(entry=>entry.isIntersecting);
+   if(visible)start();else stop();
+  },{threshold:0});
+  observer.observe(hero);
+ }
+ render(started);start();
+}
+
 setupReveal();
 initScrollChain();
 initHeroSlides();
+initHeroPanelLogo();
 initFloatingDock();
 initModuleFilters();
 loadReleases();
