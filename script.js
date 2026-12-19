@@ -399,8 +399,9 @@ function initHeroPanelLogo(){
   panel.style.clipPath='polygon(0 0, '+edgeTop.toFixed(3)+'% 0, '+edgeBottom.toFixed(3)+'% 100%, 0 100%)';
   edge.setAttribute('x1',edgeTop.toFixed(3));
   edge.setAttribute('y1','0');
-  edge.setAttribute('x2',edgeBottom.toFixed(3));
-  edge.setAttribute('y2','100');
+  // End the visible string exactly at the FN badge; do not draw it below the logo.
+  edge.setAttribute('x2',edgeAtLogo.toFixed(3));
+  edge.setAttribute('y2',(yBadge*100).toFixed(3));
   badge.style.setProperty('left',edgeAtLogo.toFixed(3)+'%','important');
  }
 
