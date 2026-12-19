@@ -273,7 +273,7 @@ function setupReveal(){
    if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
   });
  },{threshold:.1,rootMargin:'0px 0px -24px 0px'});
- document.querySelectorAll('.hero-copy,.hero-visual,.stats>div,.gallery-card,.fast-panel,.fast-points article,.fast-visuals figure,.fast-client-art,.wallpaper-card,.changelog,.theme-gallery article,.feature-detail-grid article,.team-person,.project-card,.download-box,.download-option,.community-wrap,.community-card,.footer-quick,.footer-community,.footer-grid,.section-heading,.gallery-grid,.theme-gallery,.feature-detail-grid,.faq-list').forEach((element,index)=>{
+ document.querySelectorAll('.hero-copy,.hero-heading-wrap,.hero-client-medallion,.stats>div,.showcase-heading,.showcase-screen,.gallery-card,.fast-panel,.fast-points article,.fast-visuals figure,.fast-client-art,.wallpaper-card,.changelog,.theme-gallery article,.feature-detail-grid article,.team-person,.project-card,.download-box,.download-option,.community-wrap,.community-card,.footer-quick,.footer-community,.footer-grid,.section-heading,.gallery-grid,.theme-gallery,.feature-detail-grid,.faq-list').forEach((element,index)=>{
   element.classList.add('reveal');
   element.style.setProperty('--reveal-delay',(index%4)*45+'ms');
   observer.observe(element);
