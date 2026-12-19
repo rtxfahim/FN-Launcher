@@ -764,3 +764,5 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
  .hero-slide{opacity:0!important;transform:none!important;filter:none!important}.hero-slide.is-active{opacity:1!important}
  .reveal,.reveal.is-visible{opacity:1;transform:none;filter:none}
 }
+
+@keyframes moduleIn{from{opacity:0;transform:translateY(18px) scale(.98);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
