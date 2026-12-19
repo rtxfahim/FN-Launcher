@@ -1248,3 +1248,15 @@ h1.hero-rotator .hero-slide em{display:inline;font-style:normal;text-decoration:
 @media(max-width:700px){
  #home .hero-client-medallion{width:36px!important;height:36px!important;top:82%!important}
 }
+
+
+/* Team portraits/logos: square 1:1 frame, show the complete image without cropping. */
+.team-person>img{
+ width:100%!important;
+ height:auto!important;
+ aspect-ratio:1 / 1!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ padding:12px!important;
+ background:#171a21!important;
+}
