@@ -1177,3 +1177,39 @@ h1.hero-rotator .hero-slide em{display:inline;font-style:normal;text-decoration:
 @media(prefers-reduced-motion:reduce){
  #home .hero-red-panel{animation:none!important}
 }
+
+
+/* v1.0.7-20 — place the FN crest on the red surface and soften the panel split. */
+#home .hero-panel-edge-blend{
+ stroke:#090a10!important;stroke-width:18!important;fill:none!important;
+ opacity:.62!important;filter:blur(8px)!important;
+ vector-effect:non-scaling-stroke!important;
+}
+#home .hero-panel-edge-glow{
+ stroke:#e52b3d!important;stroke-width:19!important;fill:none!important;
+ opacity:.34!important;filter:blur(11px)!important;
+ vector-effect:non-scaling-stroke!important;
+}
+#home .hero-panel-edge-shadow{
+ stroke:#090a10!important;stroke-width:2.2!important;fill:none!important;
+ opacity:.5!important;filter:blur(2px)!important;
+ vector-effect:non-scaling-stroke!important;
+}
+#home .hero-panel-edge-highlight{
+ stroke:#ffb0a0!important;stroke-width:.48!important;fill:none!important;
+ opacity:.5!important;vector-effect:non-scaling-stroke!important;
+ filter:drop-shadow(0 0 5px #f34c4c88)!important;
+}
+#home .hero-client-medallion{
+ top:68%!important;
+ border:1px solid #ffad8caa!important;
+ background:#090a0ee8!important;
+ backdrop-filter:blur(8px)!important;
+ box-shadow:0 5px 18px #000a,0 0 0 3px #ffffff10,0 0 20px #f04a3a22!important;
+}
+#home .hero-client-medallion:before{
+ border-color:#ff986d88!important;
+}
+@media(max-width:700px){
+ #home .hero-client-medallion{width:36px!important;height:36px!important;top:68%!important}
+}

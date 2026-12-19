@@ -368,7 +368,8 @@ function initHeroPanelLogo(){
 
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const duration=9200;
- const yBadge=.82;
+ const yBadge=.68;
+ const badgeInset=7.8;
  let raf=0,started=performance.now(),visible=true;
 
  function ease(t){
@@ -393,6 +394,8 @@ function initHeroPanelLogo(){
   const edgeTop=26+50*p;
   const edgeBottom=10+79*p;
   const edgeAtLogo=edgeTop*(1-yBadge)+edgeBottom*yBadge;
+  // Keep the badge fully inside the moving red panel instead of straddling its edge.
+  const badgeX=Math.max(7.5,edgeAtLogo-badgeInset);
 
   // Red fill and border use identical coordinates in this same animation frame.
   panel.style.clipPath='polygon(0 0, '+edgeTop.toFixed(3)+'% 0, '+edgeBottom.toFixed(3)+'% 100%, 0 100%)';
@@ -400,7 +403,7 @@ function initHeroPanelLogo(){
   edge.setAttribute('y1','0');
   edge.setAttribute('x2',edgeBottom.toFixed(3));
   edge.setAttribute('y2','100');
-  badge.style.setProperty('left',edgeAtLogo.toFixed(3)+'%','important');
+  badge.style.setProperty('left',badgeX.toFixed(3)+'%','important');
  }
 
  function tick(now){
