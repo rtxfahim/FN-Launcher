@@ -34,16 +34,25 @@ public class Accounts {
 		if(accountFiles == null) throw new IOException("Failed to create account directory");
 		String selectedAccount = getSelectedAccount();
 		ArrayList<Account> accounts = new ArrayList<>(accountFiles.length);
-		int selectedAccountIdx = 0;
+		int selectedAccountIdx = -1;
+		boolean selectedAccountFound = false;
 		for(File accFile : accountFiles) {
 			Account account = loadAccount(accFile);
 			if(account == null) continue;
 			accounts.add(account);
 			if(accFile.getName().equals(selectedAccount)) {
 				selectedAccountIdx = accounts.size() - 1;
+				selectedAccountFound = true;
 			}
 		}
 		accounts.trimToSize();
+		// A stale or empty selected_account_file made the account page show row 0 as active while
+		// Accounts.getCurrent() returned null. Pick the first valid saved account once so the UI,
+		// game launcher and login check all agree on the same current account.
+		if (!accounts.isEmpty() && !selectedAccountFound) {
+			selectedAccountIdx = 0;
+			setCurrent(accounts.get(0));
+		}
 		return new Accounts(Collections.unmodifiableList(accounts), selectedAccountIdx);
 	}
 
