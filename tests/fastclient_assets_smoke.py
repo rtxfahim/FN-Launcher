@@ -65,12 +65,14 @@ assert 'instance.isAerixClient = false' in installer
 assert 'overwrite = false' in installer
 assert 'SHA-512' in installer and 'cdn.modrinth.com' in installer
 
-# Each build's own armorial is written onto its instance, so six installs do not all wear one mark.
+# New FastClient profiles use the FN-branded artwork shown in the Clients picker.
 assert "CLIENT_MOD_IDS" in installer, 'the installer must check the jar is really FastClient'
 assert '"fastclient-hud"' in installer, 'the 3.0 mod id must be accepted'
-assert 'assets/fastclient-hud/icon.png' in installer, "the jar's own logo must become the instance icon"
+assert 'openRawResource(net.kdt.pojavlaunch.R.drawable.fn_first_client)' in installer
+assert 'ModIconCache.writeInstanceIcon(created, fnFastClientIcon)' in installer
 provider = (JAVA / 'instances/InstanceIconProvider.java').read_text()
-assert 'R.drawable.fastclient_instance' in provider and 'fastClientVersion' in provider
+assert 'sStaticIcons.put("fastclient", R.drawable.fn_first_client)' in provider
+assert 'fastClientVersion' in provider
 assert 'LauncherSection.FAST_CLIENT' not in (JAVA / 'aerix/ui/AerixNavigationRail.kt').read_text()
 
 assert 'ClientHubScreen(activity, clientOwnerPage)' in (JAVA / 'aerix/ui/AerixLauncherScreen.kt').read_text()
@@ -86,11 +88,9 @@ assert 'BackHandler(enabled = page != ClientOwnerPage.OWNERS' in hub
 assert 'Modifier.size(76.dp).clip(CircleShape)' in hub
 assert 'label = "Aerix client"' not in hub and 'label = "Fast client 3.0"' not in hub
 
-# The bundled static mark is the creator's current artwork, and it is the fallback only: it is one
-# image shared by six builds, so a per-instance icon is what actually shows.
-icon = (ROOT / 'app_pojavlauncher/src/main/res/drawable-nodpi/fastclient_instance.png').read_bytes()
-with zipfile.ZipFile(BASE / 'fastclient-hud-26.3.jar') as jar:
-    assert icon == jar.read('assets/fastclient-hud/icon.png')
+# The selected profile artwork is the same FN-branded JPG used by the Clients picker.
+icon = (ROOT / 'app_pojavlauncher/src/main/res/drawable-nodpi/fn_first_client.jpg').read_bytes()
+assert icon[:2] == b'\\xff\\xd8' and len(icon) > 1000
 
 for name in ('client_owner_sahil.jpg', 'client_owner_mx_inspire.jpg'):
     data = (ROOT / 'app_pojavlauncher/src/main/res/drawable-nodpi' / name).read_bytes()
