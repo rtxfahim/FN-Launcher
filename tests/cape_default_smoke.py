@@ -132,12 +132,16 @@ def js_function(name):
 
 cape_fn = js_function("loadCape")
 check('if (!capeUrl) {' in cape_fn, "loadCape must treat a null or empty URL as 'no cape'")
-check('skinViewer.cape.visible = false' in cape_fn,
-      "a null cape URL must hide the cape, not leave the old one drawn")
-check('skinViewer.cape.visible = true' in cape_fn,
-      "a successful load must re-show a cape that was hidden before")
-check(cape_fn.index('skinViewer.cape.visible = false') < cape_fn.index('skinViewer.loadCape(capeUrl)'),
-      "the clear must happen before the fetch, so a failed fetch cannot fall back to the old cape")
+check('skinViewer.loadCape(null)' in cape_fn,
+      "a null cape URL must call SkinViewer.resetCape and clear the old texture")
+check('skinViewer.playerObject.backEquipment = null' in cape_fn,
+      "clearing a cape must reset the actual PlayerObject equipment")
+check('skinViewer.playerObject.backEquipment = "cape"' in cape_fn,
+      "a successful load must equip the cape on the actual PlayerObject")
+check('skinViewer.playerObject.cape.visible = true' in cape_fn,
+      "a successful load must make the PlayerObject cape visible")
+check(cape_fn.index('skinViewer.loadCape(null)') < cape_fn.index('skinViewer.loadCape(capeUrl)'),
+      "the clear path must be independent from a failed new cape fetch")
 
 # 9. Both fixes must stay wired into CI.
 for workflow in ("fn-launcher-nightly.yml", "release.yml"):
