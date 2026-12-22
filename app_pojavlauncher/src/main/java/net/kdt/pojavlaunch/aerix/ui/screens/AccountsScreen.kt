@@ -797,8 +797,12 @@ private fun MiraiSkinLibraryPanel(
 
     val displayedEntries = remember(searchResults, localPresets) {
         searchResults ?: buildList {
-            addAll(defaultMcSkinEntries)
-            localPresets.filter { it.file != null }.forEach { preset ->
+            val savedPresets = localPresets.filter { it.file != null }
+            val savedNames = savedPresets.map { it.name.trim().lowercase() }.toSet()
+            // Once a catalog skin is in Saved Skins, show its saved entry only rather than
+            // showing the catalog tile and its history copy side by side.
+            addAll(defaultMcSkinEntries.filterNot { it.name.trim().lowercase() in savedNames })
+            savedPresets.forEach { preset ->
                 add(
                     MiraiSkinLibraryEntry(
                         id = "local_${preset.id}",
