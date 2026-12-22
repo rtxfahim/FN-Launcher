@@ -16,24 +16,29 @@ object SavedServers {
     private const val DEFAULT_SERVER_NAME = "try [RXT NETWORK]"
     private const val DEFAULT_SERVER_ADDRESS = "play.rxtsmp.top"
 
-    /** Load Minecraft's actual server list and attach per-instance banner metadata. */
-    fun loadForInstance(context: Context, instanceId: String, gameDirectory: File): List<SavedServer> {
+    /**
+     * Add the RXT default server once for this instance. The initialization marker persists when
+     * the player removes the entry, so launching this profile never silently restores it.
+     */
+    fun ensureDefaultForInstance(context: Context, instanceId: String, gameDirectory: File) {
         val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val initializedKey = defaultInitializedKey(instanceId)
-        var minecraftEntries = MinecraftServerDat.read(gameDirectory)
+        if (preferences.getBoolean(initializedKey, false)) return
 
-        // Seed once per instance. The marker is retained after removal so a user's choice sticks.
-        if (!preferences.getBoolean(initializedKey, false)) {
-            if (minecraftEntries.none { it.address.equals(DEFAULT_SERVER_ADDRESS, ignoreCase = true) }) {
-                minecraftEntries = minecraftEntries + MinecraftServerDat.Entry(
-                    DEFAULT_SERVER_NAME,
-                    DEFAULT_SERVER_ADDRESS
-                )
-                MinecraftServerDat.write(gameDirectory, minecraftEntries)
-            }
-            preferences.edit().putBoolean(initializedKey, true).apply()
+        val minecraftEntries = MinecraftServerDat.read(gameDirectory)
+        if (minecraftEntries.none { it.address.equals(DEFAULT_SERVER_ADDRESS, ignoreCase = true) }) {
+            MinecraftServerDat.write(
+                gameDirectory,
+                minecraftEntries + MinecraftServerDat.Entry(DEFAULT_SERVER_NAME, DEFAULT_SERVER_ADDRESS)
+            )
         }
+        preferences.edit().putBoolean(initializedKey, true).apply()
+    }
 
+    /** Load Minecraft's actual server list and attach per-instance banner metadata. */
+    fun loadForInstance(context: Context, instanceId: String, gameDirectory: File): List<SavedServer> {
+        ensureDefaultForInstance(context, instanceId, gameDirectory)
+        val minecraftEntries = MinecraftServerDat.read(gameDirectory)
         val metadata = loadMetadata(context, instanceId).toMutableList()
         return minecraftEntries.map { server ->
             val exact = metadata.indexOfFirst {
