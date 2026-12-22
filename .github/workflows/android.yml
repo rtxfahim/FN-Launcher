@@ -86,7 +86,7 @@ jobs:
           java -cp /tmp/fn-runtime-smoke net.kdt.pojavlaunch.utils.jre.JvmGcTuningSmokeTest
           python3 tests/low_end_runtime_stability_smoke.py
 
-      - name: Verify FN Launcher 1.0.7 demo metadata
+      - name: Verify FN Launcher 1.0.8 release metadata
         run: |
           python3 tests/release_100_smoke.py
           python3 tests/release_signing_smoke.py
