@@ -90,7 +90,7 @@ assert 'label = "Aerix client"' not in hub and 'label = "Fast client 3.0"' not i
 
 # The selected profile artwork is the same FN-branded JPG used by the Clients picker.
 icon = (ROOT / 'app_pojavlauncher/src/main/res/drawable-nodpi/fn_first_client.jpg').read_bytes()
-assert icon[:2] == b'\\xff\\xd8' and len(icon) > 1000
+assert icon[:2] == b'\xff\xd8' and len(icon) > 1000
 
 for name in ('client_owner_sahil.jpg', 'client_owner_mx_inspire.jpg'):
     data = (ROOT / 'app_pojavlauncher/src/main/res/drawable-nodpi' / name).read_bytes()
