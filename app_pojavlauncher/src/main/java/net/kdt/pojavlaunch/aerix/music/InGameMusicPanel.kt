@@ -73,18 +73,16 @@ fun InGameMusicPanel(
 
         // Keep the online WebView alive at 1dp when another page is selected. SoundCloud's own
         // player can continue while the player browses the local library or resumes Minecraft.
-        {
-            SoundCloudBrowserHost(
-                activity = context,
-                visible = visible && showingOnline,
-                onOpenLocalMusic = { showingOnline = false },
-                modifier = if (visible && showingOnline) {
-                    Modifier.fillMaxWidth().weight(1f)
-                } else {
-                    Modifier.size(1.dp)
-                }
-            )
-        }
+        SoundCloudBrowserHost(
+            activity = context,
+            visible = visible && showingOnline,
+            onOpenLocalMusic = { showingOnline = false },
+            modifier = if (visible && showingOnline) {
+                Modifier.fillMaxWidth().weight(1f)
+            } else {
+                Modifier.size(1.dp)
+            }
+        )
 
         if (visible && !showingOnline) {
             LocalMusicLibraryPanel(
