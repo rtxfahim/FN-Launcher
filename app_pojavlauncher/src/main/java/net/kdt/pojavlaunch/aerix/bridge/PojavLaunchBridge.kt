@@ -31,6 +31,7 @@ import net.kdt.pojavlaunch.PojavApplication
 import net.kdt.pojavlaunch.R
 import net.kdt.pojavlaunch.Tools
 import net.kdt.pojavlaunch.aerix.social.SocialBackend
+import net.kdt.pojavlaunch.aerix.servers.SavedServers
 import net.kdt.pojavlaunch.aerix.ui.AerixNav
 import net.kdt.pojavlaunch.aerix.ui.LauncherSection
 import net.kdt.pojavlaunch.aerix.ui.screens.AerixDownloadRequest
@@ -138,6 +139,16 @@ object PojavLaunchBridge {
 
     private fun fireAfterAuth(activity: Activity) {
         try {
+            // Initialize the per-instance RXT server before Minecraft reads servers.dat.
+            runCatching {
+                Instances.loadSelectedInstance()?.let { instance ->
+                    SavedServers.ensureDefaultForInstance(
+                        activity.applicationContext,
+                        instance.instanceId,
+                        instance.gameDirectory
+                    )
+                }
+            }
             val runtimes = runCatching { MultiRTUtils.getRuntimes() }.getOrDefault(emptyList())
             if (runtimes.isEmpty()) {
                 val appContext = activity.applicationContext
