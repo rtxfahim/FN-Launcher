@@ -143,16 +143,6 @@ object FastClientInstaller {
         )
     }
 
-    /** One entry of a downloaded jar, or null when the build does not ship it. */
-    private fun readEntry(jar: File, name: String): ByteArray? = runCatching {
-        ZipFile(jar).use { zip ->
-            val entry = zip.getEntry(name) ?: return null
-            // Artwork only: never let a malformed jar pull a large payload into memory here.
-            if (entry.size !in 1L..4_000_000L) return null
-            zip.getInputStream(entry).use { it.readBytes() }
-        }
-    }.getOrNull()
-
     private fun modId(file: File): String = ZipFile(file).use { zip ->
         val entry = zip.getEntry("fabric.mod.json") ?: throw IOException("Downloaded file is not a Fabric mod")
         if (entry.size !in 1L..262144L) throw IOException("Invalid Fabric mod metadata")
