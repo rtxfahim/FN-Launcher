@@ -350,13 +350,14 @@ object PojavAccountBridge : LoginListener {
     private fun skinLibraryHash(file: File): String? = runCatching {
         java.security.MessageDigest.getInstance("SHA-256")
             .digest(file.readBytes())
-            .joinToString("") { "%02x".format(it) }
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
     }.getOrNull()
 
     private fun findSavedSkinByName(name: String): File? {
         val stem = safeSkinLibraryStem(name)
         return skinsDirectory().listFiles()
             ?.filter { it.isFile && it.extension.equals("png", ignoreCase = true) }
+            ?.sortedByDescending { it.lastModified() }
             ?.firstOrNull { it.nameWithoutExtension.equals(stem, ignoreCase = true) }
     }
 
@@ -365,18 +366,20 @@ object PojavAccountBridge : LoginListener {
      * Exact texture matches reuse the existing entry even when its filename differs; a changed
      * texture with the same player/preset name updates that one entry rather than making a copy.
      */
+    @Synchronized
     private fun saveSkinToLibrary(name: String, bytes: ByteArray): File {
         val directory = skinsDirectory()
         if (!directory.isDirectory) directory.mkdirs()
         val stem = safeSkinLibraryStem(name)
         val incomingHash = java.security.MessageDigest.getInstance("SHA-256")
             .digest(bytes)
-            .joinToString("") { "%02x".format(it) }
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
         val pngFiles = directory.listFiles()
             ?.filter { it.isFile && it.extension.equals("png", ignoreCase = true) }
             .orEmpty()
-        val identical = pngFiles.firstOrNull { skinLibraryHash(it) == incomingHash }
-        val sameName = pngFiles.firstOrNull {
+        val orderedFiles = pngFiles.sortedByDescending { it.lastModified() }
+        val identical = orderedFiles.firstOrNull { skinLibraryHash(it) == incomingHash }
+        val sameName = orderedFiles.firstOrNull {
             it.nameWithoutExtension.equals(stem, ignoreCase = true)
         }
         val existing = identical ?: sameName
@@ -1533,11 +1536,13 @@ object PojavAccountBridge : LoginListener {
             "Pastel_Dream" to "Pastel Dream"
         )
         val seenFiles = HashSet<String>()
+        val seenSkinNames = HashSet<String>()
         val seenSkinHashes = HashSet<String>()
         for ((fileStem, label) in presetOrder) {
             val file = File(dir, "$fileStem.png")
             if (file.isFile) {
                 seenFiles.add(file.name.lowercase())
+                seenSkinNames.add(fileStem.lowercase())
                 skinLibraryHash(file)?.let { seenSkinHashes.add(it) }
                 val preview = decodeBodyPreview(file)
                 result.add(AerixSkinPreset(id = fileStem, name = label, file = file, preview = preview))
@@ -1549,9 +1554,10 @@ object PojavAccountBridge : LoginListener {
         }?.sortedByDescending { it.lastModified() } ?: emptyList()
 
         for (file in customFiles) {
+            val stem = file.nameWithoutExtension
+            if (!seenSkinNames.add(stem.lowercase())) continue
             val hash = skinLibraryHash(file)
             if (hash != null && !seenSkinHashes.add(hash)) continue
-            val stem = file.nameWithoutExtension
             val label = stem.replace('_', ' ')
             result.add(
                 AerixSkinPreset(
