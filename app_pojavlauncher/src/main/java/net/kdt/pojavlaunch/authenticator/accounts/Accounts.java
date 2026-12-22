@@ -34,7 +34,7 @@ public class Accounts {
 		if(accountFiles == null) throw new IOException("Failed to create account directory");
 		String selectedAccount = getSelectedAccount();
 		ArrayList<Account> accounts = new ArrayList<>(accountFiles.length);
-		int selectedAccountIdx = -1;
+		int selectedAccountIdx = 0;
 		boolean selectedAccountFound = false;
 		for(File accFile : accountFiles) {
 			Account account = loadAccount(accFile);
