@@ -8,9 +8,10 @@ import net.kdt.pojavlaunch.aerix.music.LocalMusicLibraryPanel
 import net.kdt.pojavlaunch.aerix.theme.AerixThemeManager
 
 @Composable
-fun MusicsScreen(activity: FragmentActivity) {
+fun MusicsScreen(activity: FragmentActivity, onBack: (() -> Unit)? = null) {
     LocalMusicLibraryPanel(
         accent = AerixThemeManager.currentAccent(),
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
+        onBack = onBack
     )
 }
