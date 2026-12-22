@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.fragment.app.FragmentActivity
 import androidx.compose.ui.platform.LocalContext
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 
@@ -33,7 +32,6 @@ fun InGameMusicPanel(
     onBack: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val activity = context as? FragmentActivity
     var showingOnline by remember { mutableStateOf(true) }
 
     Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -75,9 +73,9 @@ fun InGameMusicPanel(
 
         // Keep the online WebView alive at 1dp when another page is selected. SoundCloud's own
         // player can continue while the player browses the local library or resumes Minecraft.
-        if (activity != null) {
+        {
             SoundCloudBrowserHost(
-                activity = activity,
+                activity = context,
                 visible = visible && showingOnline,
                 onOpenLocalMusic = { showingOnline = false },
                 modifier = if (visible && showingOnline) {
@@ -85,12 +83,6 @@ fun InGameMusicPanel(
                 } else {
                     Modifier.size(1.dp)
                 }
-            )
-        } else if (visible && showingOnline) {
-            Text(
-                "Online music is unavailable in this activity.",
-                color = AerixSurface.textSecondary,
-                modifier = Modifier.padding(12.dp)
             )
         }
 
