@@ -101,6 +101,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import net.kdt.pojavlaunch.R
+import net.kdt.pojavlaunch.aerix.bridge.AerixAccount
 import net.kdt.pojavlaunch.aerix.bridge.AerixInstance
 import net.kdt.pojavlaunch.aerix.bridge.GameDownloadTarget
 import net.kdt.pojavlaunch.aerix.bridge.PojavAccountBridge
@@ -329,7 +330,10 @@ private fun FahimNodesHomeDashboard(
                     onClick = { navigate(LauncherSection.SETTINGS) },
                     guideKey = AerixGuideState.HOME_SETTINGS
                 )
-                HomeTopAction("ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)
+                HomeAccountSwitcher(
+                    account = PojavAccountBridge.current,
+                    accent = accent
+                )
                 HomeTopAction("DISCORD", R.drawable.aerix_ic_link, accent, actions.discord)
             }
             FnHomeHero(
@@ -394,6 +398,86 @@ private fun HomeTopAction(
 }
 
 @Composable
+private fun HomeAccountSwitcher(
+    account: AerixAccount?,
+    accent: Color
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        Surface(
+            modifier = Modifier.height(38.dp).clickable { expanded = true },
+            shape = RoundedCornerShape(10.dp),
+            color = Color.Black.copy(alpha = 0.30f),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f))
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                AerixImageWell(
+                    image = account?.face,
+                    fallback = R.drawable.aerix_ic_person_outlined,
+                    size = 22.dp,
+                    radius = 11.dp
+                )
+                Text(
+                    account?.username ?: "ACCOUNT",
+                    color = Color.White,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text("⌄", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            PojavAccountBridge.accounts.forEach { savedAccount ->
+                DropdownMenuItem(
+                    text = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            AerixImageWell(
+                                image = savedAccount.face,
+                                fallback = R.drawable.aerix_ic_person_outlined,
+                                size = 26.dp,
+                                radius = 13.dp
+                            )
+                            Text(
+                                savedAccount.username,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (savedAccount == account) {
+                                Text("✓", color = accent, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    },
+                    onClick = {
+                        PojavAccountBridge.select(savedAccount)
+                        expanded = false
+                    }
+                )
+            }
+            DropdownMenuItem(
+                text = { Text("+ Add Account") },
+                onClick = {
+                    expanded = false
+                    AerixNav.navigate(LauncherSection.ADD_ACCOUNT)
+                }
+            )
+        }
+    }
+}
+
+@Composable
 private fun HomeQuickAction(
     title: String,
     icon: Int,
@@ -427,7 +511,6 @@ private fun FnHomeHero(
     modifier: Modifier = Modifier
 ) {
     val account = PojavAccountBridge.current
-    var showAccountMenu by remember { mutableStateOf(false) }
     var showProfileMenu by remember { mutableStateOf(false) }
     val versionLabel = remember(selected) {
         selected?.let { instanceVersionLabel(it.versionId, "Vanilla") } ?: "Choose a Minecraft profile"
@@ -440,73 +523,14 @@ private fun FnHomeHero(
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 15.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Box {
-                Surface(
-                    modifier = Modifier.clickable { showAccountMenu = true },
-                    shape = RoundedCornerShape(9.dp),
-                    color = Color.Black.copy(alpha = 0.42f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        AerixImageWell(
-                            image = account?.face,
-                            fallback = R.drawable.aerix_ic_person_outlined,
-                            size = 25.dp,
-                            radius = 13.dp
-                        )
-                        Text(account?.username ?: "Add Account",
-                            color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("⌄", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-                DropdownMenu(
-                    expanded = showAccountMenu,
-                    onDismissRequest = { showAccountMenu = false }
-                ) {
-                    PojavAccountBridge.accounts.forEach { savedAccount ->
-                        DropdownMenuItem(
-                            text = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(9.dp)
-                                ) {
-                                    AerixImageWell(
-                                        image = savedAccount.face,
-                                        fallback = R.drawable.aerix_ic_person_outlined,
-                                        size = 26.dp,
-                                        radius = 13.dp
-                                    )
-                                    Text(
-                                        savedAccount.username,
-                                        modifier = Modifier.weight(1f),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    if (savedAccount == account) {
-                                        Text("✓", color = accent, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                            },
-                            onClick = {
-                                PojavAccountBridge.select(savedAccount)
-                                showAccountMenu = false
-                            }
-                        )
-                    }
-                    DropdownMenuItem(
-                        text = { Text("+ Add Account") },
-                        onClick = {
-                            showAccountMenu = false
-                            AerixNav.navigate(LauncherSection.ADD_ACCOUNT)
-                        }
-                    )
-                }
-            }
+            Text(
+                account?.username ?: "Player",
+                color = Color.White,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentAlignment = Alignment.Center) {
                 AerixSkinPreview3D(
                     account = account,
