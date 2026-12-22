@@ -329,7 +329,7 @@ private fun FahimNodesHomeDashboard(
                     onClick = { navigate(LauncherSection.SETTINGS) },
                     guideKey = AerixGuideState.HOME_SETTINGS
                 )
-                HomeTopAction("ADD ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)
+                HomeTopAction("ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)
                 HomeTopAction("DISCORD", R.drawable.aerix_ic_link, accent, actions.discord)
             }
             FnHomeHero(
@@ -445,7 +445,7 @@ private fun FnHomeHero(
                 color = Color.Black.copy(alpha = 0.42f),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
             ) {
-                Text(account?.username ?: "ADD YOUR MINECRAFT ACCOUNT",
+                Text(account?.username ?: "SELECT ACCOUNT",
                     color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 15.dp, vertical = 7.dp))
             }
@@ -613,7 +613,7 @@ private fun HomeCharacterStage(
                 border = BorderStroke(AerixSpacing.hairline, if (account == null) accent.copy(alpha = 0.7f) else AerixSurface.borderSoft)
             ) {
                 Text(
-                    if (account == null) "ADD MINECRAFT ACCOUNT" else "DRAG TO ROTATE",
+                    if (account == null) "SELECT ACCOUNT" else "DRAG TO ROTATE",
                     color = if (account == null) accent else AerixSurface.textSecondary,
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
