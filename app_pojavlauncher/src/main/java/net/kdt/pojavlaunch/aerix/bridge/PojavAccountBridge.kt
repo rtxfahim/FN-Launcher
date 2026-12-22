@@ -344,6 +344,49 @@ object PojavAccountBridge : LoginListener {
         return true
     }
 
+    private fun safeSkinLibraryStem(name: String): String =
+        name.replace(Regex("[^A-Za-z0-9._-]"), "_").trim('_').ifBlank { "Skin" }
+
+    private fun skinLibraryHash(file: File): String? = runCatching {
+        java.security.MessageDigest.getInstance("SHA-256")
+            .digest(file.readBytes())
+            .joinToString("") { "%02x".format(it) }
+    }.getOrNull()
+
+    private fun findSavedSkinByName(name: String): File? {
+        val stem = safeSkinLibraryStem(name)
+        return skinsDirectory().listFiles()
+            ?.filter { it.isFile && it.extension.equals("png", ignoreCase = true) }
+            ?.firstOrNull { it.nameWithoutExtension.equals(stem, ignoreCase = true) }
+    }
+
+    /**
+     * Reuse a saved skin instead of adding another history file.
+     * Exact texture matches reuse the existing entry even when its filename differs; a changed
+     * texture with the same player/preset name updates that one entry rather than making a copy.
+     */
+    private fun saveSkinToLibrary(name: String, bytes: ByteArray): File {
+        val directory = skinsDirectory()
+        if (!directory.isDirectory) directory.mkdirs()
+        val stem = safeSkinLibraryStem(name)
+        val incomingHash = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+        val pngFiles = directory.listFiles()
+            ?.filter { it.isFile && it.extension.equals("png", ignoreCase = true) }
+            .orEmpty()
+        val identical = pngFiles.firstOrNull { skinLibraryHash(it) == incomingHash }
+        val sameName = pngFiles.firstOrNull {
+            it.nameWithoutExtension.equals(stem, ignoreCase = true)
+        }
+        val existing = identical ?: sameName
+        if (existing != null) {
+            if (skinLibraryHash(existing) != incomingHash) existing.writeBytes(bytes)
+            return existing
+        }
+        return File(directory, "$stem.png").apply { writeBytes(bytes) }
+    }
+
     /** Downloads a skin PNG from the first working URL in [candidateUrls], saves it to skins/, and equips it. */
     fun equipOnlineSkin(
         context: Context,
@@ -355,8 +398,9 @@ object PojavAccountBridge : LoginListener {
     ) {
         val appCtx = context.applicationContext
         PojavApplication.sExecutorService.execute {
-            val safeStem = skinName.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "Skin" }
-            val cachedFile = File(skinsDirectory(), "$safeStem.png")
+            val safeStem = safeSkinLibraryStem(skinName)
+            val cachedFile = findSavedSkinByName(safeStem)
+                ?: File(skinsDirectory(), "$safeStem.png")
             var resolvedSlim = isSlim
             val ok = runCatching {
                 var normalized: Pair<ByteArray, Bitmap>? = null
@@ -387,10 +431,18 @@ object PojavAccountBridge : LoginListener {
                     }
                 }
                 val (finalBytes, cleanBmp) = normalized ?: return@runCatching false
-                cachedFile.parentFile?.mkdirs()
-                cachedFile.writeBytes(finalBytes)
-                applySkinBytesToAccount(appCtx, account.source, finalBytes, cleanBmp, safeStem)
-                cleanBmp.recycle()
+                val savedSkin = saveSkinToLibrary(skinName, finalBytes)
+                try {
+                    applySkinBytesToAccount(
+                        appCtx,
+                        account.source,
+                        finalBytes,
+                        cleanBmp,
+                        savedSkin.nameWithoutExtension
+                    )
+                } finally {
+                    cleanBmp.recycle()
+                }
                 if (Accounts.getCurrent() == null || selectedIndex < 0) {
                     Accounts.setCurrent(account.source)
                 }
@@ -825,8 +877,7 @@ object PojavAccountBridge : LoginListener {
                         ?.trim()
                         ?.takeIf { it.isNotEmpty() }
                         ?: "Skin_" + (System.currentTimeMillis() % 10000)
-                    val savedFile = File(skinsDirectory(), "$displayName.png")
-                    savedFile.writeBytes(bytes)
+                    val savedFile = saveSkinToLibrary(displayName, bytes)
                     if (account.authType == AuthType.MICROSOFT) {
                         val freshAccount = freshMicrosoftAccount(account.source)
                         uploadMicrosoftSkin(freshAccount, bytes, isSlimModelFor(appCtx, account.source))
@@ -1482,10 +1533,12 @@ object PojavAccountBridge : LoginListener {
             "Pastel_Dream" to "Pastel Dream"
         )
         val seenFiles = HashSet<String>()
+        val seenSkinHashes = HashSet<String>()
         for ((fileStem, label) in presetOrder) {
             val file = File(dir, "$fileStem.png")
             if (file.isFile) {
                 seenFiles.add(file.name.lowercase())
+                skinLibraryHash(file)?.let { seenSkinHashes.add(it) }
                 val preview = decodeBodyPreview(file)
                 result.add(AerixSkinPreset(id = fileStem, name = label, file = file, preview = preview))
             }
@@ -1496,6 +1549,8 @@ object PojavAccountBridge : LoginListener {
         }?.sortedByDescending { it.lastModified() } ?: emptyList()
 
         for (file in customFiles) {
+            val hash = skinLibraryHash(file)
+            if (hash != null && !seenSkinHashes.add(hash)) continue
             val stem = file.nameWithoutExtension
             val label = stem.replace('_', ' ')
             result.add(
