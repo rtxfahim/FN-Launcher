@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 import net.kdt.pojavlaunch.R
 import net.kdt.pojavlaunch.aerix.bridge.PojavInstanceBridge
 import net.kdt.pojavlaunch.aerix.bridge.PojavLaunchBridge
+import net.kdt.pojavlaunch.aerix.bridge.LaunchVoicePlayer
 import net.kdt.pojavlaunch.aerix.components.GlassPanel
 import net.kdt.pojavlaunch.aerix.components.PageHeader
 import net.kdt.pojavlaunch.aerix.fastclient.FastClientBuild
@@ -142,7 +143,7 @@ fun FastClientScreen(activity: FragmentActivity, onBack: () -> Unit) {
                             Button(enabled = !busyAny, onClick = {
                                 Instances.setSelectedInstance(installed)
                                 PojavInstanceBridge.reload()
-                                PojavLaunchBridge.play(activity)
+                                PojavLaunchBridge.play(activity, voiceTrack = LaunchVoicePlayer.Track.FAST_CLIENT)
                             }) { Text("Launch") }
                         }
                     }
