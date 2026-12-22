@@ -33,6 +33,7 @@ class SkinPreviewCameraSmoke(unittest.TestCase):
         self.assertIn("function previewPixelRatio", js)
         self.assertIn("skinViewer.controls.enableZoom = interactive", js)
         self.assertIn("skinViewer.controls.enableDamping = interactive", js)
+        self.assertIn("skinViewer.controls.rotateSpeed = -1", js)
         self.assertIn('skinViewer.controls.addEventListener("start"', js)
         self.assertIn('skinViewer.controls.addEventListener("end"', js)
         self.assertIn("autoRotateResumeTimeout", js)
