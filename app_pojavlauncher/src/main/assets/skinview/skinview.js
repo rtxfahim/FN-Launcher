@@ -335,7 +335,7 @@ function setInteractionEnabled(enabled) {
     if (!skinViewer) return;
     const interactive = enabled !== false;
     skinViewer.controls.enableRotate = interactive;
-    // Reverse OrbitControls' default horizontal drag so dragging right turns the model right.
+    // Use the viewer's natural drag direction on both axes.
     skinViewer.controls.rotateSpeed = 1;
     // Wardrobe supports pinch zoom, bounded so the head/feet cannot be accidentally cropped.
     skinViewer.controls.enableZoom = interactive;
