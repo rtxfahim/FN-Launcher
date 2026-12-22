@@ -1,6 +1,7 @@
 package net.kdt.pojavlaunch.aerix.servers
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import org.json.JSONArray
