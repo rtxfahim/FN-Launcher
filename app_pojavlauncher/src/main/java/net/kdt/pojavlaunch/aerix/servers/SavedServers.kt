@@ -13,11 +13,29 @@ data class SavedServer(val id: String, val name: String, val address: String, va
 object SavedServers {
     private const val PREFS = "aerix_saved_servers"
     private const val MAX_SERVERS = 100
+    private const val DEFAULT_SERVER_NAME = "try [RXT NETWORK]"
+    private const val DEFAULT_SERVER_ADDRESS = "play.rxtsmp.top"
 
     /** Load Minecraft's actual server list and attach per-instance banner metadata. */
     fun loadForInstance(context: Context, instanceId: String, gameDirectory: File): List<SavedServer> {
+        val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val initializedKey = defaultInitializedKey(instanceId)
+        var minecraftEntries = MinecraftServerDat.read(gameDirectory)
+
+        // Seed once per instance. The marker is retained after removal so a user's choice sticks.
+        if (!preferences.getBoolean(initializedKey, false)) {
+            if (minecraftEntries.none { it.address.equals(DEFAULT_SERVER_ADDRESS, ignoreCase = true) }) {
+                minecraftEntries = minecraftEntries + MinecraftServerDat.Entry(
+                    DEFAULT_SERVER_NAME,
+                    DEFAULT_SERVER_ADDRESS
+                )
+                MinecraftServerDat.write(gameDirectory, minecraftEntries)
+            }
+            preferences.edit().putBoolean(initializedKey, true).apply()
+        }
+
         val metadata = loadMetadata(context, instanceId).toMutableList()
-        return MinecraftServerDat.read(gameDirectory).map { server ->
+        return minecraftEntries.map { server ->
             val exact = metadata.indexOfFirst {
                 it.address.equals(server.address, ignoreCase = true) && it.name == server.name
             }
@@ -62,6 +80,7 @@ object SavedServers {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(metadataKey(instanceId), array.toString())
+            .putBoolean(defaultInitializedKey(instanceId), true)
             .apply()
     }
 
@@ -85,7 +104,10 @@ object SavedServers {
     }.getOrDefault(emptyList())
 
     private fun metadataKey(instanceId: String): String =
-        "instance_" + Integer.toHexString(instanceId.hashCode())
+        "instance_" + instanceId.replace(Regex("[^A-Za-z0-9_-]"), "_")
+
+    private fun defaultInitializedKey(instanceId: String): String =
+        "default_server_initialized_" + instanceId.replace(Regex("[^A-Za-z0-9_-]"), "_")
 
     fun newId(): String = UUID.randomUUID().toString()
 
