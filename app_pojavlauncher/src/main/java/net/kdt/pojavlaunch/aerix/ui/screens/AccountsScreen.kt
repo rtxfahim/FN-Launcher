@@ -417,7 +417,7 @@ fun AccountsScreen(activity: FragmentActivity) {
                 .padding(all = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // 1. Top row of pill buttons: + Microsoft, + Offline, + Auth Server, and + Equip Cape (from internal storage)
+            // Keep one entry point here; the Add Account screen owns the sign-in methods.
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -427,33 +427,10 @@ fun AccountsScreen(activity: FragmentActivity) {
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 MiraiTopAccountPill(
-                    text = "Microsoft",
+                    text = "Add Account",
                     onClick = {
                         AerixGuideState.onTargetTapped(AerixGuideState.ACCOUNT_METHODS)
                         AerixNav.navigate(LauncherSection.ADD_ACCOUNT)
-                    }
-                )
-                MiraiTopAccountPill(
-                    text = "Offline",
-                    onClick = { showOfflineDialog = true }
-                )
-                MiraiTopAccountPill(
-                    text = "Auth Server",
-                    onClick = {
-                        AerixGuideState.onTargetTapped(AerixGuideState.ACCOUNT_METHODS)
-                        AerixNav.navigate(LauncherSection.ADD_ACCOUNT)
-                    }
-                )
-                MiraiTopAccountPill(
-                    text = "Equip Cape",
-                    highlighted = true,
-                    onClick = {
-                        val target = current
-                        if (target == null) {
-                            Toast.makeText(activity, "Select an account first", Toast.LENGTH_SHORT).show()
-                        } else {
-                            openCapeManager(target)
-                        }
                     }
                 )
             }
