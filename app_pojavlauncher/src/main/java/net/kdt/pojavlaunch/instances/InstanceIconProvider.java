@@ -39,7 +39,7 @@ public class InstanceIconProvider {
         sStaticIcons.put(FALLBACK_ICON_NAME, R.drawable.aerix_loader_vanilla);
         sStaticIcons.put("vanilla", R.drawable.aerix_loader_vanilla);
         sStaticIcons.put("fabric", R.drawable.ic_fabric);
-        sStaticIcons.put("fastclient", R.drawable.fastclient_instance);
+        sStaticIcons.put("fastclient", R.drawable.fn_first_client);
         sStaticIcons.put("quilt", R.drawable.ic_quilt);
         sStaticIcons.put("forge", R.drawable.ic_forge);
         sStaticIcons.put("neoforge", R.drawable.ic_neoforge);
