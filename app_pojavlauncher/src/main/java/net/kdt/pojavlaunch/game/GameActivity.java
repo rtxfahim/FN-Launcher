@@ -116,6 +116,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private static WeakReference<GameCursorView> weakCursor;
     private LoggerView loggerView;
     private DrawerLayout drawerLayout;
+    /** Actual parent of the game surface, controls and overlays; unlike DrawerLayout, this view
+     * reliably applies padding to every game layer when the camera cutout is reserved. */
+    private ViewGroup mGameContentFrame;
     private ListView navDrawer;
     /**
      * The floating Aerix logo. Typed as the button rather than a View because it owns the rules for
@@ -419,10 +422,18 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
      * together instead of allowing the native surface to paint behind the camera cutout.
      */
     private void prepareGameCutoutSafeArea() {
-        if (drawerLayout == null) return;
-        drawerLayout.setClipToPadding(true);
-        drawerLayout.setClipChildren(true);
-        drawerLayout.setBackgroundColor(Color.BLACK);
+        if (drawerLayout != null) {
+            drawerLayout.setClipChildren(true);
+            drawerLayout.setBackgroundColor(Color.BLACK);
+            // DrawerLayout is a navigation container and can measure its content view edge-to-edge
+            // even when its own padding is set. Keep its padding clear and inset the actual game
+            // content frame below so SurfaceView, controls and all overlays share one safe viewport.
+            drawerLayout.setPadding(0, 0, 0, 0);
+        }
+        if (mGameContentFrame == null) return;
+        mGameContentFrame.setClipToPadding(true);
+        mGameContentFrame.setClipChildren(true);
+        mGameContentFrame.setBackgroundColor(Color.BLACK);
         applyGameCutoutSafeArea(ViewCompat.getRootWindowInsets(getWindow().getDecorView()));
     }
 
@@ -432,7 +443,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
      * or an intermediate ViewGroup changes how child insets are propagated.
      */
     private void applyGameCutoutSafeArea(@androidx.annotation.Nullable WindowInsetsCompat insets) {
-        if (drawerLayout == null) return;
+        if (mGameContentFrame == null) return;
 
         int left = 0;
         int top = 0;
@@ -457,11 +468,11 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             bottom = safe.bottom;
         }
 
-        if (drawerLayout.getPaddingLeft() != left
-                || drawerLayout.getPaddingTop() != top
-                || drawerLayout.getPaddingRight() != right
-                || drawerLayout.getPaddingBottom() != bottom) {
-            drawerLayout.setPadding(left, top, right, bottom);
+        if (mGameContentFrame.getPaddingLeft() != left
+                || mGameContentFrame.getPaddingTop() != top
+                || mGameContentFrame.getPaddingRight() != right
+                || mGameContentFrame.getPaddingBottom() != bottom) {
+            mGameContentFrame.setPadding(left, top, right, bottom);
         }
 
         if (!mCutoutInsetsLogged) {
@@ -685,6 +696,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         mControlLayout = findViewById(R.id.main_control_layout);
         launcherGLView = findViewById(R.id.main_game_render_view);
         drawerLayout = findViewById(R.id.main_drawer_options);
+        mGameContentFrame = findViewById(R.id.content_frame);
         navDrawer = findViewById(R.id.main_navigation_view);
         loggerView = findViewById(R.id.mainLoggerView);
         touchCharInput = findViewById(R.id.mainTouchCharInput);
