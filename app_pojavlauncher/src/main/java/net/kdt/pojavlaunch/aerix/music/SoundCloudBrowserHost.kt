@@ -5,7 +5,7 @@ import android.content.Context
 import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Build
-import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -26,6 +26,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,31 +48,53 @@ import net.kdt.pojavlaunch.aerix.theme.AerixSurface
  */
 @SuppressLint("SetJavaScriptEnabled")
 private class SoundCloudWebSession(context: Context) {
-    val webView: WebView = WebView(context).apply {
-        setBackgroundColor(AndroidColor.BLACK)
-        settings.javaScriptEnabled = true
-        settings.domStorageEnabled = true
-        settings.loadsImagesAutomatically = true
-        settings.mediaPlaybackRequiresUserGesture = true
-        settings.setSupportZoom(false)
-        settings.builtInZoomControls = false
-        settings.displayZoomControls = false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-        }
-        CookieManager.getInstance().setAcceptCookie(true)
-        webChromeClient = WebChromeClient()
-        webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                val scheme = request.url.scheme?.lowercase()
-                return scheme != "https" && scheme != "http"
+    val container = FrameLayout(context).apply { setBackgroundColor(AndroidColor.BLACK) }
+    private var browser: WebView? = null
+    private var loaded = false
+
+    private fun webView(): WebView {
+        browser?.let { return it }
+        val created = WebView(container.context).apply {
+            setBackgroundColor(AndroidColor.BLACK)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.loadsImagesAutomatically = true
+            settings.mediaPlaybackRequiresUserGesture = true
+            settings.setSupportZoom(false)
+            settings.builtInZoomControls = false
+            settings.displayZoomControls = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+            }
+            CookieManager.getInstance().setAcceptCookie(true)
+            webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    val scheme = request.url.scheme?.lowercase()
+                    return scheme != "https" && scheme != "http"
+                }
             }
         }
-        loadUrl(HOME_URL)
+        browser = created
+        container.addView(
+            created,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        return created
+    }
+
+    fun openIfNeeded() {
+        if (loaded) return
+        webView().loadUrl(HOME_URL)
+        loaded = true
     }
 
     fun search(query: String) {
+        openIfNeeded()
         val clean = query.trim()
         if (clean.isEmpty()) {
             home()
@@ -81,30 +104,37 @@ private class SoundCloudWebSession(context: Context) {
             .buildUpon()
             .appendQueryParameter("q", clean)
             .build()
-        webView.loadUrl(target.toString())
+        webView().loadUrl(target.toString())
     }
 
     fun home() {
-        webView.loadUrl(HOME_URL)
+        webView().loadUrl(HOME_URL)
+        loaded = true
     }
 
     fun back() {
-        if (webView.canGoBack()) webView.goBack() else home()
+        openIfNeeded()
+        val view = webView()
+        if (view.canGoBack()) view.goBack() else home()
     }
 
     fun pause() {
-        webView.evaluateJavascript(
+        browser?.evaluateJavascript(
             "(function(){document.querySelectorAll('audio,video').forEach(function(m){m.pause();});return true;})()",
             null
         )
     }
 
     fun destroy() {
-        (webView.parent as? ViewGroup)?.removeView(webView)
-        webView.stopLoading()
-        webView.loadUrl("about:blank")
-        webView.removeAllViews()
-        webView.destroy()
+        container.removeAllViews()
+        browser?.let { view ->
+            view.stopLoading()
+            view.loadUrl("about:blank")
+            view.removeAllViews()
+            view.destroy()
+        }
+        browser = null
+        loaded = false
     }
 
     companion object {
@@ -125,19 +155,14 @@ fun SoundCloudBrowserHost(
     DisposableEffect(session) {
         onDispose { session.destroy() }
     }
+    LaunchedEffect(visible) {
+        if (visible) session.openIfNeeded()
+    }
 
     Box(modifier = modifier) {
         AndroidView(
-            factory = { session.webView },
-            modifier = Modifier.fillMaxSize(),
-            update = { view ->
-                if (view.parent == null) {
-                    view.layoutParams = android.view.ViewGroup.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT
-                    )
-                }
-            }
+            factory = { session.container },
+            modifier = Modifier.fillMaxSize()
         )
 
         if (visible) {
