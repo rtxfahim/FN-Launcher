@@ -81,7 +81,11 @@ assert 'playbackPositionMs' in controller
 
 in_game_panel = (music_dir / 'InGameMusicPanel.kt').read_text()
 assert 'LocalMusicLibraryPanel(' in in_game_panel
-assert 'onBack = onBack' in in_game_panel
+assert 'SoundCloudBrowserHost(' in in_game_panel
+assert 'visible: Boolean = true' in in_game_panel
+assert 'visible = visible && showingOnline' in in_game_panel
+assert 'modifier = if (visible && showingOnline)' in in_game_panel
+assert 'onBack = null' in in_game_panel
 assert 'Dialog(' not in in_game_panel
 
 client_overlay = (main / 'java/net/kdt/pojavlaunch/aerix/client/AerixClientOverlayView.kt').read_text()
