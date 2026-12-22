@@ -189,7 +189,7 @@ object PojavLaunchBridge {
                     }
                 }
             } else {
-                launchGameWithVoice(activity)
+                launchGameWithVoice()
             }
         } catch (t: Throwable) {
             Tools.showError(activity, t)
