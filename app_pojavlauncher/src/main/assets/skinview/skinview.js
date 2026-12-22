@@ -282,22 +282,24 @@ function loadSkin(skinUrl, model = "auto-detect") {
 
 function loadCape(capeUrl) {
     if (!skinViewer) return;
-    // CapeTexture.load() fetches whatever it is given, so a null/empty URL is a failed request,
-    // not "no cape": the viewer then keeps the cape it was already showing. An explicit clear is
-    // what taking a cape off needs.
+    // SkinViewer exposes cape visibility through playerObject.backEquipment, not a top-level
+    // skinViewer.cape field. Calling loadCape(null) also clears the previous texture and equipment.
     if (!capeUrl) {
         try {
-            if (skinViewer.cape) skinViewer.cape.visible = false;
+            skinViewer.loadCape(null);
+            if (skinViewer.playerObject) skinViewer.playerObject.backEquipment = null;
         } catch (_) {}
         resize();
         skinViewer.render();
         return;
     }
-    Promise.resolve(skinViewer.loadCape(capeUrl))
+    Promise.resolve(skinViewer.loadCape(capeUrl, { makeVisible: true, backEquipment: "cape" }))
         .then(() => {
-            // A successful load must undo a previous clear.
             try {
-                if (skinViewer.cape) skinViewer.cape.visible = true;
+                if (skinViewer.playerObject) {
+                    skinViewer.playerObject.backEquipment = "cape";
+                    if (skinViewer.playerObject.cape) skinViewer.playerObject.cape.visible = true;
+                }
             } catch (_) {}
             resize();
             skinViewer.render();
@@ -333,6 +335,8 @@ function setInteractionEnabled(enabled) {
     if (!skinViewer) return;
     const interactive = enabled !== false;
     skinViewer.controls.enableRotate = interactive;
+    // Reverse OrbitControls' default horizontal drag so dragging right turns the model right.
+    skinViewer.controls.rotateSpeed = -1;
     // Wardrobe supports pinch zoom, bounded so the head/feet cannot be accidentally cropped.
     skinViewer.controls.enableZoom = interactive;
     skinViewer.controls.zoomSpeed = 0.8;
@@ -345,6 +349,7 @@ function setInteractionEnabled(enabled) {
 
 if (skinViewer) {
     skinViewer.controls.enableRotate = true;
+    skinViewer.controls.rotateSpeed = -1;
     skinViewer.controls.enableZoom = false;
     skinViewer.controls.enablePan = false;
 
