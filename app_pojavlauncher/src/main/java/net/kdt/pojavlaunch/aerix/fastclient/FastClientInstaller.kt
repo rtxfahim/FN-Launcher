@@ -331,6 +331,7 @@ object FastClientInstaller {
             // intro after this combined profile is selected. The modpack's own icon stays intact.
             instance.fastClientVersion = build.minecraft
             instance.write()
+            InstanceIconProvider.dropIcon(instance)
 
             progress = 1f
             val summary = if (added.isEmpty()) {
