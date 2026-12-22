@@ -1,10 +1,10 @@
 name: FN LAUNCHER Release CI
 
-# FN LAUNCHER 1.0.7 release build.
+# FN LAUNCHER 1.0.8 release build.
 # The release package is file.fnlaunchr.top; debug builds remain a separate package.
 # A release needs an explicit confirmation marker in the commit that touches this workflow.
 #
-# RELEASE_MARK=1.0.7 — public release is started only by the explicit [build-release] merge commit.
+# RELEASE_MARK=1.0.8 — public release is started only by the explicit [build-release] merge commit.
 # Branding identity smoke now validates the semantic version from version.properties.
 #
 # The release is signed only with the current private key stored in GitHub Actions secrets.
