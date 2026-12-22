@@ -64,7 +64,7 @@ fun ServersScreen(activity: FragmentActivity) {
     val context = LocalContext.current
     val accent = AerixThemeManager.currentAccent()
     val scope = rememberCoroutineScope()
-    var entries by remember { mutableStateOf(SavedServers.load(context)) }
+    var entries by remember { mutableStateOf<List<SavedServer>>(emptyList()) }
     var results by remember { mutableStateOf<Map<String, ServerResult>>(emptyMap()) }
     var refreshing by remember { mutableIntStateOf(0) }
     var edit by remember { mutableStateOf<SavedServer?>(null) }
@@ -73,13 +73,69 @@ fun ServersScreen(activity: FragmentActivity) {
     var bannerTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var bannerRevisions by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var pickerOpen by remember { mutableStateOf(false) }
+    var loadingServers by remember { mutableStateOf(false) }
+    var savingServers by remember { mutableStateOf(false) }
+    var loadError by remember { mutableStateOf<String?>(null) }
     val selected = PojavInstanceBridge.selected
     val instances = PojavInstanceBridge.instances
     val artworkCatalog = remember(context) {
         runCatching { context.assets.open("server_artwork/catalog.json").bufferedReader().use { ServerArtworkCatalog.load(it) } }.getOrNull()
     }
 
-    fun save(list: List<SavedServer>) { SavedServers.save(context, list); entries = list }
+    LaunchedEffect(selected?.id) {
+        val instance = selected
+        if (instance == null) {
+            entries = emptyList()
+            loadError = null
+            loadingServers = false
+        } else {
+            loadingServers = true
+            loadError = null
+            val loaded = withContext(Dispatchers.IO) {
+                runCatching {
+                    val directory = PojavInstanceBridge.gameDirectoryFor(instance.id)
+                        ?: error("Could not open the selected Minecraft instance.")
+                    SavedServers.loadForInstance(context, instance.id, directory)
+                }
+            }
+            if (PojavInstanceBridge.selected?.id == instance.id) {
+                loaded.onSuccess { entries = it }
+                    .onFailure {
+                        entries = emptyList()
+                        loadError = it.message ?: "Could not read this instance's Minecraft server list."
+                    }
+                loadingServers = false
+            }
+        }
+    }
+
+    fun save(list: List<SavedServer>) {
+        val instance = selected
+        if (instance == null) {
+            Toast.makeText(context, "Choose a Minecraft instance first", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val instanceId = instance.id
+        savingServers = true
+        scope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    val directory = PojavInstanceBridge.gameDirectoryFor(instanceId)
+                        ?: error("Could not open the selected Minecraft instance.")
+                    SavedServers.saveForInstance(context, instanceId, directory, list)
+                }
+            }
+            if (PojavInstanceBridge.selected?.id == instanceId) {
+                outcome.onSuccess {
+                    entries = list
+                    loadError = null
+                }.onFailure {
+                    Toast.makeText(context, it.message ?: "Could not save Minecraft server list", Toast.LENGTH_LONG).show()
+                }
+            }
+            savingServers = false
+        }
+    }
     val bannerPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         val target = bannerTarget
         bannerTarget = null
@@ -120,7 +176,10 @@ fun ServersScreen(activity: FragmentActivity) {
     AerixPage(title = "Servers", subtitle = "Your Minecraft Java servers") {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             AerixGhostButton("Refresh", R.drawable.aerix_ic_refresh, { refreshing++ })
-            AerixGhostButton("Add", R.drawable.aerix_ic_add, { adding = true })
+            AerixGhostButton("Add", R.drawable.aerix_ic_add, {
+                if (selected == null) Toast.makeText(context, "Choose a Minecraft instance first", Toast.LENGTH_SHORT).show()
+                else adding = true
+            })
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Play using:", color = AerixSurface.textSecondary, fontSize = 11.sp)
@@ -136,12 +195,32 @@ fun ServersScreen(activity: FragmentActivity) {
                 }
             }
         }
-        if (entries.isEmpty()) {
+        if (selected == null || loadingServers || loadError != null || entries.isEmpty()) {
             Surface(shape = RoundedCornerShape(18.dp), color = AerixSurface.panel, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Your server list is empty", color = AerixSurface.textPrimary, fontWeight = FontWeight.Bold)
-                    Text("Add a Java server address to see its live status and join with your selected instance.", color = AerixSurface.textSecondary, fontSize = 12.sp)
-                    Button(onClick = { adding = true }) { Text("Add a server") }
+                    Text(
+                        when {
+                            selected == null -> "Choose a Minecraft instance"
+                            loadingServers -> "Loading Minecraft server list…"
+                            loadError != null -> "Could not load this server list"
+                            else -> "Your server list is empty"
+                        },
+                        color = AerixSurface.textPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        when {
+                            selected == null -> "Select an instance above. Each instance keeps its own Minecraft server list."
+                            loadingServers -> "Reading servers.dat from the selected instance."
+                            loadError != null -> loadError.orEmpty()
+                            else -> "Add a Java server here and it will appear in Minecraft Multiplayer for this instance."
+                        },
+                        color = AerixSurface.textSecondary,
+                        fontSize = 12.sp
+                    )
+                    if (selected != null && !loadingServers && loadError == null) {
+                        Button(onClick = { adding = true }, enabled = !savingServers) { Text("Add a server") }
+                    }
                 }
             }
         } else {
@@ -170,14 +249,14 @@ fun ServersScreen(activity: FragmentActivity) {
                         })
                 }
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text("Server artwork, when available, comes from LabyMod server-media; other banners are decorative. Reported versions may not be complete. Saved on this device; Minecraft's own server list is separate.", color = AerixSurface.textMuted, fontSize = 10.sp)
+                    Text("Synced with Minecraft Multiplayer for the selected instance. Each instance keeps its own servers.dat; artwork and banners remain launcher-only.", color = AerixSurface.textMuted, fontSize = 10.sp)
                 }
               }
             }
         }
     }
     if (adding || edit != null) {
-        ServerEditor(initial = edit, atLimit = entries.size >= 100 && edit == null, onDismiss = { adding = false; edit = null }) { name, address ->
+        ServerEditor(initial = edit, atLimit = entries.size >= 100 && edit == null || savingServers, onDismiss = { adding = false; edit = null }) { name, address ->
             val item = edit?.copy(name = name, address = address) ?: SavedServer(SavedServers.newId(), name, address)
             val duplicate = entries.any { it.id != item.id && it.address.equals(item.address, ignoreCase = true) }
             if (duplicate) Toast.makeText(context, "That address is already saved", Toast.LENGTH_SHORT).show()
@@ -189,7 +268,7 @@ fun ServersScreen(activity: FragmentActivity) {
     }
     deleting?.let { item ->
         AlertDialog(onDismissRequest = { deleting = null }, title = { Text("Remove server?") },
-            text = { Text("Remove ${item.name} from Aerix's saved list? Your Minecraft worlds and server are not changed.") },
+            text = { Text("Remove ${item.name} from this instance's Minecraft Multiplayer list?") },
             confirmButton = { TextButton(onClick = {
                 save(entries.filterNot { it.id == item.id }); SavedServers.clearBanner(context, item.id); deleting = null
             }) { Text("Remove") } }, dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } })
