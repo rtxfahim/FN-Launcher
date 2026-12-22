@@ -417,9 +417,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     /**
-     * Prepares a black, clipped game root. The root remains full-screen while its children are
-     * measured inside the safe area, so the render surface, touch controls and overlays all move
-     * together instead of allowing the native surface to paint behind the camera cutout.
+     * Prepares a black, clipped content viewport inside the full-screen drawer. Its padding is
+     * applied to the actual FrameLayout holding the SurfaceView, touch controls and overlays;
+     * every game layer therefore shares the same safe bounds when the notch is reserved.
      */
     private void prepareGameCutoutSafeArea() {
         if (drawerLayout != null) {
