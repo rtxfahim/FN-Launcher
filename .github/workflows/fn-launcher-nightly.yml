@@ -31,6 +31,8 @@ env:
 
 jobs:
   build:
+    # Manual only: normal v3_openjdk pushes must not publish a Nightly release.
+    if: github.event_name == 'workflow_dispatch'
     # Pin the desktop test runner to the Ubuntu image used by Fabric's 26.3 client-test workflow.
     runs-on: ubuntu-24.04
     timeout-minutes: 60
