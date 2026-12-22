@@ -747,6 +747,7 @@ private fun ActionMenuCard(
     val dollVelocityTracker = remember(account?.username) { VelocityTracker() }
     var dollFlingJob by remember(account?.username) { mutableStateOf<Job?>(null) }
     var showInstanceMenu by remember { mutableStateOf(false) }
+    var showAccountMenu by remember { mutableStateOf(false) }
 
     // The loader and the version of the game: "Fabric 1.16.5". The loader's own version
     // ("0.16.10") is not what the player picked and does not belong on the card.
@@ -829,22 +830,86 @@ private fun ActionMenuCard(
                         .padding(bottom = AerixSpacing.mdPlus)
                 )
 
-                Surface(
+                Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .offset(y = (-4).dp),
-                    shape = RoundedCornerShape(AerixRadii.compact),
-                    color = AerixSurface.canvas,
-                    border = BorderStroke(AerixSpacing.hairline, accent.copy(alpha = 0.45f))
+                        .offset(y = (-4).dp)
                 ) {
-                    Text(
-                        text = account?.username ?: "+ Add Account",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (account != null) Color.White else accent,
-                        maxLines = 1,
-                        modifier = Modifier.padding(horizontal = AerixSpacing.smPlus, vertical = AerixSpacing.tiny)
-                    )
+                    Surface(
+                        onClick = { showAccountMenu = true },
+                        shape = RoundedCornerShape(AerixRadii.compact),
+                        color = AerixSurface.canvas,
+                        border = BorderStroke(AerixSpacing.hairline, accent.copy(alpha = 0.45f))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = AerixSpacing.smPlus, vertical = AerixSpacing.tiny),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            AerixImageWell(
+                                image = account?.face,
+                                fallback = R.drawable.aerix_ic_person_outlined,
+                                size = 20.dp,
+                                radius = 4.dp
+                            )
+                            Text(
+                                text = account?.username ?: "+ Add Account",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (account != null) Color.White else accent,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    DropdownMenu(
+                        expanded = showAccountMenu,
+                        onDismissRequest = { showAccountMenu = false }
+                    ) {
+                        PojavAccountBridge.accounts.forEach { savedAccount ->
+                            DropdownMenuItem(
+                                text = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                                    ) {
+                                        AerixImageWell(
+                                            image = savedAccount.face,
+                                            fallback = R.drawable.aerix_ic_person_outlined,
+                                            size = 28.dp,
+                                            radius = 5.dp
+                                        )
+                                        Column {
+                                            Text(savedAccount.username, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                            Text(
+                                                if (savedAccount.key == account?.key) "Active account" else savedAccount.authType.name,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = AerixSurface.textSecondary
+                                            )
+                                        }
+                                    }
+                                },
+                                onClick = {
+                                    PojavAccountBridge.select(savedAccount)
+                                    showAccountMenu = false
+                                }
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text("+ Add Account", color = accent, fontWeight = FontWeight.SemiBold) },
+                            onClick = {
+                                showAccountMenu = false
+                                actions.accounts()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Manage Accounts…") },
+                            onClick = {
+                                showAccountMenu = false
+                                actions.accounts()
+                            }
+                        )
+                    }
                 }
             }
 
