@@ -140,7 +140,7 @@ check('skinViewer.playerObject.backEquipment = "cape"' in cape_fn,
       "a successful load must equip the cape on the actual PlayerObject")
 check('skinViewer.playerObject.cape.visible = true' in cape_fn,
       "a successful load must make the PlayerObject cape visible")
-check(cape_fn.index('skinViewer.loadCape(null)') < cape_fn.index('skinViewer.loadCape(capeUrl)'),
+check(cape_fn.index('skinViewer.loadCape(null)') < cape_fn.index('skinViewer.loadCape(capeUrl,'),
       "the clear path must be independent from a failed new cape fetch")
 
 # 9. Both fixes must stay wired into CI.
