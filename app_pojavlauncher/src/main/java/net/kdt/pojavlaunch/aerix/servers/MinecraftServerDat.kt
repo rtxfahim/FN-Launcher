@@ -162,8 +162,8 @@ internal object MinecraftServerDat {
 
     private fun writePayload(output: DataOutputStream, type: Int, value: Any) {
         when (type) {
-            1 -> output.writeByte(value as Byte)
-            2 -> output.writeShort(value as Short)
+            1 -> output.writeByte((value as Byte).toInt())
+            2 -> output.writeShort((value as Short).toInt())
             3 -> output.writeInt(value as Int)
             4 -> output.writeLong(value as Long)
             5 -> output.writeFloat(value as Float)
