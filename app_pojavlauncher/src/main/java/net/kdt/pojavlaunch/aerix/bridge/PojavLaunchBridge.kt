@@ -199,16 +199,24 @@ object PojavLaunchBridge {
     fun play(
         activity: Activity,
         serverAddress: String? = null,
-        voiceTrack: LaunchVoicePlayer.Track = LaunchVoicePlayer.Track.JAVA
+        voiceTrack: LaunchVoicePlayer.Track? = null
     ) {
         // Ordinary Play must not inherit a server from an earlier cancelled join attempt.
         setPendingServerAddress(serverAddress)
-        pendingLaunchVoice = voiceTrack
         try {
             val instance = Instances.loadSelectedInstance()
             if (instance == null) {
+                pendingLaunchVoice = LaunchVoicePlayer.Track.JAVA
                 Toast.makeText(activity, R.string.no_instance, Toast.LENGTH_LONG).show()
                 return
+            }
+            // Home and other generic launch buttons use the selected profile to choose the intro.
+            // Explicit launch callers can still override this, but Fast Client should never play
+            // the Java intro merely because the user launched it outside the Fast Client page.
+            pendingLaunchVoice = voiceTrack ?: if (instance.fastClientVersion != null) {
+                LaunchVoicePlayer.Track.FAST_CLIENT
+            } else {
+                LaunchVoicePlayer.Track.JAVA
             }
             val gameDir = instance.gameDirectory
             when {
