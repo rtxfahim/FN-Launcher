@@ -2,6 +2,7 @@ package net.kdt.pojavlaunch.aerix.music
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Context
 import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Build
@@ -38,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.fragment.app.FragmentActivity
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 
 /**
@@ -144,7 +144,7 @@ private class SoundCloudWebSession(context: Context) {
 
 @Composable
 fun SoundCloudBrowserHost(
-    activity: FragmentActivity,
+    activity: Context,
     visible: Boolean,
     onOpenLocalMusic: () -> Unit,
     modifier: Modifier = Modifier
