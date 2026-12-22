@@ -8,8 +8,14 @@ cosmetics = (root/'aerix/ui/screens/SocialProfileScreen.kt').read_text()
 nav = (root/'aerix/ui/AerixLauncherScreen.kt').read_text()
 backend = (root/'aerix/social/SocialBackend.kt').read_text()
 assert 'HomeTopAction("ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)' in home
-assert 'var showAccountMenu by remember { mutableStateOf(false) }' in home
+assert 'HomeAccountSwitcher(' in home
+assert 'HomeAccountSwitcher(' in home.split('FnHomeHero(', 1)[0]
 assert 'image = account?.face' in home and 'image = savedAccount.face' in home
+assert 'account?.username ?: "ACCOUNT"' in home
+hero = home.split('private fun FnHomeHero(', 1)[1]
+hero = hero.split('private fun HomeCharacterStage(', 1)[0]
+assert 'account?.username ?: "Player"' in hero
+assert 'showAccountMenu' not in hero
 assert 'PojavAccountBridge.accounts.forEach { savedAccount ->' in home
 assert 'PojavAccountBridge.select(savedAccount)' in home
 assert 'Text("+ Add Account")' in home
