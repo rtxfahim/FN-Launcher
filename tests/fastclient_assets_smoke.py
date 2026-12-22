@@ -99,7 +99,8 @@ for name in ('AerixClientScreen.kt', 'FastClientScreen.kt'):
     assert 'ClientOwnerBackButton(onBack)' in (JAVA / 'aerix/ui/screens' / name).read_text()
 screen = (JAVA / 'aerix/ui/screens/FastClientScreen.kt').read_text()
 assert 'FastClientInstaller.install(activity, build)' in screen
-assert 'PojavLaunchBridge.play(activity)' in screen
+assert 'PojavLaunchBridge.play(activity, voiceTrack = LaunchVoicePlayer.Track.FAST_CLIENT)' in screen
+assert 'Fast Client artwork' not in screen and 'R.drawable.fn_first_client' not in screen
 assert 'Thanks Mx inspire for supporting and giving us permission to use their client' in screen
 assert 'https://m.youtube.com/channel/UCjC7cPjoCxQycsw0DITzLQA' in screen
 assert 'https://discord.gg/Z6aCUNfPJH' in screen
