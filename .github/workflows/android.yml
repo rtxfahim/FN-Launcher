@@ -104,6 +104,7 @@ jobs:
         run: |
           python3 tests/launch_voice_lifecycle_smoke.py
           python3 tests/aerix_account_setup_smoke.py
+          python3 tests/skin_library_dedup_smoke.py
           python3 tests/music_and_overlay_smoke.py
           python3 tests/skin_preview_camera_smoke.py
           python3 tests/cape_default_smoke.py
