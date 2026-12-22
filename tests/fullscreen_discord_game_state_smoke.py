@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression checks for fullscreen persistence and per-session Discord game state."""
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / "app_pojavlauncher/src/main/java/net/kdt/pojavlaunch"
@@ -74,5 +75,5 @@ assert '"Main Menu"' in client
 assert '"Settings"' in client
 assert "syncDiscordClientPage()" in client
 
-assert version.strip() == "versionName=1.0.6"
+assert re.search(r"(?m)^versionName=\d+\.\d+\.\d+$", version), "version.properties must declare a semantic version"
 print("fullscreen_discord_game_state_smoke: all checks passed")
