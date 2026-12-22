@@ -108,6 +108,7 @@ jobs:
           python3 tests/skin_preview_camera_smoke.py
           python3 tests/cape_default_smoke.py
           python3 tests/fastclient_assets_smoke.py
+          python3 tests/game_notch_safe_area_smoke.py
 
       - name: Run launcher update and links smoke
         run: python3 tests/launcher_update_and_links_smoke.py
