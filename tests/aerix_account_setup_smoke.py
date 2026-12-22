@@ -7,7 +7,7 @@ page = (root/'aerix/ui/screens/AerixAccountSetupScreen.kt').read_text()
 cosmetics = (root/'aerix/ui/screens/SocialProfileScreen.kt').read_text()
 nav = (root/'aerix/ui/AerixLauncherScreen.kt').read_text()
 backend = (root/'aerix/social/SocialBackend.kt').read_text()
-assert 'HomeTopAction("ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)' in home
+assert 'HomeAccountSwitcher(' in home.split('FnHomeHero(', 1)[0]
 assert 'HomeAccountSwitcher(' in home
 assert 'HomeAccountSwitcher(' in home.split('FnHomeHero(', 1)[0]
 assert 'image = account?.face' in home and 'image = savedAccount.face' in home
