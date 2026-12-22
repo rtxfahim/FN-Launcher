@@ -402,11 +402,12 @@ object FastClientInstaller {
                 instance.isAerixClient = false
             }, "fastclient_${build.minecraft.replace('.', '_')}")
             status = "Creating FastClient instance…"
-            // The build's own artwork is written here rather than left to the "fastclient" static
-            // icon: the static one is shared by every FastClient install, so it can only ever be a
-            // generic mark, while this jar ships the creator's current logo. The static icon is
-            // still the fallback for instances whose file cannot be read.
-            ModIconCache.writeInstanceIcon(created, readEntry(client, "assets/fastclient-hud/icon.png"))
+            // Use the FN Fast Client artwork for the launcher profile, matching the image
+            // shown in the Clients picker instead of the upstream jar's logo.
+            val fnFastClientIcon = context.resources
+                .openRawResource(net.kdt.pojavlaunch.R.drawable.fn_first_client)
+                .use { it.readBytes() }
+            ModIconCache.writeInstanceIcon(created, fnFastClientIcon)
             InstanceIconProvider.dropIcon(created)
             val mods = File(created.gameDirectory, "mods")
             net.kdt.pojavlaunch.utils.FileUtils.ensureDirectory(mods)
