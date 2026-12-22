@@ -813,7 +813,7 @@ private fun AccountStage(
                             tracker.resetTracking()
                         },
                         onDragEnd = {
-                            val release = tracker.calculateVelocity().x * GAME_DOLL_DEG_PER_PX
+                            val release = -tracker.calculateVelocity().x * GAME_DOLL_DEG_PER_PX
                             flingJob?.cancel()
                             if (abs(release) < GAME_DOLL_FLING_MIN) {
                                 flingJob = null
@@ -826,7 +826,7 @@ private fun AccountStage(
                                     val now = withFrameNanos { it }
                                     val dt = ((now - lastFrame) / 1_000_000_000f).coerceIn(0f, 0.05f)
                                     lastFrame = now
-                                    azimuth = (azimuth + velocity * dt).mod(360f)
+                                    azimuth = (azimuth - velocity * dt).mod(360f)
                                     velocity *= exp(-GAME_DOLL_FLING_FRICTION * dt)
                                 }
                                 flingJob = null
@@ -838,7 +838,7 @@ private fun AccountStage(
                         },
                         onHorizontalDrag = { change, dragAmount ->
                             tracker.addPosition(change.uptimeMillis, change.position)
-                            azimuth = (azimuth + dragAmount * GAME_DOLL_DEG_PER_PX).mod(360f)
+                            azimuth = (azimuth - dragAmount * GAME_DOLL_DEG_PER_PX).mod(360f)
                         }
                     )
                 }
