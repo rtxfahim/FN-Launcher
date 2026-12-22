@@ -706,6 +706,10 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
+        // A relaunched game may reuse this Activity via SINGLE_TOP. Treat its new intent as a new
+        // launch so the matching Java/Fast Client voice is played for that session as well.
+        mLaunchVoiceStarted = false;
         net.kdt.pojavlaunch.customcontrols.handleview.MenuButtonVisibility.showOnRejoin(this);
         if (mDrawerPullButton != null) mDrawerPullButton.refreshVisibility();
     }
