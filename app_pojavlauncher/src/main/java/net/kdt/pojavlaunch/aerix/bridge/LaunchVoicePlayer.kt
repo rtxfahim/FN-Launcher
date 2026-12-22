@@ -10,7 +10,7 @@ import net.kdt.pojavlaunch.R
  * The source files are MP4s, but MediaPlayer is intentionally never given a Surface or display,
  * so only their audio tracks are rendered while Minecraft takes the foreground.
  */
-internal object LaunchVoicePlayer {
+object LaunchVoicePlayer {
     enum class Track { JAVA, FAST_CLIENT }
 
     @Volatile
