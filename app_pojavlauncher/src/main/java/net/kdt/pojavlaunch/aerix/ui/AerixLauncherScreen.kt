@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -59,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import net.kdt.pojavlaunch.aerix.bridge.AerixPreferences
 import net.kdt.pojavlaunch.aerix.bridge.AerixTransitionType
@@ -67,6 +69,7 @@ import net.kdt.pojavlaunch.aerix.bridge.PojavAccountBridge
 import net.kdt.pojavlaunch.aerix.bridge.PojavInstanceEditorBridge
 import net.kdt.pojavlaunch.aerix.components.AerixBackground
 import net.kdt.pojavlaunch.aerix.discord.AerixDiscordPresence
+import net.kdt.pojavlaunch.aerix.music.SoundCloudBrowserHost
 import net.kdt.pojavlaunch.aerix.festivals.FestivalEffectsHost
 import net.kdt.pojavlaunch.aerix.festivals.FestivalTitleText
 import net.kdt.pojavlaunch.aerix.festivals.rememberTodayFestivals
@@ -118,6 +121,7 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
     val section = AerixNav.section
     var clientOwnerPage by rememberSaveable { mutableStateOf(ClientOwnerPage.OWNERS) }
     var showTutorialOffer by rememberSaveable { mutableStateOf(false) }
+    var showLocalMusic by rememberSaveable { mutableStateOf(false) }
     val navigate: (LauncherSection) -> Unit = { target ->
         when (target) {
             LauncherSection.SETTINGS -> AerixNav.navigate(LauncherSection.SETTINGS)
@@ -166,6 +170,7 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
     }
     LaunchedEffect(section) {
         AerixDiscordPresence.inLauncher(section.name)
+        if (section != LauncherSection.MUSICS) showLocalMusic = false
     }
 
     BackHandler(enabled = AerixNav.canGoBack) { AerixNav.back() }
@@ -203,7 +208,11 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
                             LauncherSection.JAR_EXECUTION -> JarExecutionScreen(activity, navigate)
                             LauncherSection.INSTANCE_SELECTOR -> InstanceSelectorScreen(activity, navigate)
                             LauncherSection.AERIX_CLIENT -> ClientHubScreen(activity, clientOwnerPage) { clientOwnerPage = it }
-                            LauncherSection.MUSICS -> MusicsScreen(activity)
+                            LauncherSection.MUSICS -> if (showLocalMusic) {
+                                MusicsScreen(activity, onBack = { showLocalMusic = false })
+                            } else {
+                                Box(Modifier.fillMaxSize())
+                            }
                             LauncherSection.LIBRARY -> LibraryScreen(activity)
                             LauncherSection.SERVERS -> ServersScreen(activity)
                             LauncherSection.MODPACKS -> ModpacksScreen(navigate)
@@ -250,6 +259,18 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
                             )
                         }
                     }
+
+                    // Keep one SoundCloud WebView mounted even when its page is closed. This
+                    // preserves its search page and lets SoundCloud's own player continue across
+                    // launcher navigation; only the 1dp host is hidden on other pages.
+                    val soundCloudVisible = section == LauncherSection.MUSICS && !showLocalMusic
+                    SoundCloudBrowserHost(
+                        activity = activity,
+                        visible = soundCloudVisible,
+                        onOpenLocalMusic = { showLocalMusic = true },
+                        modifier = if (soundCloudVisible) Modifier.fillMaxSize()
+                            else Modifier.size(1.dp).align(Alignment.BottomEnd)
+                    )
 
                     // Login progress bar, the Aerix replacement for the bar drawn under Pojav's AccountSpinner.
                     val progress = PojavAccountBridge.loginProgress
