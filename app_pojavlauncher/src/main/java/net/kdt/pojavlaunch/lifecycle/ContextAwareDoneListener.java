@@ -42,6 +42,7 @@ public class ContextAwareDoneListener implements MoJsonExtras.DoneListener, Cont
         mainIntent.putExtra(GameActivity.INTENT_INSTANCE_ID, mInstanceId);
         mainIntent.putExtra(GameActivity.INTENT_GLOBAL_RENDERER, mGlobalRenderer);
         mainIntent.putExtra(INTENT_LAUNCH_CLASSPATH, classpath);
+        mainIntent.putExtra(GameActivity.INTENT_LAUNCH_VOICE, PojavLaunchBridge.consumePendingLaunchVoice());
         String pendingServer = PojavLaunchBridge.consumePendingServerAddress();
         if (pendingServer != null && !pendingServer.isEmpty()) {
             mainIntent.putExtra(INTENT_LAUNCH_SERVER, pendingServer);
