@@ -85,7 +85,7 @@ object PojavLaunchBridge {
     @Volatile private var accountRefreshPending = false
     @Volatile private var pendingLaunchVoice = LaunchVoicePlayer.Track.JAVA
 
-    private fun launchGameWithVoice(activity: Activity) {
+    private fun launchGameWithVoice() {
         // The voice is transferred to GameActivity with the launch intent and starts only after
         // its log/loading window is on screen. Playing here is too early: this is still the launcher.
         ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true)
@@ -184,7 +184,7 @@ object PojavLaunchBridge {
                         Tools.showErrorRemote(err)
                     }
                     Tools.runOnUiThread {
-                        runCatching { launchGameWithVoice(activity) }
+                        runCatching { launchGameWithVoice() }
                             .onFailure { Tools.showError(activity, it) }
                     }
                 }
