@@ -70,6 +70,8 @@ assert "CLIENT_MOD_IDS" in installer, 'the installer must check the jar is reall
 assert '"fastclient-hud"' in installer, 'the 3.0 mod id must be accepted'
 assert 'openRawResource(net.kdt.pojavlaunch.R.drawable.fn_first_client)' in installer
 assert 'ModIconCache.writeInstanceIcon(created, fnFastClientIcon)' in installer
+assert 'instance.fastClientVersion = build.minecraft' in installer
+assert 'instance.write()' in installer
 provider = (JAVA / 'instances/InstanceIconProvider.java').read_text()
 assert 'sStaticIcons.put("fastclient", R.drawable.fn_first_client)' in provider
 assert 'fastClientVersion' in provider
