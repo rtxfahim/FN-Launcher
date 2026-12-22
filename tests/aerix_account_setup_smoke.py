@@ -10,6 +10,10 @@ backend = (root/'aerix/social/SocialBackend.kt').read_text()
 assert 'HomeTopAction("ADD ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)' in home
 assert 'Account setup' in page and 'Microsoft Minecraft account' in page
 assert 'LauncherSection.AERIX_ACCOUNT -> AerixAccountSetupScreen' in nav
+accounts = (root/'authenticator/accounts/Accounts.java').read_text()
+assert 'boolean selectedAccountFound = false' in accounts
+assert 'if (!accounts.isEmpty() && !selectedAccountFound)' in accounts
+assert 'setCurrent(accounts.get(0))' in accounts
 assert 'Microsoft Minecraft account' in page and 'supported external authentication server' in page
 assert 'The separate social sign-in option is no longer part of FN LAUNCHER.' in page
 assert 'beginGoogleSignIn(activity, true)' not in page
