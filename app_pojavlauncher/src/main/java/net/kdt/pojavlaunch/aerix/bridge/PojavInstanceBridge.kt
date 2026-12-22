@@ -168,6 +168,10 @@ object PojavInstanceBridge {
         selectedIndex = instances.indexOf(instance)
     }
 
+    /** Actual game folder used by Minecraft for the requested launcher instance. */
+    fun gameDirectoryFor(instanceId: String): File? =
+        runCatching { Instances.loadInstance(instanceId).gameDirectory }.getOrNull()
+
     /** Opens the Aerix instance management / settings page on [subTab]. */
     fun edit(activity: FragmentActivity, instance: AerixInstance, subTab: String = "mods") {
         select(instance)
