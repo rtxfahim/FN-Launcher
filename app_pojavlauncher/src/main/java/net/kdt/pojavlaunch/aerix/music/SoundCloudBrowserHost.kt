@@ -2,7 +2,6 @@ package net.kdt.pojavlaunch.aerix.music
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Context
 import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Build
@@ -42,7 +41,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 
 /**
- * A single WebView kept mounted by AerixLauncherScreen while navigating between launcher pages.
+ * A single WebView kept mounted while navigating between launcher pages and the in-game menu.
  * SoundCloud serves the catalog and its own player; the launcher does not call an unofficial API
  * or extract media URLs.
  */
