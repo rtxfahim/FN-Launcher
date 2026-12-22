@@ -108,6 +108,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public static final String INTENT_INSTANCE_ID = "intent_instance_id";
     public static final String INTENT_GLOBAL_RENDERER = "intent_global_renderer";
     public static final String INTENT_START_ACK = "intent_start_ack";
+    public static final String INTENT_LAUNCH_VOICE = "intent_launch_voice";
     public static final int START_ACK_READY = 1;
 
     public static TouchCharInput touchCharInput;
@@ -166,6 +167,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private ResultReceiver mStartAck;
     private boolean mStartupPrepared;
     private boolean mResumedForLaunch;
+    private boolean mLaunchVoiceStarted;
     private long mSuppressEscapeUntilMs = 0L;
 
     private QuickSettingSideDialog mQuickSettingSideDialog;
@@ -933,6 +935,18 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     protected void onPostResume() {
         super.onPostResume();
         if(!(PLATFORM instanceof DummyBackend)) hideLoadingScreen();
+        // GameActivity is a separate process. Start the selected voice only once its log/loading
+        // window has resumed, never from the launch button in the launcher process.
+        if (!mLaunchVoiceStarted) {
+            mLaunchVoiceStarted = true;
+            String requestedVoice = getIntent().getStringExtra(INTENT_LAUNCH_VOICE);
+            getIntent().removeExtra(INTENT_LAUNCH_VOICE);
+            net.kdt.pojavlaunch.aerix.bridge.LaunchVoicePlayer.Track voiceTrack =
+                    "FAST_CLIENT".equals(requestedVoice)
+                            ? net.kdt.pojavlaunch.aerix.bridge.LaunchVoicePlayer.Track.FAST_CLIENT
+                            : net.kdt.pojavlaunch.aerix.bridge.LaunchVoicePlayer.Track.JAVA;
+            net.kdt.pojavlaunch.aerix.bridge.LaunchVoicePlayer.INSTANCE.play(getApplicationContext(), voiceTrack);
+        }
         if(launcherGLView != null)  // Useful when backing out of the app
             Tools.MAIN_HANDLER.postDelayed(() -> {
                 if (!isFinishing() && !isDestroyed() && launcherGLView != null && launcherGLView.isAttachedToWindow()) {
