@@ -327,6 +327,11 @@ object FastClientInstaller {
                 added += "Fabric API"
             }
 
+            // Persist the client marker so generic Home launches also use the Fast Client
+            // intro after this combined profile is selected. The modpack's own icon stays intact.
+            instance.fastClientVersion = build.minecraft
+            instance.write()
+
             progress = 1f
             val summary = if (added.isEmpty()) {
                 "FastClient ${build.minecraft} was already present · modpack kept its own mods"
