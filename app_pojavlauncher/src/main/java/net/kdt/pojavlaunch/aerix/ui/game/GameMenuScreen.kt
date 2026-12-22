@@ -273,17 +273,7 @@ fun GameMenuScreen(
                 GameWorldSharingScreen(target = target, accent = palette.accent, onBack = { page = GameMenuPage.MAIN },
                     onResumeGame = callbacks::onResumeGame)
             }
-            GameMenuPage.MUSIC -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = AerixSpacing.mdPlus, vertical = AerixSpacing.sm)
-            ) {
-                net.kdt.pojavlaunch.aerix.music.InGameMusicPanel(
-                    accent = palette.accent,
-                    modifier = Modifier.fillMaxSize(),
-                    onBack = { page = GameMenuPage.MAIN }
-                )
-            }
+            GameMenuPage.MUSIC -> Unit
             GameMenuPage.MAIN -> AnimatedVisibility(
                 visible = shown,
                 enter = fadeIn(tween(140)) + scaleIn(tween(180), initialScale = 0.97f),
@@ -307,6 +297,15 @@ fun GameMenuScreen(
                 )
             }
         }
+
+        // Keep the SoundCloud WebView mounted while the game menu switches pages or is hidden.
+        // That lets online audio continue after the player taps Resume and returns to Minecraft.
+        net.kdt.pojavlaunch.aerix.music.InGameMusicPanel(
+            accent = palette.accent,
+            visible = page == GameMenuPage.MUSIC,
+            modifier = if (page == GameMenuPage.MUSIC) Modifier.fillMaxSize() else Modifier.size(1.dp),
+            onBack = { page = GameMenuPage.MAIN }
+        )
     }
 }
 
@@ -858,6 +857,7 @@ private fun AccountStage(
                 account = account,
                 azimuth = azimuth.roundToInt(),
                 interactionEnabled = false,
+                showOfficialCape = true,
                 modifier = Modifier.fillMaxSize()
             )
             Text(
