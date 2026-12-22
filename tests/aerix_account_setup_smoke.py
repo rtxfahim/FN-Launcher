@@ -7,7 +7,8 @@ page = (root/'aerix/ui/screens/AerixAccountSetupScreen.kt').read_text()
 cosmetics = (root/'aerix/ui/screens/SocialProfileScreen.kt').read_text()
 nav = (root/'aerix/ui/AerixLauncherScreen.kt').read_text()
 backend = (root/'aerix/social/SocialBackend.kt').read_text()
-assert 'HomeTopAction("ADD ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)' in home
+assert 'HomeTopAction("ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)' in home
+assert 'ADD ACCOUNT' not in home and 'ADD YOUR MINECRAFT ACCOUNT' not in home and 'ADD MINECRAFT ACCOUNT' not in home
 assert 'Account setup' in page and 'Microsoft Minecraft account' in page
 assert 'LauncherSection.AERIX_ACCOUNT -> AerixAccountSetupScreen' in nav
 accounts = (root/'authenticator/accounts/Accounts.java').read_text()
