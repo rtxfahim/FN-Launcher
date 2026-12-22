@@ -8,7 +8,27 @@ cosmetics = (root/'aerix/ui/screens/SocialProfileScreen.kt').read_text()
 nav = (root/'aerix/ui/AerixLauncherScreen.kt').read_text()
 backend = (root/'aerix/social/SocialBackend.kt').read_text()
 assert 'HomeTopAction("ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)' in home
+assert 'var showAccountMenu by remember { mutableStateOf(false) }' in home
+assert 'image = account?.face' in home and 'image = savedAccount.face' in home
+assert 'PojavAccountBridge.accounts.forEach { savedAccount ->' in home
+assert 'PojavAccountBridge.select(savedAccount)' in home
+assert 'Text("+ Add Account")' in home
+assert 'AerixNav.navigate(LauncherSection.ADD_ACCOUNT)' in home
 assert 'ADD ACCOUNT' not in home and 'ADD YOUR MINECRAFT ACCOUNT' not in home and 'ADD MINECRAFT ACCOUNT' not in home
+
+account_page = (root/'aerix/ui/screens/AccountsScreen.kt').read_text()
+pill_section = account_page.split('// Keep one entry point here; the Add Account screen owns the sign-in methods.', 1)[1].split('// 2. Accounts list', 1)[0]
+assert pill_section.count('MiraiTopAccountPill(') == 1
+assert 'text = "Add Account"' in pill_section
+assert 'text = "Microsoft"' not in pill_section
+assert 'text = "Offline"' not in pill_section
+assert 'text = "Auth Server"' not in pill_section
+assert 'text = "Equip Cape"' not in pill_section
+
+servers = (root/'aerix/servers/SavedServers.kt').read_text()
+assert 'DEFAULT_SERVER_NAME = "try [RXT NETWORK]"' in servers
+assert 'DEFAULT_SERVER_ADDRESS = "play.rxtsmp.top"' in servers
+assert 'fun ensureDefaultForInstance' in servers
 assert 'Account setup' in page and 'Microsoft Minecraft account' in page
 assert 'LauncherSection.AERIX_ACCOUNT -> AerixAccountSetupScreen' in nav
 accounts = (root/'authenticator/accounts/Accounts.java').read_text()
