@@ -83,6 +83,14 @@ object PojavLaunchBridge {
     }
 
     @Volatile private var accountRefreshPending = false
+    @Volatile private var pendingLaunchVoice = LaunchVoicePlayer.Track.JAVA
+
+    private fun launchGameWithVoice(activity: Activity) {
+        val voice = pendingLaunchVoice
+        pendingLaunchVoice = LaunchVoicePlayer.Track.JAVA
+        LaunchVoicePlayer.play(activity.applicationContext, voice)
+        ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true)
+    }
 
     private fun fire(activity: Activity) {
         val account = net.kdt.pojavlaunch.authenticator.accounts.Accounts.getCurrent()
@@ -170,21 +178,26 @@ object PojavLaunchBridge {
                         Tools.showErrorRemote(err)
                     }
                     Tools.runOnUiThread {
-                        runCatching { ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true) }
+                        runCatching { launchGameWithVoice(activity) }
                             .onFailure { Tools.showError(activity, it) }
                     }
                 }
             } else {
-                ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true)
+                launchGameWithVoice(activity)
             }
         } catch (t: Throwable) {
             Tools.showError(activity, t)
         }
     }
 
-    fun play(activity: Activity, serverAddress: String? = null) {
+    fun play(
+        activity: Activity,
+        serverAddress: String? = null,
+        voiceTrack: LaunchVoicePlayer.Track = LaunchVoicePlayer.Track.JAVA
+    ) {
         // Ordinary Play must not inherit a server from an earlier cancelled join attempt.
         setPendingServerAddress(serverAddress)
+        pendingLaunchVoice = voiceTrack
         try {
             val instance = Instances.loadSelectedInstance()
             if (instance == null) {
