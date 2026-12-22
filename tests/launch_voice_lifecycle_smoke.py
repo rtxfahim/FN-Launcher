@@ -14,6 +14,9 @@ fast_client = (java / "aerix/ui/screens/FastClientScreen.kt").read_text()
 
 assert "fun consumePendingLaunchVoice(): String" in bridge
 assert "pendingLaunchVoice = LaunchVoicePlayer.Track.JAVA" in bridge
+assert "voiceTrack: LaunchVoicePlayer.Track? = null" in bridge
+assert "voiceTrack ?: if (instance.fastClientVersion != null)" in bridge
+assert "LaunchVoicePlayer.Track.FAST_CLIENT" in bridge
 assert "LaunchVoicePlayer.play(" not in bridge, "audio must not start in the launcher process"
 assert "GameActivity.INTENT_LAUNCH_VOICE" in handoff
 assert "PojavLaunchBridge.consumePendingLaunchVoice()" in handoff
