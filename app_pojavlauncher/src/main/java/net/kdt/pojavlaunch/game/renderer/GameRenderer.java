@@ -162,6 +162,11 @@ public class GameRenderer {
         return currentRenderer;
     }
 
+    /** Whether a per-instance or explicitly saved global renderer must not be auto-replaced. */
+    public boolean isRendererSelectionRequired() {
+        return requireSelectedRenderer;
+    }
+
     /**
      * Set current selected renderer. Call this before {@link GameRenderer#setupEnvironment} or bad things may happen
      *
