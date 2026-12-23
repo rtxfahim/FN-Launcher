@@ -17,6 +17,7 @@ import net.kdt.pojavlaunch.game.GameActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
+import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.tasks.MoJsonExtras;
 import net.kdt.pojavlaunch.utils.NotificationUtils;
 
@@ -41,6 +42,11 @@ public class ContextAwareDoneListener implements MoJsonExtras.DoneListener, Cont
         mainIntent.putExtra(INTENT_LAUNCH_VERSION, mNormalizedVersionid);
         mainIntent.putExtra(GameActivity.INTENT_INSTANCE_ID, mInstanceId);
         mainIntent.putExtra(GameActivity.INTENT_GLOBAL_RENDERER, mGlobalRenderer);
+        // A stored renderer preference is an explicit legacy global choice; an unset preference
+        // must remain automatic so modern versions can select LTW when appropriate.
+        boolean explicitGlobalRenderer = LauncherPreferences.DEFAULT_PREF != null
+                && LauncherPreferences.DEFAULT_PREF.contains("renderer");
+        mainIntent.putExtra(GameActivity.INTENT_GLOBAL_RENDERER_EXPLICIT, explicitGlobalRenderer);
         mainIntent.putExtra(INTENT_LAUNCH_CLASSPATH, classpath);
         mainIntent.putExtra(GameActivity.INTENT_LAUNCH_VOICE, PojavLaunchBridge.consumePendingLaunchVoice());
         String pendingServer = PojavLaunchBridge.consumePendingServerAddress();
