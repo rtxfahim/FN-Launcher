@@ -40,6 +40,16 @@ public class GameRendererInstanceTest {
         assertSame(chosen, manager.getCurrentRenderer());
     }
 
+    @Test public void explicitSelectionIsMarkedAsRequired() {
+        GameRenderer manager = new GameRenderer(Renderers.EMESIS_RENDERER, true);
+        assertTrue(manager.isRendererSelectionRequired());
+    }
+
+    @Test public void automaticSelectionCanFollowMinecraftVersion() {
+        GameRenderer manager = new GameRenderer(Renderers.EMESIS_RENDERER, false);
+        assertFalse(manager.isRendererSelectionRequired());
+    }
+
     @Test public void explicitRendererIsUsedWhenLibraryIsPresent() {
         GameRenderer manager = new GameRenderer(Renderers.GL4ES_RENDERER, true);
         RenderSpec chosen = new FakeRenderer("libGLMojo.so");
