@@ -299,7 +299,7 @@ public class GameRunner {
         // at a time. Choosing from what is actually packaged means a stripped build is never told to
         // start on a renderer whose libraries it does not carry.
         if(!versionInfo.disableRendererChecks
-                && !Tools.isValidString(instance.renderer)
+                && !gameRenderer.isRendererSelectionRequired()
                 && RendererDefaults.appliesToAutoSelection(renderer)) {
             String versionDefault = RendererDefaults.launchTagForVersion(versionInfo, versionId);
             RenderSpec defaultSpec = GameRenderer.getKnownRenderer(versionDefault);
@@ -317,9 +317,9 @@ public class GameRunner {
             }
         }
 
-        // Never silently replace an explicit per-instance choice. Follow Global retains the
-        // existing compatibility switches; unsupported explicit choices may fail at runtime.
-        if(!versionInfo.disableRendererChecks && !Tools.isValidString(instance.renderer)) {
+        // Never silently replace a per-instance or explicitly saved global renderer choice.
+        // Profiles without a pinned renderer continue to use version and mod compatibility rules.
+        if(!versionInfo.disableRendererChecks && !gameRenderer.isRendererSelectionRequired()) {
             // Switch renderer to GL4ES when running a compat context version on LTW
             if(isCompatContext(versionInfo) && !hasAngelica(gamedir) && renderer instanceof GLESRenderSpec.LTWRenderSpec) {
                 switchRendererIfSupported(true, GameRenderer.getKnownRenderer(Renderers.GL4ES_RENDERER), gameRenderer, activity, 0);
@@ -436,7 +436,7 @@ public class GameRunner {
         JREUtils.chdir(instance.getGameDirectory().getAbsolutePath());
 
         if(!gameRenderer.maybeSetupRenderer()) {
-            int message = Tools.isValidString(instance.renderer)
+            int message = gameRenderer.isRendererSelectionRequired()
                     ? R.string.aerix_instance_renderer_unavailable : R.string.gr_err_renderer_load_Failed;
             if(showDialog(activity, message)) return;
             System.exit(0);
