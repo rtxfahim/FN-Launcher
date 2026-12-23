@@ -39,14 +39,20 @@ public class GameOptionsUtils {
     }
 
     /**
-     * Disable fullscreen. The launcher runs always in fullscreen anyway, and this
-     * helps with some mods that can't tolerate an empty video mode list
+     * The launcher already presents Minecraft in immersive fullscreen, so Minecraft's own
+     * fullscreen option must be a canonical boolean false. Legacy values like "off", "on",
+     * "0", and "1" are rejected by Minecraft 1.21+ boolean parsing.
      */
+    static String normalizeFullscreenValue(String value) {
+        return value == null ? null : "false";
+    }
+
     private static void disableFullscreen() {
         String fullscreen = MCOptionUtils.get("fullscreen");
-        if(fullscreen == null) return;
-        if(fullscreen.equals("true")) MCOptionUtils.set("fullscreen", "false");
-        else if(fullscreen.equals("1")) MCOptionUtils.set("fullscreen","0");
+        String normalized = normalizeFullscreenValue(fullscreen);
+        if (normalized != null && !normalized.equals(fullscreen)) {
+            MCOptionUtils.set("fullscreen", normalized);
+        }
     }
 
     public static void fixOptions(boolean isLtw) {
