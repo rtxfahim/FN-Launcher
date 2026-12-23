@@ -1,10 +1,10 @@
 name: FN LAUNCHER Release CI
 
-# FN LAUNCHER 1.0.9 hotfix release build.
+# FN LAUNCHER 1.0.10 hotfix release build.
 # The release package is file.fnlaunchr.top; debug builds remain a separate package.
 # A release needs an explicit confirmation marker in the commit that touches this workflow.
 #
-# RELEASE_MARK=1.0.9 — hotfix release build.
+# RELEASE_MARK=1.0.10 — hotfix release build.
 # Branding identity smoke now validates the semantic version from version.properties.
 #
 # The release is signed only with the current private key stored in GitHub Actions secrets.
@@ -130,6 +130,7 @@ jobs:
           python3 tests/social_profile_cosmetics_smoke.py
           python3 tests/client_background_smoke.py
           python3 tests/instance_renderer_smoke.py
+          python3 tests/global_renderer_selection_smoke.py
           python3 tests/vulkan_driver_import_smoke.py
           python3 tests/fastclient_assets_smoke.py
           python3 tests/modpack_archives_test.py
