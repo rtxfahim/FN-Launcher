@@ -39,14 +39,28 @@ public class GameOptionsUtils {
     }
 
     /**
-     * Disable fullscreen. The launcher runs always in fullscreen anyway, and this
-     * helps with some mods that can't tolerate an empty video mode list
+     * The launcher already presents Minecraft in immersive fullscreen, so Minecraft's own
+     * fullscreen option must be a canonical boolean false. Older profiles and client presets may
+     * contain aliases such as "off", "on", "0" or "1"; Minecraft 1.21+ rejects those strings
+     * instead of parsing them as booleans.
+     *
+     * @param value raw value read from options.txt
+     * @return null when the option is absent, otherwise the canonical disabled value
+     */
+    static String normalizeFullscreenValue(String value) {
+        return value == null ? null : "false";
+    }
+
+    /**
+     * Disable fullscreen. Normalize every present value, not only the two values this launcher
+     * used to write, so legacy "off"/"on" values cannot leak into Minecraft's strict parser.
      */
     private static void disableFullscreen() {
         String fullscreen = MCOptionUtils.get("fullscreen");
-        if(fullscreen == null) return;
-        if(fullscreen.equals("true")) MCOptionUtils.set("fullscreen", "false");
-        else if(fullscreen.equals("1")) MCOptionUtils.set("fullscreen","0");
+        String normalized = normalizeFullscreenValue(fullscreen);
+        if (normalized != null && !normalized.equals(fullscreen)) {
+            MCOptionUtils.set("fullscreen", normalized);
+        }
     }
 
     public static void fixOptions(boolean isLtw) {
