@@ -60,10 +60,13 @@ runner = (src / 'net/kdt/pojavlaunch/utils/jre/GameRunner.java').read_text()
 gles = (src / 'net/kdt/pojavlaunch/game/renderer/impl/GLESRenderSpec.java').read_text()
 assert 'mainIntent.putExtra(GameActivity.INTENT_INSTANCE_ID, mInstanceId)' in listener
 assert 'mainIntent.putExtra(GameActivity.INTENT_GLOBAL_RENDERER, mGlobalRenderer)' in listener
+assert 'DEFAULT_PREF.contains("renderer")' in listener
+assert 'INTENT_GLOBAL_RENDERER_EXPLICIT, explicitGlobalRenderer' in listener
+assert 'rendererSelectionRequired = instanceRenderer || explicitGlobalRenderer' in activity
 assert 'Instances.loadInstance(instanceId)' in activity
 assert 'Instance instance = Instances.loadSelectedInstance()' not in activity
 assert 'instanceRenderer ? instance.renderer' in activity
-assert '!versionInfo.disableRendererChecks && !Tools.isValidString(instance.renderer)' in runner
+assert runner.count('!gameRenderer.isRendererSelectionRequired()') >= 2
 assert 'instance.renderer = renderer.tag()' not in runner
 assert 'gameRenderer.setupEnvironment(activity, instance)' in runner
 assert 'Instances.loadSelectedInstance()' not in gles
