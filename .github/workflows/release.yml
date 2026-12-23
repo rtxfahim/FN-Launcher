@@ -4,7 +4,7 @@ name: FN LAUNCHER Release CI
 # The release package is file.fnlaunchr.top; debug builds remain a separate package.
 # A release needs an explicit confirmation marker in the commit that touches this workflow.
 #
-# RELEASE_MARK=1.0.10 — hotfix release build.
+# RELEASE_MARK=1.0.10 — hotfix release build. Refresh renderer smoke expectations.
 # Branding identity smoke now validates the semantic version from version.properties.
 #
 # The release is signed only with the current private key stored in GitHub Actions secrets.
