@@ -107,6 +107,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public static final String INTENT_LAUNCH_SERVER = "intent_launch_server";
     public static final String INTENT_INSTANCE_ID = "intent_instance_id";
     public static final String INTENT_GLOBAL_RENDERER = "intent_global_renderer";
+    public static final String INTENT_GLOBAL_RENDERER_EXPLICIT = "intent_global_renderer_explicit";
     public static final String INTENT_START_ACK = "intent_start_ack";
     public static final String INTENT_LAUNCH_VOICE = "intent_launch_voice";
     public static final int START_ACK_READY = 1;
@@ -249,6 +250,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         // The instance choice is authoritative. An empty choice intentionally follows the global
         // selection captured by the launcher, rather than a stale :game-process preference cache.
         boolean instanceRenderer = Tools.isValidString(instance.renderer);
+        boolean explicitGlobalRenderer = getIntent().getBooleanExtra(INTENT_GLOBAL_RENDERER_EXPLICIT, false);
+        boolean rendererSelectionRequired = instanceRenderer || explicitGlobalRenderer;
         String globalRenderer = getIntent().getStringExtra(INTENT_GLOBAL_RENDERER);
         String launchRenderer = instanceRenderer ? instance.renderer :
                 (Tools.isValidString(globalRenderer) ? globalRenderer : instance.getLaunchRenderer());
@@ -256,7 +259,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 net.kdt.pojavlaunch.aerix.bridge.PojavPluginBridge.resolveLaunchTag(this, launchRenderer);
         if (resolvedRenderer == null) resolvedRenderer = launchRenderer;
         boolean plugin = resolvedRenderer.startsWith("plugin:");
-        if (instanceRenderer && !plugin && GameRenderer.getKnownRenderer(resolvedRenderer) == null) {
+        if (rendererSelectionRequired && !plugin && GameRenderer.getKnownRenderer(resolvedRenderer) == null) {
             LaunchDiagnostics.fail(this,
                     "Stopped: this instance asks for renderer '" + resolvedRenderer
                             + "', which this build does not have", null);
@@ -265,9 +268,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             return;
         }
         LaunchDiagnostics.mark(this, "Preparing renderer and game window");
-        mGameRenderer = new GameRenderer(resolvedRenderer, instanceRenderer);
+        mGameRenderer = new GameRenderer(resolvedRenderer, rendererSelectionRequired);
         net.kdt.pojavlaunch.aerix.bridge.PojavPluginBridge.applyLaunchOverride(this, mGameRenderer, resolvedRenderer);
-        if (instanceRenderer && plugin && !resolvedRenderer.equals(mGameRenderer.getCurrentRenderer().tag())) {
+        if (rendererSelectionRequired && plugin && !resolvedRenderer.equals(mGameRenderer.getCurrentRenderer().tag())) {
             LaunchDiagnostics.fail(this,
                     "Stopped: renderer plugin '" + resolvedRenderer + "' did not load", null);
             Toast.makeText(this, R.string.aerix_instance_renderer_unavailable, Toast.LENGTH_LONG).show();
