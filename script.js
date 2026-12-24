@@ -1,4 +1,14 @@
 const OWNER='rtxfahim';
+const FALLBACK_RELEASE_HISTORY=[
+ FALLBACK_RELEASE,
+ {tag_name:'v1.0.10',assets:[{download_count:14}]},
+ {tag_name:'v1.0.9',assets:[{download_count:8}]},
+ {tag_name:'v1.0.8',assets:[{download_count:8}]},
+ {tag_name:'v1.0.7',assets:[{download_count:36}]},
+ {tag_name:'v1.0.6',assets:[{download_count:45}]},
+ {tag_name:'debug-latest',prerelease:true,assets:[{download_count:11}]}
+];
+
 const REPO='FN-Launcher';
 const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/releases?per_page=30';
 const RELEASES='https://github.com/'+OWNER+'/'+REPO+'/releases';
@@ -274,7 +284,7 @@ async function loadReleases(){
   await applyRelease(latestStable,releases,false);
  }catch(error){
   console.warn('FN Launcher live GitHub release lookup failed; using verified release snapshot:',error);
-  await applyRelease(FALLBACK_RELEASE,[FALLBACK_RELEASE],true);
+  await applyRelease(FALLBACK_RELEASE,FALLBACK_RELEASE_HISTORY,true);
  }
 }
 function setupReveal(){
