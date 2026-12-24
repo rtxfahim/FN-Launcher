@@ -212,33 +212,6 @@ function updateProjectStats(releases,stable){
   $('project-date').textContent='PENDING';
  }
 }
-function keepFallbackDownload(message,version,latestStable){
- const target=cleanVersion(version);
- $('download-status').textContent=message;
- $('download-version').textContent=target?'RELEASE PREPARATION · v'+target.toUpperCase():'LATEST STABLE RELEASE NOT PUBLISHED';
- $('download-hint').textContent=latestStable
-  ?'Latest signed stable version: '+latestStable+'. The next version will appear here automatically after it is published.'
-  :'The stable APK download will become available automatically after the signed release is published.';
- $('hero-release-state').textContent=message;
- setReleasePage($('hero-download'));
- setReleasePage($('download-button'));
- const heroLabel=$('hero-download').querySelector('[data-download-label]');
- if(heroLabel)heroLabel.textContent='VIEW RELEASE STATUS';
- $('download-button').textContent='VIEW RELEASES PAGE ↗';
- const options=$('download-assets');
- if(options){
-  options.replaceChildren();
-  const link=document.createElement('a');
-  link.className='download-option recommended';
-  link.href=RELEASES;
-  link.setAttribute('aria-label','View FN LAUNCHER releases');
-  const badge=document.createElement('span');badge.className='option-badge';badge.textContent='WAITING FOR SIGNED RELEASE';
-  const title=document.createElement('strong');title.className='option-title';title.textContent=target?'FN LAUNCHER '+target:'Latest stable APK';
-  const detail=document.createElement('small');detail.className='option-detail';detail.textContent='The release page and download buttons will update automatically once the signed APK is published.';
-  const action=document.createElement('span');action.className='option-download';action.textContent='VIEW RELEASES ↗';
-  link.append(badge,title,detail,action);options.append(link);
- }
-}
 async function loadReleases(){
  const applyRelease=async (release,allReleases,isFallback)=>{
   const stableVersion=cleanVersion(release.tag_name);
