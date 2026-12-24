@@ -2,7 +2,7 @@ const OWNER='rtxfahim';
 const REPO='FN-Launcher';
 const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/releases?per_page=30';
 const RELEASES='https://github.com/'+OWNER+'/'+REPO+'/releases';
-const SOURCE_VERSION='https://raw.githubusercontent.com/rtxfahim/FN-Launcher/v3_openjdk/version.properties';
+const SOURCE_VERSION='https://raw.githubusercontent.com/rtxfahim/FN-Launcher/arena/1.0.11-ltw-pinned/version.properties';
 const SOURCE_NOTES='https://raw.githubusercontent.com/rtxfahim/FN-Launcher/v3_openjdk/docs/releases/v';
 const $=id=>document.getElementById(id);
 $('year').textContent=new Date().getFullYear();
