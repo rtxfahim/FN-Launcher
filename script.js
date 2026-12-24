@@ -11,12 +11,12 @@ const FALLBACK_RELEASE={
  draft:false,
  prerelease:false,
  assets:[
-  {name:'FN-LAUNCHER-1.0.11-arm64-v8a.apk',size:96606741,digest:'sha256:dc41b1bb4a74b4538f859adb1ac1eab303f18ed6f680a0ed991c327a72f5eba4',download_count:2,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11-arm64-v8a.apk'},
+  {name:'FN-LAUNCHER-1.0.11-arm64-v8a.apk',size:96606741,digest:'sha256:dc41b1bb4a74b4538f859adb1ac1eab303f18ed6f680a0ed991c327a72f5eba4',download_count:3,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11-arm64-v8a.apk'},
   {name:'FN-LAUNCHER-1.0.11-armeabi-v7a.apk',size:95263019,digest:'sha256:a804b8512bba7c2bc109205f47f9a820c4b3b1179c3787549cfc97767dfb89ca',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11-armeabi-v7a.apk'},
-  {name:'FN-LAUNCHER-1.0.11-noruntime-arm64-v8a.apk',size:67496299,digest:'sha256:8fa44a',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11-noruntime-arm64-v8a.apk'},
-  {name:'FN-LAUNCHER-1.0.11-noruntime-armeabi-v7a.apk',size:66152585,digest:'sha256:7ae1f1',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11-noruntime-armeabi-v7a.apk'},
-  {name:'FN-LAUNCHER-1.0.11-noruntime.apk',size:119072580,digest:'sha256:4bba21',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11-noruntime.apk'},
-  {name:'FN-LAUNCHER-1.0.11.apk',size:148183009,digest:'sha256:5d2c9e',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11.apk'},
+  {name:'FN-LAUNCHER-1.0.11-noruntime-arm64-v8a.apk',size:67496299,digest:'sha256:fc18398576303d5fc3e5af307d189d519aed2711e2630d9d4e1fc2ca4ef22b77',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11-noruntime-arm64-v8a.apk'},
+  {name:'FN-LAUNCHER-1.0.11-noruntime-armeabi-v7a.apk',size:66152585,digest:'sha256:89ddf1c3e0e443c66c89cad0453e1ebfdd04bd1f1cbb2e40ca8740204a87e25a',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11-noruntime-armeabi-v7a.apk'},
+  {name:'FN-LAUNCHER-1.0.11-noruntime.apk',size:119072580,digest:'sha256:7580f9664de80c05f40c8a6d2dd493add23d3c1e5b89ed63df7887764234a234',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11-noruntime.apk'},
+  {name:'FN-LAUNCHER-1.0.11.apk',size:148183009,digest:'sha256:10156d149852f3115318ce855f6de5299365bde14b3bbc9cff10f67a15979227',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11.apk'},
   {name:'FN-LAUNCHER-noruntime.apk',size:119072580,digest:'sha256:4bba21',download_count:0,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-noruntime.apk'},
   {name:'FN-LAUNCHER.apk',size:148183009,digest:'sha256:5d2c9e',download_count:2,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER.apk'},
   {name:'SHA256SUMS',size:782,digest:'sha256:checksums',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/SHA256SUMS'}
@@ -228,11 +228,11 @@ function keepFallbackDownload(message,version,latestStable){
  }
 }
 async function loadReleases(){
- const applyRelease=(release,allReleases,isFallback)=>{
+ const applyRelease=async (release,allReleases,isFallback)=>{
   const stableVersion=cleanVersion(release.tag_name);
   updateProjectStats(allReleases,[release]);
   updateVersionLabels(stableVersion);
-  renderReleaseNotes(stableVersion,release);
+  await renderReleaseNotes(stableVersion,release);
   const recommended=renderOptions(release.assets||[],release);
   $('download-version').textContent=(isFallback?'LATEST VERIFIED · ':'LATEST STABLE · ')+stableVersion.toUpperCase();
   if(recommended){
@@ -271,10 +271,10 @@ async function loadReleases(){
    updateProjectStats(releases,stable);
    return;
   }
-  applyRelease(latestStable,releases,false);
+  await applyRelease(latestStable,releases,false);
  }catch(error){
   console.warn('FN Launcher live GitHub release lookup failed; using verified release snapshot:',error);
-  applyRelease(FALLBACK_RELEASE,[FALLBACK_RELEASE],true);
+  await applyRelease(FALLBACK_RELEASE,[FALLBACK_RELEASE],true);
  }
 }
 function setupReveal(){
