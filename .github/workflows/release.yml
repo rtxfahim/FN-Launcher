@@ -1,10 +1,10 @@
 name: FN LAUNCHER Release CI
 
-# FN LAUNCHER 1.0.10 hotfix release build.
+# FN LAUNCHER 1.0.11 hotfix release build.
 # The release package is file.fnlaunchr.top; debug builds remain a separate package.
 # A release needs an explicit confirmation marker in the commit that touches this workflow.
 #
-# RELEASE_MARK=1.0.10 — hotfix release build. Refresh renderer smoke expectations.
+# RELEASE_MARK=1.0.11 — hotfix release build. Refresh renderer smoke expectations.
 # Branding identity smoke now validates the semantic version from version.properties.
 #
 # The release is signed only with the current private key stored in GitHub Actions secrets.
@@ -56,13 +56,14 @@ jobs:
         with:
           submodules: recursive
 
+      # Pin the last successful LTW AAR available before the experimental EGL wrapper changes.
+      # This is run 49023392262 (commit b8503f8509cc8dafb6ec2b909cd4b533bc941062, 2026-12-12).
+      # Do not fetch the newest artifact across branches: v1.0.8-v1.0.10 picked up later EGL builds.
       - name: Get LTW
         uses: dawidd6/action-download-artifact@v6
-        continue-on-error: true
         with:
           repo: MojoLauncher/LTW
-          workflow: android.yml
-          workflow_conclusion: success
+          run_id: 49023392262
           name: output-aar
           path: app_pojavlauncher/libs
 
@@ -131,6 +132,7 @@ jobs:
           python3 tests/client_background_smoke.py
           python3 tests/instance_renderer_smoke.py
           python3 tests/global_renderer_selection_smoke.py
+          python3 tests/ltw_dependency_pin_smoke.py
           python3 tests/vulkan_driver_import_smoke.py
           python3 tests/fastclient_assets_smoke.py
           python3 tests/modpack_archives_test.py
