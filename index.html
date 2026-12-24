@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.0.7-25">
-<script src="script.js?v=1.0.7-24" defer></script>
+<link rel="stylesheet" href="style.css?v=1.0.11-1">
+<script src="script.js?v=1.0.11-1" defer></script>
 </head>
 <body>
 <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -67,7 +67,7 @@
 <div class="hero-grain" aria-hidden="true"></div>
   <div class="wrap hero-stage">
     <div class="hero-copy">
-      <div class="version-pill"><i></i><span id="hero-version">FN LAUNCHER · ANDROID</span><b>v1.0.7</b></div>
+      <div class="version-pill"><i></i><span id="hero-version">FN LAUNCHER · ANDROID</span><b>v1.0.11</b></div>
       <h1 class="hero-rotator" id="hero-rotator" aria-live="polite">
         <span class="hero-slide is-active">JAVA EDITION.<br><em>ON ANDROID.</em></span>
         <span class="hero-slide">ONE LAUNCHER.<br><em>MORE PLAY.</em></span>
@@ -188,22 +188,18 @@
 <section class="changelog-section grid-bg" id="updates">
   <div class="wrap">
     <div class="section-heading">
-      <div><p class="eyebrow">THE LATEST APP CHANGES / 03</p><h2>What <span>1.0.7</span> includes</h2></div>
-      <p>FN LAUNCHER 1.0.7 brings live Modrinth and CurseForge discovery, in-game account switching and pack downloads, a guided setup tour, an FPS-counter correction, and stability improvements for low-end and 32-bit phones.</p>
+      <div><p class="eyebrow">THE LATEST APP CHANGES / 03</p><h2>What <span>1.0.11</span> includes</h2></div>
+      <p>FN LAUNCHER 1.0.11 is an LTW EGL compatibility hotfix. It pins the renderer to a known-good LTW build from before the experimental EGL-wrapper changes included in 1.0.8–1.0.10. On-device confirmation of the EGL startup fix is still pending.</p>
     </div>
     <div class="changelog">
-      <div class="changelog-top"><span class="lights"><i></i><i></i><i></i></span><code>fn-launcher / release-notes / 1.0.7</code><span class="release-version">v1.0.7</span></div>
+      <div class="changelog-top"><span class="lights"><i></i><i></i><i></i></span><code>fn-launcher / release-notes / 1.0.11</code><span class="release-version">v1.0.11</span></div>
       <ol>
-        <li><span class="change-no">01</span><div><b>Live Modpacks catalogue</b><p>Browse a dynamic catalogue with Modrinth and CurseForge sources, search, Minecraft-version filters, pack details, version selection and local archive import. The old fixed two-pack list is gone.</p></div></li>
-        <li><span class="change-no">02</span><div><b>In-game Shaders & Resource Packs</b><p>Open the FN floating menu while playing, browse supported Modrinth or CurseForge projects, and install selected shader or resource-pack files into the active game instance.</p></div></li>
-        <li><span class="change-no">03</span><div><b>In-game account switching</b><p>Choose a saved account from the in-game FN menu. The launcher selects that account and relaunches Minecraft with the new profile.</p></div></li>
-        <li><span class="change-no">04</span><div><b>FPS counter correction</b><p>Restore the in-game FPS display using the frame-timing path rather than relying on a restricted native counter.</p></div></li>
-        <li><span class="change-no">05</span><div><b>14-step interactive tutorial</b><p>Learn wallpaper changes, Settings → Game → Memory Allocation, update checks, account creation, instance setup, Minecraft version and loader selection, and installation.</p></div></li>
-        <li><span class="change-no">06</span><div><b>Animated wallpapers on low-end phones</b><p>Keep selected GIF and video wallpapers moving when motion is enabled, including a legacy GIF playback path for Android 6–8 and a lighter procedural renderer for constrained devices.</p></div></li>
-        <li><span class="change-no">07</span><div><b>32-bit and low-memory runtime tuning</b><p>Use safer memory allocation plus lighter garbage-collection and thread settings to reduce memory pressure during longer game sessions.</p></div></li>
-        <li><span class="change-no">08</span><div><b>Memory tutorial navigation corrected</b><p>The guide now points to Settings → Game → Memory Allocation, not the Java tab.</p></div></li>
+        <li><span class="change-no">01</span><div><b>LTW EGL compatibility hotfix</b><p>Pin the bundled LTW renderer to the last successful artifact available before the experimental EGL-wrapper changes picked up by versions 1.0.8–1.0.10.</p></div></li>
+        <li><span class="change-no">02</span><div><b>Consistent Android CI and release builds</b><p>Both workflows now use the same pinned LTW artifact instead of automatically selecting the newest successful build across branches.</p></div></li>
+        <li><span class="change-no">03</span><div><b>Explicit renderer selection preserved</b><p>Retain the global renderer selection fix introduced in version 1.0.10.</p></div></li>
+        <li><span class="change-no">04</span><div><b>Dependency regression guard</b><p>Smoke tests check that Android CI and release workflows keep using the pinned LTW artifact.</p></div></li>
       </ol>
-      <div class="changelog-bottom"><span>FN LAUNCHER · CHANGELOG</span><a href="https://github.com/rtxfahim/FN-Launcher/blob/v3_openjdk/docs/releases/v1.0.7.md" target="_blank" rel="noopener">READ SOURCE NOTES ↗</a></div>
+      <div class="changelog-bottom"><span>FN LAUNCHER · CHANGELOG</span><a href="https://github.com/rtxfahim/FN-Launcher/blob/arena/1.0.11-ltw-pinned/docs/releases/v1.0.11.md" target="_blank" rel="noopener">READ SOURCE NOTES ↗</a></div>
     </div>
   </div>
 </section>
@@ -291,18 +287,18 @@
         <p>Tap the recommended APK to start the download from this page. When a stable release is published, the available 64-bit, 32-bit and universal builds will appear here automatically.</p>
       </div>
       <div class="download-action">
-        <small id="download-version">VERSION 1.0.7 · STABLE RELEASE</small>
+        <small id="download-version">VERSION 1.0.11 · STABLE RELEASE</small>
         <a class="button primary" id="download-button" href="https://github.com/rtxfahim/FN-Launcher/releases/latest/download/FN-LAUNCHER.apk" data-primary-download>
           VIEW RELEASES PAGE ↗
         </a>
         <small id="download-hint">The signed stable APK download will appear automatically once the release has been published.</small>
       </div>
     </div>
-    <div class="download-status" id="download-status" role="status">FN LAUNCHER 1.0.7 is the current release target. The signed stable APK will appear here after publication.</div>
+    <div class="download-status" id="download-status" role="status">FN LAUNCHER 1.0.11 is the current release. The signed stable APK will appear here after publication.</div>
     <div class="download-options" id="download-assets" aria-live="polite">
       <a class="download-option recommended" href="https://github.com/rtxfahim/FN-Launcher/releases">
         <span class="option-badge">WAITING FOR SIGNED RELEASE</span>
-        <strong class="option-title">FN LAUNCHER 1.0.7</strong>
+        <strong class="option-title">FN LAUNCHER 1.0.11</strong>
         <small class="option-detail">The stable APK will appear here automatically after the signed release is published.</small>
         <span class="option-download"><span>VIEW RELEASES</span><span aria-hidden="true">↗</span></span>
       </a>
