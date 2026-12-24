@@ -24,13 +24,12 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      # Match release builds: use the last known-good LTW before the experimental EGL wrapper changes.
       - name: Get LTW
         uses: dawidd6/action-download-artifact@v6
-        continue-on-error: true
         with:
           repo: MojoLauncher/LTW
-          workflow: android.yml
-          workflow_conclusion: success
+          run_id: 49023392262
           name: output-aar
           path: app_pojavlauncher/libs
 
@@ -86,8 +85,9 @@ jobs:
           java -cp /tmp/fn-runtime-smoke net.kdt.pojavlaunch.utils.jre.JvmGcTuningSmokeTest
           python3 tests/low_end_runtime_stability_smoke.py
 
-      - name: Verify FN Launcher 1.0.8 release metadata
+      - name: Verify FN Launcher 1.0.11 release metadata
         run: |
+          python3 tests/ltw_dependency_pin_smoke.py
           python3 tests/release_100_smoke.py
           python3 tests/release_signing_smoke.py
 
