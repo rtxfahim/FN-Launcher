@@ -1,13 +1,5 @@
 const OWNER='rtxfahim';
-const FALLBACK_RELEASE_HISTORY=[
- FALLBACK_RELEASE,
- {tag_name:'v1.0.10',assets:[{download_count:14}]},
- {tag_name:'v1.0.9',assets:[{download_count:8}]},
- {tag_name:'v1.0.8',assets:[{download_count:8}]},
- {tag_name:'v1.0.7',assets:[{download_count:36}]},
- {tag_name:'v1.0.6',assets:[{download_count:45}]},
- {tag_name:'debug-latest',prerelease:true,assets:[{download_count:11}]}
-];
+
 
 const REPO='FN-Launcher';
 const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/releases?per_page=30';
@@ -27,11 +19,21 @@ const FALLBACK_RELEASE={
   {name:'FN-LAUNCHER-1.0.11-noruntime-armeabi-v7a.apk',size:66152585,digest:'sha256:89ddf1c3e0e443c66c89cad0453e1ebfdd04bd1f1cbb2e40ca8740204a87e25a',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11-noruntime-armeabi-v7a.apk'},
   {name:'FN-LAUNCHER-1.0.11-noruntime.apk',size:119072580,digest:'sha256:7580f9664de80c05f40c8a6d2dd493add23d3c1e5b89ed63df7887764234a234',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11-noruntime.apk'},
   {name:'FN-LAUNCHER-1.0.11.apk',size:148183009,digest:'sha256:10156d149852f3115318ce855f6de5299365bde14b3bbc9cff10f67a15979227',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-1.0.11.apk'},
-  {name:'FN-LAUNCHER-noruntime.apk',size:119072580,digest:'sha256:4bba21',download_count:0,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-noruntime.apk'},
-  {name:'FN-LAUNCHER.apk',size:148183009,digest:'sha256:5d2c9e',download_count:2,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER.apk'},
+  {name:'FN-LAUNCHER-noruntime.apk',size:119072580,digest:'sha256:7580f9664de80c05f40c8a6d2dd493add23d3c1e5b89ed63df7887764234a234',download_count:0,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER-noruntime.apk'},
+  {name:'FN-LAUNCHER.apk',size:148183009,digest:'sha256:10156d149852f3115318ce855f6de5299365bde14b3bbc9cff10f67a15979227',download_count:2,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/FN-LAUNCHER.apk'},
   {name:'SHA256SUMS',size:782,digest:'sha256:checksums',download_count:1,browser_download_url:'https://github.com/rtxfahim/FN-Launcher/releases/download/v1.0.11/SHA256SUMS'}
  ]
 };
+
+const FALLBACK_RELEASE_HISTORY=[
+ FALLBACK_RELEASE,
+ {tag_name:'v1.0.10',assets:[{download_count:14}]},
+ {tag_name:'v1.0.9',assets:[{download_count:8}]},
+ {tag_name:'v1.0.8',assets:[{download_count:8}]},
+ {tag_name:'v1.0.7',assets:[{download_count:36}]},
+ {tag_name:'v1.0.6',assets:[{download_count:45}]},
+ {tag_name:'debug-latest',prerelease:true,assets:[{download_count:11}]}
+];
 
 const $=id=>document.getElementById(id);
 $('year').textContent=new Date().getFullYear();
